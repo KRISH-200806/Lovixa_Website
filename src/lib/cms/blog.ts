@@ -159,7 +159,16 @@ export async function getBlogPostBySlug(slug: string): Promise<BlogPostDocument 
         })
 
         if (!result.docs || result.docs.length === 0) return null
-        return result.docs[0] as unknown as BlogPostDocument
+        const doc = result.docs[0] as any
+        return {
+          ...doc,
+          seo: {
+            ...doc.seo,
+            metaTitle: doc.seo?.metaTitle || doc.meta?.title,
+            metaDescription: doc.seo?.metaDescription || doc.meta?.description,
+            ogImage: doc.seo?.ogImage || doc.meta?.image,
+          },
+        } as BlogPostDocument
       } catch (err) {
         console.error(`[CMS] Error fetching blog post "${slug}":`, err)
         return null

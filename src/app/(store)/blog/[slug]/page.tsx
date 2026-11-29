@@ -7,13 +7,20 @@ import {
   Clock,
   User,
   ArrowLeft,
-  Share2,
-  ChevronDown,
   ArrowRight,
+  Sparkles,
 } from 'lucide-react'
 import { getBlogPostBySlug, getRelatedBlogPosts } from '@/lib/cms/blog'
+import { getStorefrontProducts, getStorefrontSEOSettings } from '@/lib/cms/products'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { BlogShareButtons } from '@/components/blog/BlogShareButtons'
+import { buildPageMetadata } from '@/lib/seo-meta'
+import { buildCanonicalUrl } from '@/lib/seo-constants'
+import {
+  generateBlogPostingJsonLd,
+  generateBreadcrumbJsonLd,
+  generateFaqJsonLd,
+} from '@/lib/seo/schema'
 
 export const revalidate = 300
 
@@ -23,67 +30,63 @@ type BlogPostPageProps = {
 
 export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
   const { slug } = await params
-  const post = await getBlogPostBySlug(slug)
+  const [post, seoSettings] = await Promise.all([
+    getBlogPostBySlug(slug),
+    getStorefrontSEOSettings(),
+  ])
 
   if (!post) {
-    return {}
+    return {
+      title: 'Article Not Found',
+      robots: { index: false, follow: false },
+    }
   }
 
-  const title = post.seo?.metaTitle || post.title || `${post.title} — LOVIXA COSMETIC`
-  const description = post.seo?.metaDescription || post.excerpt || post.title
-  const canonicalUrl = post.seo?.canonicalUrl || `https://www.lovixacosmetic.com/blog/${slug}`
+  const title = post.seo?.metaTitle?.trim() || `${post.title} | LOVIXA COSMETIC`
+  const description = post.seo?.metaDescription?.trim() || post.excerpt || post.title
 
   const ogImageUrl =
     (typeof post.seo?.ogImage === 'object' && post.seo?.ogImage?.url) ||
     (typeof post.featuredImage === 'object' && post.featuredImage?.url) ||
     post.featuredImageUrl ||
-    'https://www.lovixacosmetic.com/images/lovixa-og.jpg'
+    '/images/lovixa-og.jpg'
 
-  return {
+  return buildPageMetadata({
     title,
     description,
+    path: `/blog/${slug}`,
+    customCanonical: post.seo?.canonicalUrl,
+    baseUrlOverride: seoSettings.canonicalBaseUrl,
     keywords: post.seo?.focusKeywords || post.tags?.map((t) => t.tag).join(', '),
-    alternates: {
-      canonical: canonicalUrl,
-    },
-    robots: post.seo?.noIndex
-      ? { index: false, follow: false }
-      : { index: true, follow: true },
-    openGraph: {
-      title: post.seo?.ogTitle || title,
-      description: post.seo?.ogDescription || description,
-      url: canonicalUrl,
-      type: 'article',
-      publishedTime: post.publishedAt || post.createdAt,
-      authors: [post.author || 'LOVIXA Team'],
-      tags: post.tags?.map((t) => t.tag),
-      images: [
-        {
-          url: ogImageUrl,
-          width: 1200,
-          height: 630,
-          alt: post.featuredImageAlt || post.title,
-        },
-      ],
-    },
-    twitter: {
-      card: post.seo?.twitterCard || 'summary_large_image',
-      title: post.seo?.ogTitle || title,
-      description: post.seo?.ogDescription || description,
-      images: [ogImageUrl],
-    },
-  }
+    image: ogImageUrl,
+    imageAlt: post.featuredImageAlt || post.title,
+    ogTitle: post.seo?.ogTitle,
+    ogDescription: post.seo?.ogDescription,
+    ogType: 'article',
+    twitterCard: post.seo?.twitterCard || 'summary_large_image',
+    noIndex: Boolean(post.seo?.noIndex),
+    publishedTime: post.publishedAt || post.createdAt,
+    modifiedTime: post.updatedAt || post.publishedAt || post.createdAt,
+    authors: [post.author || 'LOVIXA Botanical Research Team'],
+    tags: post.tags?.map((t) => t.tag),
+  })
 }
 
 export default async function BlogPostDetailPage({ params }: BlogPostPageProps) {
   const { slug } = await params
-  const post = await getBlogPostBySlug(slug)
+  const [post, seoSettings] = await Promise.all([
+    getBlogPostBySlug(slug),
+    getStorefrontSEOSettings(),
+  ])
 
   if (!post) {
     notFound()
   }
 
-  const relatedPosts = await getRelatedBlogPosts(slug, post.category, 3)
+  const [relatedPosts, featuredProducts] = await Promise.all([
+    getRelatedBlogPosts(slug, post.category, 3),
+    getStorefrontProducts({ limit: 3 }),
+  ])
 
   const coverImage =
     (typeof post.featuredImage === 'object' && post.featuredImage?.url) ||
@@ -96,78 +99,37 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
         month: 'long',
         year: 'numeric',
       })
-    : 'October 2026'
+    : post.createdAt
+    ? new Date(post.createdAt).toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
+    : 'LOVIXA Journal'
 
-  const articleUrl = `https://www.lovixacosmetic.com/blog/${slug}`
+  const articleUrl = buildCanonicalUrl(`/blog/${slug}`, post.seo?.canonicalUrl, seoSettings.canonicalBaseUrl)
 
-  // 1. Article JSON-LD Schema
-  const articleSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
+  const articleSchema = generateBlogPostingJsonLd({
     headline: post.title,
     description: post.excerpt,
-    image: [coverImage],
+    url: articleUrl,
+    image: coverImage,
     datePublished: post.publishedAt || post.createdAt,
     dateModified: post.updatedAt || post.publishedAt || post.createdAt,
-    author: {
-      '@type': 'Person',
-      name: post.author || 'LOVIXA Botanical Research Team',
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'LOVIXA COSMETIC',
-      logo: {
-        '@type': 'ImageObject',
-        url: 'https://www.lovixacosmetic.com/images/lovixa-logo.webp',
-      },
-    },
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': articleUrl,
-    },
-  }
+    authorName: post.author || 'LOVIXA Botanical Research Team',
+    keywords: post.tags?.map((t) => t.tag),
+    articleSection: post.category,
+  })
 
-  // 2. Breadcrumb JSON-LD Schema
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: 'https://www.lovixacosmetic.com',
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Journal',
-        item: 'https://www.lovixacosmetic.com/blog',
-      },
-      {
-        '@type': 'ListItem',
-        position: 3,
-        name: post.title,
-        item: articleUrl,
-      },
-    ],
-  }
+  const breadcrumbSchema = generateBreadcrumbJsonLd([
+    { name: 'Home', item: '/' },
+    { name: 'Journal', item: '/blog' },
+    { name: post.title, item: articleUrl },
+  ])
 
-  // 3. Optional FAQ Schema
   const faqSchema =
     post.faqSection && post.faqSection.length > 0
-      ? {
-          '@context': 'https://schema.org',
-          '@type': 'FAQPage',
-          mainEntity: post.faqSection.map((faq) => ({
-            '@type': 'Question',
-            name: faq.question,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: faq.answer,
-            },
-          })),
-        }
+      ? generateFaqJsonLd(post.faqSection)
       : null
 
   return (
@@ -187,20 +149,24 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
         />
       )}
 
-      <div className="bg-[#FBF6F8] min-h-[75vh] py-6 sm:py-10 text-[#2B1822]">
+      <article className="bg-[#FBF6F8] min-h-[75vh] py-6 sm:py-10 text-[#2B1822]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           {/* Breadcrumbs Navigation */}
-          <div className="flex items-center gap-2 text-xs font-sans text-[#2B1822]/60">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-sans text-[#2B1822]/60 flex-wrap">
+            <Link href="/" className="hover:text-[#6B2D5C] transition-colors">
+              Home
+            </Link>
+            <span>/</span>
             <Link href="/blog" className="hover:text-[#6B2D5C] flex items-center gap-1">
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Journal</span>
+              <span>Journal</span>
             </Link>
             <span>/</span>
             <span className="text-[#6B2D5C] font-semibold">{post.category}</span>
-          </div>
+          </nav>
 
           {/* Article Header */}
-          <div className="space-y-4">
+          <header className="space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8C4D4]/30 border border-[#E8C4D4]/60 text-xs font-bold text-[#6B2D5C] uppercase tracking-wider font-sans">
               <span>{post.category}</span>
             </div>
@@ -221,10 +187,10 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
                   <span>{post.author || 'LOVIXA Botanical Team'}</span>
                 </span>
                 <span>•</span>
-                <span className="flex items-center gap-1.5">
+                <time dateTime={post.publishedAt || post.createdAt} className="flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-[#6B2D5C]" />
                   <span>{formattedDate}</span>
-                </span>
+                </time>
                 <span>•</span>
                 <span className="flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-[#6B2D5C]" />
@@ -235,7 +201,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
               {/* Share Component */}
               <BlogShareButtons url={articleUrl} title={post.title} />
             </div>
-          </div>
+          </header>
 
           {/* Featured Cover Image */}
           <div className="relative aspect-[16/9] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E8C4D4]/60 shadow-sm bg-white">
@@ -275,36 +241,88 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
             </div>
           )}
 
+          {/* Internal Links to Relevant LOVIXA Products */}
+          {featuredProducts.length > 0 && (
+            <section aria-labelledby="blog-shop-essentials" className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8C4D4]/60 p-6 sm:p-8 shadow-xs space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6B2D5C]">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    LOVIXA Hair Care Essentials
+                  </span>
+                  <h2 id="blog-shop-essentials" className="text-lg sm:text-xl font-bold font-sans text-[#2B1822] mt-0.5">
+                    Explore Featured Formulations
+                  </h2>
+                </div>
+                <Link
+                  href="/products"
+                  className="text-xs font-bold text-[#6B2D5C] hover:underline flex items-center gap-1"
+                >
+                  <span>Shop All Products</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {featuredProducts.map((prod) => (
+                  <Link
+                    key={prod.id}
+                    href={`/products/${prod.slug}`}
+                    className="flex items-center gap-3 p-3 rounded-2xl bg-[#FBF6F8] border border-[#E8C4D4]/60 hover:border-[#6B2D5C]/50 transition-all group"
+                  >
+                    <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-white border border-[#E8C4D4]/50 shrink-0">
+                      <Image
+                        src={prod.image || '/images/lovixa-duo.jpg'}
+                        alt={prod.title}
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform"
+                        sizes="56px"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-xs font-bold text-[#2B1822] group-hover:text-[#6B2D5C] line-clamp-2">
+                        {prod.title}
+                      </h3>
+                      <span className="text-[11px] font-semibold text-[#6B2D5C] block mt-0.5">
+                        View Product →
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* Optional FAQ Section */}
           {post.faqSection && post.faqSection.length > 0 && (
-            <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8C4D4]/60 p-6 sm:p-8 shadow-xs space-y-4">
-              <h3 className="text-xl font-bold font-sans text-[#2B1822]">
+            <section className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8C4D4]/60 p-6 sm:p-8 shadow-xs space-y-4">
+              <h2 className="text-xl font-bold font-sans text-[#2B1822]">
                 Frequently Asked Questions
-              </h3>
+              </h2>
               <div className="space-y-3 pt-2">
                 {post.faqSection.map((faq, idx) => (
                   <div
                     key={idx}
                     className="p-4 rounded-xl bg-[#FBF6F8] border border-[#E8C4D4]/50 space-y-1.5"
                   >
-                    <h4 className="text-sm font-bold text-[#2B1822] font-sans">
+                    <h3 className="text-sm font-bold text-[#2B1822] font-sans">
                       {faq.question}
-                    </h4>
+                    </h3>
                     <p className="text-xs sm:text-sm text-[#2B1822]/75 font-sans leading-relaxed">
                       {faq.answer}
                     </p>
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
           )}
 
           {/* Bottom Share Bar */}
           <div className="p-6 rounded-2xl bg-[#E8C4D4]/20 border border-[#E8C4D4]/50 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
-              <h4 className="text-sm font-bold text-[#2B1822] font-sans">
+              <h2 className="text-sm font-bold text-[#2B1822] font-sans">
                 Found this ritual helpful?
-              </h4>
+              </h2>
               <p className="text-xs text-[#2B1822]/70 font-sans mt-0.5">
                 Share this article with family and friends who care for healthy hair.
               </p>
@@ -314,10 +332,10 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
 
           {/* Related Articles */}
           {relatedPosts.length > 0 && (
-            <div className="space-y-6 pt-6 border-t border-[#E8C4D4]/60">
-              <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#2B1822]">
+            <section className="space-y-6 pt-6 border-t border-[#E8C4D4]/60">
+              <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#2B1822]">
                 Related Hair Wellness Articles
-              </h3>
+              </h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                 {relatedPosts.map((rel) => {
                   const relImage =
@@ -334,7 +352,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
                       <div className="relative aspect-[16/10] overflow-hidden bg-[#FBF6F8]">
                         <Image
                           src={relImage}
-                          alt={rel.title}
+                          alt={rel.featuredImageAlt || rel.title}
                           fill
                           className="object-cover group-hover:scale-105 transition-transform duration-500"
                           sizes="(max-width: 768px) 100vw, 33vw"
@@ -344,9 +362,9 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
                         <span className="text-[10px] font-bold text-[#6B2D5C] uppercase tracking-wider">
                           {rel.category}
                         </span>
-                        <h4 className="text-sm font-bold font-serif text-[#2B1822] line-clamp-2 group-hover:text-[#6B2D5C] transition-colors">
+                        <h3 className="text-sm font-bold font-serif text-[#2B1822] line-clamp-2 group-hover:text-[#6B2D5C] transition-colors">
                           {rel.title}
-                        </h4>
+                        </h3>
                         <span className="text-[11px] font-bold text-[#6B2D5C] flex items-center gap-1 pt-2">
                           <span>Read More</span>
                           <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
@@ -356,10 +374,10 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
                   )
                 })}
               </div>
-            </div>
+            </section>
           )}
         </div>
-      </div>
+      </article>
     </>
   )
 }

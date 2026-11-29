@@ -4,20 +4,40 @@ import type { Metadata } from 'next'
 import { ArrowRight, Sparkles, Heart, ShieldCheck, Leaf } from 'lucide-react'
 import { PageHeaderBanner } from '@/components/common/PageHeaderBanner'
 import { getPageBySlug, hasRichTextContent } from '@/lib/cms/pages'
+import { getStorefrontSEOSettings } from '@/lib/cms/products'
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import { buildPageMetadata } from '@/lib/seo-meta'
+import { generateBreadcrumbJsonLd, generateWebPageJsonLd } from '@/lib/seo/schema'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await getPageBySlug('about')
-  return {
-    title: page?.seo?.metaTitle || page?.title || 'Our Story & Philosophy — LOVIXA COSMETIC',
+  const [page, seoSettings] = await Promise.all([
+    getPageBySlug('about'),
+    getStorefrontSEOSettings(),
+  ])
+
+  const headerImg =
+    (typeof page?.seo?.ogImage === 'object' && page?.seo?.ogImage?.url) ||
+    (typeof page?.headerImage === 'object' && page?.headerImage?.url) ||
+    page?.headerImageUrl ||
+    '/images/lovixa-story.jpg'
+
+  return buildPageMetadata({
+    title: page?.seo?.metaTitle || 'Our Story & Botanical Philosophy | LOVIXA COSMETIC',
     description:
       page?.seo?.metaDescription ||
       page?.subtitle ||
-      'Discover LOVIXA COSMETIC — thoughtful, nature-inspired formulations crafted for gentle hair and skin care.',
-  }
+      'Discover LOVIXA COSMETIC — thoughtful, nature-inspired Ayurvedic hair care formulations crafted in India.',
+    path: '/about',
+    customCanonical: page?.seo?.canonicalUrl,
+    baseUrlOverride: seoSettings.canonicalBaseUrl,
+    keywords: page?.seo?.focusKeywords,
+    image: headerImg,
+    imageAlt: page?.title || 'LOVIXA COSMETIC Story',
+    noIndex: Boolean(page?.seo?.noIndex),
+  })
 }
 
 const ICON_MAP = {
@@ -79,8 +99,31 @@ export default async function AboutPage() {
           },
         ]
 
+  const aboutPageJsonLd = generateWebPageJsonLd({
+    name: page?.title || 'Our Story & Botanical Philosophy — LOVIXA COSMETIC',
+    description:
+      page?.seo?.metaDescription ||
+      page?.subtitle ||
+      'Discover LOVIXA COSMETIC — thoughtful, nature-inspired formulations crafted for gentle hair care.',
+    url: '/about',
+    type: 'AboutPage',
+  })
+
+  const breadcrumbsJsonLd = generateBreadcrumbJsonLd([
+    { name: 'Home', item: '/' },
+    { name: 'Our Story', item: '/about' },
+  ])
+
   return (
     <div className="bg-[#FBF6F8] min-h-screen text-[#2B1822]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutPageJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }}
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
         <PageHeaderBanner
           breadcrumbs={[{ label: 'Our Story' }]}

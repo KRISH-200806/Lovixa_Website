@@ -1,3 +1,18 @@
+import {
+  SITE_NAME,
+  buildCanonicalUrl,
+  getCanonicalBaseUrl,
+  toAbsoluteMediaUrl,
+} from '@/lib/seo-constants'
+
+export interface ProductReviewJsonLdInput {
+  authorName: string
+  rating: number
+  title?: string
+  comment: string
+  createdAt?: string
+}
+
 export function generateProductJsonLd({
   title,
   description,
@@ -6,9 +21,10 @@ export function generateProductJsonLd({
   price,
   currency = 'INR',
   availability = 'InStock',
-  brandName = 'LOVIXA COSMETIC',
-  ratingValue = 4.9,
-  reviewCount = 38,
+  brandName = SITE_NAME,
+  ratingValue,
+  reviewCount,
+  reviews,
   url,
 }: {
   title: string
@@ -21,24 +37,57 @@ export function generateProductJsonLd({
   brandName?: string
   ratingValue?: number
   reviewCount?: number
+  reviews?: ProductReviewJsonLdInput[]
   url?: string
 }) {
+  const absoluteImages = images
+    .map((img) => toAbsoluteMediaUrl(img))
+    .filter((img): img is string => Boolean(img))
+
+  const canonicalUrl = url ? buildCanonicalUrl(url, url) : undefined
+
+  const hasVerifiedRatings =
+    typeof reviewCount === 'number' &&
+    reviewCount > 0 &&
+    typeof ratingValue === 'number' &&
+    ratingValue > 0
+
+  const verifiedReviewNodes =
+    Array.isArray(reviews) && reviews.length > 0
+      ? reviews.slice(0, 10).map((rev) => ({
+          '@type': 'Review',
+          author: {
+            '@type': 'Person',
+            name: rev.authorName,
+          },
+          reviewRating: {
+            '@type': 'Rating',
+            ratingValue: String(rev.rating),
+            bestRating: '5',
+            worstRating: '1',
+          },
+          ...(rev.title ? { name: rev.title } : {}),
+          reviewBody: rev.comment,
+          ...(rev.createdAt ? { datePublished: rev.createdAt.split('T')[0] } : {}),
+        }))
+      : undefined
+
   return {
     '@context': 'https://schema.org/',
     '@type': 'Product',
     name: title,
-    image: images,
-    description: description,
-    sku: sku || undefined,
+    ...(absoluteImages.length > 0 ? { image: absoluteImages } : {}),
+    description,
+    ...(sku ? { sku } : {}),
     brand: {
       '@type': 'Brand',
       name: brandName,
     },
     offers: {
       '@type': 'Offer',
-      url: url || undefined,
+      ...(canonicalUrl ? { url: canonicalUrl } : {}),
       priceCurrency: currency,
-      price: price.toFixed(2),
+      price: Number(price || 0).toFixed(2),
       availability: `https://schema.org/${availability}`,
       itemCondition: 'https://schema.org/NewCondition',
       seller: {
@@ -46,17 +95,21 @@ export function generateProductJsonLd({
         name: brandName,
       },
     },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: ratingValue.toString(),
-      reviewCount: reviewCount.toString(),
-    },
+    // Only emit aggregateRating and review when genuine verified reviews exist
+    ...(hasVerifiedRatings
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: ratingValue.toFixed(1),
+            reviewCount: String(reviewCount),
+          },
+        }
+      : {}),
+    ...(verifiedReviewNodes && verifiedReviewNodes.length > 0 ? { review: verifiedReviewNodes } : {}),
   }
 }
 
-export function generateBreadcrumbJsonLd(
-  items: Array<{ name: string; item?: string }>
-) {
+export function generateBreadcrumbJsonLd(items: Array<{ name: string; item?: string }>) {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -64,17 +117,23 @@ export function generateBreadcrumbJsonLd(
       '@type': 'ListItem',
       position: idx + 1,
       name: crumb.name,
-      ...(crumb.item ? { item: crumb.item } : {}),
+      ...(crumb.item ? { item: buildCanonicalUrl(crumb.item, crumb.item) } : {}),
     })),
   }
 }
 
 export function generateOrganizationJsonLd({
-  name = 'LOVIXA COSMETIC',
-  url = 'https://lovixacosmetic.com',
-  logo = 'https://lovixacosmetic.com/images/lovixa-logo.png',
+  name = SITE_NAME,
+  legalName,
+  url,
+  logo = '/images/lovixa-logo.png',
   contactEmail = 'lovixacosmetic@gmail.com',
   contactPhone = '+91 97124 60509',
+  streetAddress = 'Yogi Chowk Rd, Jai Bhawani Society, Punagam, Varachha',
+  addressLocality = 'Surat',
+  addressRegion = 'Gujarat',
+  postalCode = '395011',
+  addressCountry = 'IN',
   socialLinks = [
     'https://www.instagram.com/lovixa_cosmetic',
     'https://www.facebook.com/p/Lovixa-Harbel-Care-61574511437687/',
@@ -82,25 +141,35 @@ export function generateOrganizationJsonLd({
   ],
 }: {
   name?: string
+  legalName?: string
   url?: string
   logo?: string
   contactEmail?: string
   contactPhone?: string
+  streetAddress?: string
+  addressLocality?: string
+  addressRegion?: string
+  postalCode?: string
+  addressCountry?: string
   socialLinks?: string[]
 } = {}) {
+  const baseUrl = getCanonicalBaseUrl(url)
+  const cleanSocials = Array.from(new Set(socialLinks.filter((s) => Boolean(s && s.trim()))))
+
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name,
-    url,
-    logo,
+    ...(legalName ? { legalName } : {}),
+    url: baseUrl,
+    logo: toAbsoluteMediaUrl(logo, baseUrl),
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'Yogi Chowk Rd, Jai Bhawani Society, Punagam, Varachha',
-      addressLocality: 'Surat',
-      addressRegion: 'Gujarat',
-      postalCode: '395011',
-      addressCountry: 'IN',
+      streetAddress,
+      addressLocality,
+      addressRegion,
+      postalCode,
+      addressCountry,
     },
     contactPoint: {
       '@type': 'ContactPoint',
@@ -109,33 +178,32 @@ export function generateOrganizationJsonLd({
       email: contactEmail,
       availableLanguage: ['en', 'hi', 'gu'],
     },
-    sameAs: socialLinks,
+    ...(cleanSocials.length > 0 ? { sameAs: cleanSocials } : {}),
   }
 }
 
 export function generateWebSiteJsonLd({
-  url = 'https://lovixacosmetic.com',
-  name = 'LOVIXA COSMETIC',
+  url,
+  name = SITE_NAME,
 }: {
   url?: string
   name?: string
 } = {}) {
+  const baseUrl = getCanonicalBaseUrl(url)
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name,
-    url,
+    url: baseUrl,
     potentialAction: {
       '@type': 'SearchAction',
-      target: `${url}/products?search={search_term_string}`,
+      target: `${baseUrl}/products?search={search_term_string}`,
       'query-input': 'required name=search_term_string',
     },
   }
 }
 
-export function generateFaqJsonLd(
-  faqs: Array<{ question: string; answer: string }>
-) {
+export function generateFaqJsonLd(faqs: Array<{ question: string; answer: string }>) {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -147,5 +215,121 @@ export function generateFaqJsonLd(
         text: faq.answer,
       },
     })),
+  }
+}
+
+export function generateCollectionPageJsonLd({
+  name,
+  description,
+  url,
+  items,
+}: {
+  name: string
+  description: string
+  url: string
+  items?: Array<{ name: string; url: string }>
+}) {
+  const canonicalUrl = buildCanonicalUrl(url, url)
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name,
+    description,
+    url: canonicalUrl,
+    ...(items && items.length > 0
+      ? {
+          mainEntity: {
+            '@type': 'ItemList',
+            itemListElement: items.map((item, idx) => ({
+              '@type': 'ListItem',
+              position: idx + 1,
+              name: item.name,
+              url: buildCanonicalUrl(item.url, item.url),
+            })),
+          },
+        }
+      : {}),
+  }
+}
+
+export function generateWebPageJsonLd({
+  name,
+  description,
+  url,
+  type = 'WebPage',
+}: {
+  name: string
+  description: string
+  url: string
+  type?: 'WebPage' | 'AboutPage' | 'ContactPage'
+}) {
+  const canonicalUrl = buildCanonicalUrl(url, url)
+  return {
+    '@context': 'https://schema.org',
+    '@type': type,
+    name,
+    description,
+    url: canonicalUrl,
+    isPartOf: {
+      '@type': 'WebSite',
+      name: SITE_NAME,
+      url: getCanonicalBaseUrl(),
+    },
+  }
+}
+
+export function generateBlogPostingJsonLd({
+  headline,
+  description,
+  url,
+  image,
+  datePublished,
+  dateModified,
+  authorName = 'LOVIXA Botanical Research Team',
+  keywords,
+  articleSection,
+}: {
+  headline: string
+  description: string
+  url: string
+  image?: string
+  datePublished?: string
+  dateModified?: string
+  authorName?: string
+  keywords?: string[]
+  articleSection?: string
+}) {
+  const canonicalUrl = buildCanonicalUrl(url, url)
+  const baseUrl = getCanonicalBaseUrl()
+  const absoluteImage = toAbsoluteMediaUrl(image || '/images/lovixa-og.jpg', baseUrl)
+  const isOrgAuthor = /lovixa|team|editorial|research/i.test(authorName)
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline,
+    description,
+    ...(absoluteImage ? { image: [absoluteImage] } : {}),
+    ...(datePublished ? { datePublished } : {}),
+    ...(dateModified || datePublished ? { dateModified: dateModified || datePublished } : {}),
+    author: {
+      '@type': isOrgAuthor ? 'Organization' : 'Person',
+      name: authorName,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: baseUrl,
+      logo: {
+        '@type': 'ImageObject',
+        url: toAbsoluteMediaUrl('/images/lovixa-logo.webp', baseUrl),
+      },
+    },
+    ...(articleSection ? { articleSection } : {}),
+    ...(keywords && keywords.length > 0 ? { keywords: keywords.join(', ') } : {}),
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': canonicalUrl,
+    },
   }
 }

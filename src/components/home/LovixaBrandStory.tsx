@@ -79,9 +79,9 @@ export function LovixaBrandStory({ data }: Props) {
                 <div className="w-14 h-14 rounded-full bg-[#FBF6F8] border border-[#6B2D5C]/25 text-[#6B2D5C] flex items-center justify-center shadow-xs mb-3.5 group-hover:scale-110 group-hover:bg-[#6B2D5C] group-hover:text-white transition-all">
                   <Icon className="w-6 h-6 stroke-[1.8]" />
                 </div>
-                <h4 className="text-sm font-bold text-[#2B1822] block mb-0.5">
+                <h3 className="text-sm font-bold text-[#2B1822] block mb-0.5">
                   {seal.title}
-                </h4>
+                </h3>
                 <span className="text-[11px] font-semibold text-[#6B2D5C] block mb-2">
                   {seal.subtitle}
                 </span>

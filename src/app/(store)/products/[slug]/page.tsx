@@ -1,15 +1,21 @@
+import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import {
+  getStorefrontCategories,
   getStorefrontProductBySlug,
   getStorefrontProducts,
+  getStorefrontSEOSettings,
+  type StorefrontProductDetail,
 } from '@/lib/cms/products'
-import { COSMETIC_PRODUCT_DETAILS } from '@/lib/constants/cosmetics-catalog'
 import { ProductDetailClient } from './ProductDetailClient'
+import { StoreLoading } from '@/components/common/StoreLoading'
 import {
   generateProductJsonLd,
   generateBreadcrumbJsonLd,
 } from '@/lib/seo/schema'
+import { buildProductPageMetadata } from '@/lib/seo-meta'
+import { buildCanonicalUrl } from '@/lib/seo-constants'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,99 +26,72 @@ type Args = {
 }
 
 export async function generateStaticParams() {
-  const products = await getStorefrontProducts({ limit: 50 })
-  return products.map((p) => ({
-    slug: p.slug,
-  }))
+  const products = await getStorefrontProducts({ limit: 100 })
+  return products
+    .filter((p) => p.isPublished !== false && Boolean(p.slug))
+    .map((p) => ({
+      slug: p.slug,
+    }))
 }
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { slug } = await params
-  let product = await getStorefrontProductBySlug(slug)
+  const [product, seoSettings] = await Promise.all([
+    getStorefrontProductBySlug(slug),
+    getStorefrontSEOSettings(),
+  ])
 
-  if (!product) {
-    product = COSMETIC_PRODUCT_DETAILS[slug] || null
-  }
-
-  if (!product) {
-    return {
-      title: 'Product Not Found — LOVIXA COSMETIC',
-      description: 'The requested product could not be found.',
-    }
-  }
-
-  const title =
-    product.seo?.metaTitle ||
-    `${product.title} — LOVIXA COSMETIC`
-  const description =
-    product.seo?.metaDescription ||
-    product.shortDescription ||
-    `Shop ${product.title} at LOVIXA COSMETIC. Premium botanical formulation crafted with pure herbal oils.`
-
-  const images =
-    product.images && product.images.length > 0
-      ? [{ url: product.images[0].url, alt: product.title }]
-      : undefined
-
-  return {
-    title,
-    description,
-    keywords: product.seo?.focusKeywords,
-    openGraph: {
-      title,
-      description,
-      images,
-      type: 'website',
-      url: `https://lovixacosmetic.com/products/${slug}`,
-    },
-    alternates: {
-      canonical:
-        product.seo?.canonicalUrl ||
-        `https://lovixacosmetic.com/products/${slug}`,
-    },
-    robots: {
-      index: !product.seo?.noIndex,
-      follow: true,
-    },
-  }
+  return buildProductPageMetadata(product, slug, seoSettings.canonicalBaseUrl)
 }
 
-export default async function ProductDetailPage({ params }: Args) {
-  const { slug } = await params
-  let product = await getStorefrontProductBySlug(slug)
+async function ProductDetailContent({
+  product,
+  slug,
+}: {
+  product: StorefrontProductDetail
+  slug: string
+}) {
+  const [categories, seoSettings, allProducts] = await Promise.all([
+    getStorefrontCategories(),
+    getStorefrontSEOSettings(),
+    getStorefrontProducts({ limit: 6 }),
+  ])
 
-  if (!product) {
-    product = COSMETIC_PRODUCT_DETAILS[slug] || null
-  }
-
-  if (!product) {
-    notFound()
-  }
-
-  const productUrl = `https://lovixacosmetic.com/products/${slug}`
+  const baseUrl = seoSettings.canonicalBaseUrl
+  const productUrl = buildCanonicalUrl(`/products/${slug}`, product.seo?.canonicalUrl, baseUrl)
   const imageUrls = product.images?.map((img) => img.url) || []
+  const approvedReviews = product.approvedReviews || []
 
   const productJsonLd = generateProductJsonLd({
     title: product.title,
-    description: product.shortDescription || product.title,
+    description: product.seo?.metaDescription || product.shortDescription || product.title,
     images: imageUrls,
-    sku: product.variants?.[0]?.sku || product.slug,
+    sku: product.variants?.[0]?.sku || product.sku || product.slug,
     price: product.price,
     currency: 'INR',
-    availability: (product.stock ?? 50) > 0 ? 'InStock' : 'OutOfStock',
+    availability: (product.stock ?? 0) > 0 ? 'InStock' : 'OutOfStock',
     brandName: product.brand || 'LOVIXA COSMETIC',
-    ratingValue: product.rating || 4.9,
-    reviewCount: product.reviewCount || 38,
+    ratingValue: approvedReviews.length > 0 ? product.rating : undefined,
+    reviewCount: approvedReviews.length > 0 ? approvedReviews.length : undefined,
+    reviews: approvedReviews.length > 0 ? approvedReviews : undefined,
     url: productUrl,
   })
 
-  const breadcrumbsJsonLd = generateBreadcrumbJsonLd([
-    { name: 'Home', item: 'https://lovixacosmetic.com' },
-    { name: 'Shop All', item: 'https://lovixacosmetic.com/products' },
-    { name: product.title, item: productUrl },
-  ])
+  const primaryCategory = product.category
+    ? categories.find((c) => c.slug === product.category || c.name === product.category)
+    : undefined
 
-  const allProducts = await getStorefrontProducts({ limit: 6 })
+  const breadcrumbItems = [
+    { name: 'Home', item: '/' },
+    { name: 'Shop All', item: '/products' },
+    ...(primaryCategory
+      ? [{ name: primaryCategory.name, item: `/collections/${primaryCategory.slug}` }]
+      : []),
+    { name: product.title, item: productUrl },
+  ]
+
+  const breadcrumbsJsonLd = generateBreadcrumbJsonLd(breadcrumbItems)
+
   const companionProducts =
     product.relatedProducts && product.relatedProducts.length > 0
       ? product.relatedProducts
@@ -130,7 +109,26 @@ export default async function ProductDetailPage({ params }: Args) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }}
       />
 
-      <ProductDetailClient product={product} companionProducts={companionProducts} />
+      <ProductDetailClient
+        product={product}
+        companionProducts={companionProducts}
+        primaryCategory={primaryCategory ? { name: primaryCategory.name, slug: primaryCategory.slug } : undefined}
+      />
     </>
+  )
+}
+
+export default async function ProductDetailPage({ params }: Args) {
+  const { slug } = await params
+  const product = await getStorefrontProductBySlug(slug)
+
+  if (!product || product.isPublished === false) {
+    notFound()
+  }
+
+  return (
+    <Suspense fallback={<StoreLoading />}>
+      <ProductDetailContent product={product} slug={slug} />
+    </Suspense>
   )
 }

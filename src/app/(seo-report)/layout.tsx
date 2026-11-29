@@ -1,4 +1,10 @@
+import type { Metadata } from 'next'
 import React from 'react'
+
+export const metadata: Metadata = {
+  title: 'SEO Audit Report',
+  robots: { index: false, follow: false },
+}
 
 /**
  * Minimal standalone layout for /seo-report/[id] — deliberately outside the

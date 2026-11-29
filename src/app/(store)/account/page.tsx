@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Image from 'next/image'
 import {
   Package,
   MapPin,
@@ -537,15 +538,14 @@ export default function CustomerAccountPage() {
                               {order.items.map((item, idx) => (
                                 <div key={idx} className="py-2.5 flex items-center justify-between gap-3 text-xs">
                                   <div className="flex items-center gap-3 min-w-0">
-                                    <div className="w-10 h-10 rounded-lg bg-[#FBF6F8] border border-[#E8C4D4]/50 overflow-hidden shrink-0 flex items-center justify-center text-[#2B1822]/40">
+                                    <div className="relative w-10 h-10 rounded-lg bg-[#FBF6F8] border border-[#E8C4D4]/50 overflow-hidden shrink-0 flex items-center justify-center text-[#2B1822]/40">
                                       {item.image ? (
-                                        <img
+                                        <Image
                                           src={item.image}
                                           alt={item.title}
-                                          className="w-full h-full object-cover"
-                                          onError={(e) => {
-                                            ;(e.currentTarget as HTMLElement).style.display = 'none'
-                                          }}
+                                          fill
+                                          sizes="40px"
+                                          className="object-cover"
                                         />
                                       ) : (
                                         <Package className="w-4 h-4" />
@@ -691,10 +691,12 @@ export default function CustomerAccountPage() {
                       <div>
                         <div className="relative aspect-square w-full bg-[#FBF6F8] rounded-xl overflow-hidden mb-3">
                           {item.image ? (
-                            <img
+                            <Image
                               src={item.image}
                               alt={item.title}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                              fill
+                              sizes="(max-width: 640px) 100vw, 33vw"
+                              className="object-cover group-hover:scale-105 transition-transform"
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-[#2B1822]/40 font-bold">

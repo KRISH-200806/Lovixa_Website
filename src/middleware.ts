@@ -6,30 +6,32 @@ import type { Redirect } from '@/payload-types'
  * Canonical-host redirect + CMS-managed redirect lookup. Do NOT duplicate the
  * canonical-host redirect as a `redirects()` entry in next.config.mjs —
  * running both causes ERR_TOO_MANY_REDIRECTS. Security headers live in
- * next.config.mjs, not here — keep them in one place. See
- * starter-kit/20-security-hardening.md, 11-environment-and-deployment.md,
- * starter-kit/27-redirects.md.
+ * next.config.mjs, not here — keep them in one place.
  */
 const CANONICAL_HOST = (() => {
-  try {
-    return new URL(process.env.NEXT_PUBLIC_SITE_URL || '').host
-  } catch {
-    return ''
+  const candidates = [process.env.NEXT_PUBLIC_SITE_URL, process.env.NEXT_PUBLIC_SERVER_URL]
+  for (const raw of candidates) {
+    if (!raw) continue
+    try {
+      const parsed = new URL(raw.startsWith('http') ? raw : `https://${raw}`)
+      if (parsed.hostname !== 'localhost' && parsed.hostname !== '127.0.0.1') {
+        if (parsed.hostname.toLowerCase() === 'lovixacosmetic.com') {
+          return 'www.lovixacosmetic.com'
+        }
+        return parsed.host
+      }
+    } catch {
+      // Ignore malformed env var
+    }
   }
+  return ''
 })()
 
 // Paths that should never trigger a redirect-collection lookup — the lookup
 // itself calls /api/redirects, so excluding /api avoids a request loop, and
 // /admin/_next/media are never meaningfully "redirected" content.
-const SKIP_REDIRECT_LOOKUP = /^\/(api|admin|_next|media)(\/|$)/
+const SKIP_REDIRECT_LOOKUP = /^\/(api|admin|_next|media|sitemap\.xml|robots\.txt|llms\.txt)(\/|$)/
 
-/**
- * Looks up `/api/redirects?where[from][equals]=<pathname>` (the collection
- * @payloadcms/plugin-redirects adds — see payload.config.ts) and returns the
- * destination URL if a match exists, else null. This plugin manages redirect
- * *data* only, per its own docs — actually performing the redirect is left
- * to the frontend, which is this function.
- */
 async function findRedirect(request: NextRequest): Promise<string | null> {
   if (SKIP_REDIRECT_LOOKUP.test(request.nextUrl.pathname)) return null
 
@@ -39,9 +41,6 @@ async function findRedirect(request: NextRequest): Promise<string | null> {
     lookupUrl.searchParams.set('limit', '1')
     lookupUrl.searchParams.set('depth', '1')
 
-    // ISR-style fetch caching — a redirect lookup on every request is wasted
-    // work for content that changes rarely; revalidated by time, not tags
-    // (this plugin doesn't emit a cache tag on save).
     const res = await fetch(lookupUrl, { next: { revalidate: 60 } })
     if (!res.ok) return null
 
@@ -52,43 +51,61 @@ async function findRedirect(request: NextRequest): Promise<string | null> {
     if (redirect.to.type === 'custom' && redirect.to.url) return redirect.to.url
 
     if (redirect.to.type === 'reference' && redirect.to.reference) {
-      const ref = redirect.to.reference as { relationTo?: string; value?: any }
+      const ref = redirect.to.reference as {
+        relationTo?: string
+        value?: string | { slug?: string; url?: string }
+      }
       if (ref.relationTo === 'media') {
-        const url = getMediaUrl(ref.value)
+        const url = getMediaUrl(ref.value as Parameters<typeof getMediaUrl>[0])
         return url || null
       }
       if (ref.relationTo === 'products' && ref.value) {
         const slug = typeof ref.value === 'object' ? ref.value.slug : ref.value
-        return `/products/${slug}`
+        return slug ? `/products/${slug}` : null
+      }
+      if (ref.relationTo === 'categories' && ref.value) {
+        const slug = typeof ref.value === 'object' ? ref.value.slug : ref.value
+        return slug ? `/collections/${slug}` : null
+      }
+      if (ref.relationTo === 'blog-posts' && ref.value) {
+        const slug = typeof ref.value === 'object' ? ref.value.slug : ref.value
+        return slug ? `/blog/${slug}` : null
       }
     }
 
     return null
   } catch (err) {
-    // Never let a redirect-lookup failure break navigation — log and fall through.
     console.error('[middleware] redirect lookup failed:', err instanceof Error ? err.message : err)
     return null
   }
 }
 
 export async function middleware(request: NextRequest) {
-  const host = request.headers.get('host') || ''
+  const rawHost = request.headers.get('host') || ''
+  const host = rawHost.toLowerCase()
+  const isLocal = host.startsWith('localhost') || host.startsWith('127.0.0.1')
+  const isVercelPreview = host.endsWith('.vercel.app')
+  const proto = request.headers.get('x-forwarded-proto') || request.nextUrl.protocol.replace(':', '')
 
-  // No-op for local dev / preview URLs / when NEXT_PUBLIC_SITE_URL isn't a real host yet.
-  if (!CANONICAL_HOST || host === CANONICAL_HOST || host.startsWith('localhost') || host.startsWith('127.0.0.1')) {
-    const destination = await findRedirect(request)
-    if (destination) {
-      const url = destination.startsWith('http') ? new URL(destination) : request.nextUrl.clone()
-      if (!destination.startsWith('http')) url.pathname = destination
-      return NextResponse.redirect(url, 308)
-    }
-    return NextResponse.next()
+  // Enforce HTTPS & canonical www host in production without breaking localhost or Vercel preview URLs
+  if (CANONICAL_HOST && !isLocal && !isVercelPreview && (host !== CANONICAL_HOST.toLowerCase() || proto === 'http')) {
+    const url = request.nextUrl.clone()
+    url.host = CANONICAL_HOST
+    url.protocol = 'https'
+    return NextResponse.redirect(url, 308)
   }
 
-  const url = request.nextUrl.clone()
-  url.host = CANONICAL_HOST
-  url.protocol = 'https'
-  return NextResponse.redirect(url, 308)
+  const destination = await findRedirect(request)
+  if (destination) {
+    const url = destination.startsWith('http') ? new URL(destination) : request.nextUrl.clone()
+    if (!destination.startsWith('http')) url.pathname = destination
+    // Prevent redirect loop if destination equals current URL
+    if (url.pathname !== request.nextUrl.pathname || url.host !== request.nextUrl.host) {
+      return NextResponse.redirect(url, 308)
+    }
+  }
+
+  return NextResponse.next()
 }
 
 export const config = {

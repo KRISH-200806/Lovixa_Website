@@ -7,7 +7,6 @@ import {
   ArrowRight,
   Sparkles,
   ShieldCheck,
-  Star,
   Leaf,
   Droplets,
   Truck,
@@ -41,7 +40,7 @@ const HERO_SLIDES: BannerSlide[] = [
     secondaryCtaText: 'EXPLORE RITUAL',
     secondaryCtaLink: '#ritual',
     image: '/images/lovixa-hero-banner-model.jpg',
-    badgeText: '★ 4.9/5 RATED • 1,240+ VERIFIED BUYERS',
+    badgeText: '100% AYURVEDIC • SULFATE & PARABEN FREE',
   },
   {
     id: 'slide-products',
@@ -117,7 +116,7 @@ export function LovixaHero({ slides }: { slides?: StorefrontHeroSlide[] }) {
           secondaryCtaText: s.secondaryCtaText || 'EXPLORE RITUAL',
           secondaryCtaLink: s.secondaryCtaLink || '/about',
           image: s.image || s.imageUrl || '/images/lovixa-hero-banner-products.jpg',
-          badgeText: s.badge || '★ 4.9/5 RATED • 1,240+ VERIFIED BUYERS',
+          badgeText: s.badge || '100% AYURVEDIC • SULFATE & PARABEN FREE',
         }))
       : HERO_SLIDES
 
@@ -160,9 +159,10 @@ export function LovixaHero({ slides }: { slides?: StorefrontHeroSlide[] }) {
               <div className="relative w-full h-full">
                 <Image
                   src={slide.image}
-                  alt={slide.title}
+                  alt={`${slide.title} ${slide.highlight} — LOVIXA Cosmetic`}
                   fill
                   priority={idx === 0}
+                  fetchPriority={idx === 0 ? 'high' : undefined}
                   className="object-cover object-right md:object-center transition-transform duration-7000 ease-out"
                   sizes="100vw"
                 />
@@ -184,26 +184,31 @@ export function LovixaHero({ slides }: { slides?: StorefrontHeroSlide[] }) {
                       </span>
                     </div>
 
-                    {/* Refined Luxury Headline */}
-                    <h1 className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-sans font-bold tracking-tight leading-[1.18] text-white uppercase drop-shadow-xs">
-                      {slide.title}{' '}
-                      <span className="text-[#E8C4D4] block sm:inline font-normal">
-                        {slide.highlight}
-                      </span>
-                    </h1>
+                    {/* Refined Luxury Headline — single H1 on slide 0 only */}
+                    {idx === 0 ? (
+                      <h1 className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-sans font-bold tracking-tight leading-[1.18] text-white uppercase drop-shadow-xs">
+                        {slide.title}{' '}
+                        <span className="text-[#E8C4D4] block sm:inline font-normal">
+                          {slide.highlight}
+                        </span>
+                      </h1>
+                    ) : (
+                      <h2 className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-sans font-bold tracking-tight leading-[1.18] text-white uppercase drop-shadow-xs">
+                        {slide.title}{' '}
+                        <span className="text-[#E8C4D4] block sm:inline font-normal">
+                          {slide.highlight}
+                        </span>
+                      </h2>
+                    )}
 
                     {/* Subtitle */}
                     <p className="text-xs sm:text-sm md:text-base lg:text-lg text-white/90 leading-relaxed font-sans font-normal max-w-xl drop-shadow-xs line-clamp-3 sm:line-clamp-none">
                       {slide.subtitle}
                     </p>
 
-                    {/* Trust Rating Badge */}
+                    {/* Formulation Highlight Badge */}
                     <div className="flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-wider text-[#E8C4D4] uppercase font-sans">
-                      <div className="flex items-center text-amber-400">
-                        {[...Array(5)].map((_, i) => (
-                          <Star key={i} className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-amber-400" />
-                        ))}
-                      </div>
+                      <Leaf className="w-3.5 h-3.5 text-[#E8C4D4] shrink-0" />
                       <span className="truncate">{slide.badgeText}</span>
                     </div>
 
@@ -261,9 +266,9 @@ export function LovixaHero({ slides }: { slides?: StorefrontHeroSlide[] }) {
                     <Icon className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <h4 className="text-xs sm:text-sm font-semibold font-sans text-[#2B1822] truncate leading-tight">
+                    <p className="text-xs sm:text-sm font-semibold font-sans text-[#2B1822] truncate leading-tight">
                       {pillar.title}
-                    </h4>
+                    </p>
                     <p className="text-[10px] sm:text-xs text-[#2B1822]/60 font-medium font-sans truncate">
                       {pillar.desc}
                     </p>

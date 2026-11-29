@@ -177,6 +177,10 @@ export interface Product {
   categories?: (string | Category)[] | null;
   basePrice: number;
   compareAtPrice?: number | null;
+  /**
+   * Primary SKU for single-variant products (e.g. LVX-SHMP-200ML). Variant SKU takes precedence when variants exist.
+   */
+  sku?: string | null;
   shortDescription?: string | null;
   description?: {
     root: {
@@ -256,6 +260,7 @@ export interface Product {
     metaDescription?: string | null;
     focusKeywords?: string | null;
     canonicalUrl?: string | null;
+    ogImage?: (string | null) | Media;
     noIndex?: boolean | null;
   };
   meta?: {
@@ -364,6 +369,8 @@ export interface Category {
     metaTitle?: string | null;
     metaDescription?: string | null;
     canonicalUrl?: string | null;
+    ogImage?: (string | null) | Media;
+    noIndex?: boolean | null;
   };
   meta?: {
     title?: string | null;
@@ -1124,6 +1131,7 @@ export interface ProductsSelect<T extends boolean = true> {
   categories?: T;
   basePrice?: T;
   compareAtPrice?: T;
+  sku?: T;
   shortDescription?: T;
   description?: T;
   images?:
@@ -1179,6 +1187,7 @@ export interface ProductsSelect<T extends boolean = true> {
         metaDescription?: T;
         focusKeywords?: T;
         canonicalUrl?: T;
+        ogImage?: T;
         noIndex?: T;
       };
   meta?:
@@ -1245,6 +1254,8 @@ export interface CategoriesSelect<T extends boolean = true> {
         metaTitle?: T;
         metaDescription?: T;
         canonicalUrl?: T;
+        ogImage?: T;
+        noIndex?: T;
       };
   meta?:
     | T

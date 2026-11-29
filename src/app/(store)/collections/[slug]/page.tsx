@@ -1,14 +1,20 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import {
   getStorefrontCategoryBySlug,
   getStorefrontProducts,
   getStorefrontCategories,
+  getStorefrontSEOSettings,
 } from '@/lib/cms/products'
 import { PageHeaderBanner } from '@/components/common/PageHeaderBanner'
 import { ProductsCatalog } from '@/app/(store)/products/ProductsCatalog'
-import { generateBreadcrumbJsonLd } from '@/lib/seo/schema'
+import {
+  generateBreadcrumbJsonLd,
+  generateCollectionPageJsonLd,
+} from '@/lib/seo/schema'
+import { buildPageMetadata } from '@/lib/seo-meta'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,33 +31,35 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const { slug } = await params
-  const category = await getStorefrontCategoryBySlug(slug)
+  const [category, seoSettings] = await Promise.all([
+    getStorefrontCategoryBySlug(slug),
+    getStorefrontSEOSettings(),
+  ])
 
   if (!category) {
     return {
-      title: 'Collection Not Found — LOVIXA COSMETIC',
+      title: 'Collection Not Found',
       description: 'The requested category could not be found.',
+      robots: { index: false, follow: false },
     }
   }
 
-  const title = category.seo?.metaTitle || `${category.name} Collection — LOVIXA COSMETIC`
+  const title = category.seo?.metaTitle?.trim() || `${category.name} Collection | LOVIXA COSMETIC`
   const description =
-    category.seo?.metaDescription ||
-    category.description ||
-    `Explore LOVIXA ${category.name}. Nature-inspired botanical hair wellness essentials crafted with pure extracts.`
+    category.seo?.metaDescription?.trim() ||
+    category.description?.trim() ||
+    `Explore LOVIXA ${category.name} herbal hair care essentials. Shop online with Pan-India delivery from LOVIXA COSMETIC.`
 
-  return {
+  return buildPageMetadata({
     title,
     description,
-    openGraph: {
-      title,
-      description,
-      images: category.image ? [{ url: category.image }] : undefined,
-    },
-    alternates: {
-      canonical: category.seo?.canonicalUrl || `https://lovixacosmetic.com/collections/${slug}`,
-    },
-  }
+    path: `/collections/${slug}`,
+    customCanonical: category.seo?.canonicalUrl,
+    baseUrlOverride: seoSettings.canonicalBaseUrl,
+    image: category.seo?.ogImage || category.image,
+    imageAlt: `LOVIXA ${category.name}`,
+    noIndex: Boolean(category.seo?.noIndex),
+  })
 }
 
 export default async function CategoryPage({
@@ -60,28 +68,47 @@ export default async function CategoryPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const category = await getStorefrontCategoryBySlug(slug)
+  const [category, allCategories, products] = await Promise.all([
+    getStorefrontCategoryBySlug(slug),
+    getStorefrontCategories(),
+    getStorefrontProducts({ category: slug, limit: 100 }),
+  ])
 
   if (!category) {
     notFound()
   }
-
-  const products = await getStorefrontProducts({ category: slug, limit: 100 })
 
   const breadcrumbs = [
     { label: 'Collections', href: '/products' },
     { label: category.name },
   ]
 
+  const collectionUrl = `/collections/${slug}`
+  const collectionJsonLd = generateCollectionPageJsonLd({
+    name: `${category.name} — LOVIXA COSMETIC`,
+    description:
+      category.description ||
+      `Explore LOVIXA ${category.name} herbal hair care essentials.`,
+    url: collectionUrl,
+    items: products.map((p) => ({
+      name: p.title,
+      url: `/products/${p.slug}`,
+    })),
+  })
+
   const breadcrumbsJsonLd = generateBreadcrumbJsonLd([
-    { name: 'Home', item: 'https://lovixacosmetic.com' },
-    { name: 'Collections', item: 'https://lovixacosmetic.com/products' },
-    { name: category.name, item: `https://lovixacosmetic.com/collections/${slug}` },
+    { name: 'Home', item: '/' },
+    { name: 'Collections', item: '/products' },
+    { name: category.name, item: collectionUrl },
   ])
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 bg-white min-h-[70vh]">
-      {/* Schema.org Breadcrumbs */}
+      {/* Schema.org Collection & Breadcrumbs */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }}
@@ -98,6 +125,35 @@ export default async function CategoryPage({
         imageAlt={`LOVIXA ${category.name}`}
         priority
       />
+
+      {/* Crawlable Sibling Category Links */}
+      {allCategories.length > 0 && (
+        <nav aria-label="Browse Categories" className="flex flex-wrap items-center justify-center gap-2 mb-6">
+          <Link
+            href="/products"
+            className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#FBF6F8] text-[#2B1822] hover:bg-[#E8C4D4]/40 hover:text-[#6B2D5C] border border-[#E8C4D4]/70 transition-colors"
+          >
+            All Hair Care
+          </Link>
+          {allCategories.map((cat) => {
+            const isActive = cat.slug === slug
+            return (
+              <Link
+                key={cat.slug}
+                href={`/collections/${cat.slug}`}
+                aria-current={isActive ? 'page' : undefined}
+                className={`px-4 py-1.5 rounded-full text-xs transition-colors border ${
+                  isActive
+                    ? 'font-bold bg-[#6B2D5C] text-white border-[#6B2D5C]'
+                    : 'font-semibold bg-[#FBF6F8] text-[#2B1822] hover:bg-[#E8C4D4]/40 hover:text-[#6B2D5C] border-[#E8C4D4]/70'
+                }`}
+              >
+                {cat.name}
+              </Link>
+            )
+          })}
+        </nav>
+      )}
 
       {/* Dynamic Products Catalog */}
       <Suspense

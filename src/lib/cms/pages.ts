@@ -154,7 +154,18 @@ export async function getPageBySlug(slug: string): Promise<PageDocument | null> 
       return null
     }
 
-    return result.docs[0] as unknown as PageDocument
+    const doc = result.docs[0] as any
+    return {
+      ...doc,
+      seo: {
+        metaTitle: doc.seo?.metaTitle || doc.meta?.title,
+        metaDescription: doc.seo?.metaDescription || doc.meta?.description,
+        focusKeywords: doc.seo?.focusKeywords,
+        canonicalUrl: doc.seo?.canonicalUrl,
+        ogImage: doc.seo?.ogImage || doc.meta?.image,
+        noIndex: Boolean(doc.seo?.noIndex),
+      },
+    } as PageDocument
   } catch (error) {
     console.error(`[CMS] Error fetching page "${slug}":`, error)
     return null
