@@ -166,10 +166,10 @@ export function Footer({ data }: { data?: any } = {}) {
   const [accountOpen, setAccountOpen] = useState(false)
 
   const topCategories = [
-    { name: 'Everyday Hair Care', href: '/products?category=hair-care' },
-    { name: 'Refreshing Shampoos', href: '/products?category=shampoo' },
-    { name: 'Nourishing Hair Oils', href: '/products?category=hair-oil' },
-    { name: 'Hair Care Ritual Combos', href: '/products?category=bundles' },
+    { name: 'Everyday Hair Care', href: '/collections/hair-care' },
+    { name: 'Refreshing Shampoos', href: '/collections/shampoo' },
+    { name: 'Nourishing Hair Oils', href: '/collections/hair-oil' },
+    { name: 'Hair Care Ritual Combos', href: '/collections/bundles' },
     { name: 'Hair Fall & Breakage', href: '/products?concern=hair-fall' },
     { name: 'Dandruff & Scalp Flakes', href: '/products?concern=dandruff' },
     { name: 'Dry & Frizzy Hair', href: '/products?concern=frizzy' },
@@ -244,9 +244,9 @@ export function Footer({ data }: { data?: any } = {}) {
 
           {/* Column 2: Useful Links (2.2 cols) */}
           <div className="col-span-2 space-y-3.5">
-            <h4 className="font-sans font-bold text-sm text-[#FBF6F8] tracking-tight">
+            <p className="font-sans font-bold text-sm text-[#FBF6F8] tracking-tight">
               Useful Links
-            </h4>
+            </p>
             <ul className="space-y-2.5 text-xs sm:text-[13px] text-[#FBF6F8]/80 font-sans">
               {usefulLinks.map((link) => (
                 <li key={link.name}>
@@ -265,9 +265,9 @@ export function Footer({ data }: { data?: any } = {}) {
 
           {/* Column 3: Top Categories (2 cols) */}
           <div className="col-span-2 space-y-3.5">
-            <h4 className="font-sans font-bold text-sm text-[#FBF6F8] tracking-tight">
+            <p className="font-sans font-bold text-sm text-[#FBF6F8] tracking-tight">
               Top Categories
-            </h4>
+            </p>
             <ul className="space-y-2 text-xs sm:text-[13px] text-[#FBF6F8]/80 font-sans">
               {topCategories.map((cat) => (
                 <li key={cat.name}>
@@ -286,9 +286,9 @@ export function Footer({ data }: { data?: any } = {}) {
 
           {/* Column 4: My Account (2 cols) */}
           <div className="col-span-2 space-y-3.5">
-            <h4 className="font-sans font-bold text-sm text-[#FBF6F8] tracking-tight">
+            <p className="font-sans font-bold text-sm text-[#FBF6F8] tracking-tight">
               My Account
-            </h4>
+            </p>
             <ul className="space-y-2.5 text-xs sm:text-[13px] text-[#FBF6F8]/80 font-sans">
               <li>
                 <button
@@ -341,9 +341,9 @@ export function Footer({ data }: { data?: any } = {}) {
 
           {/* Column 5: Follow Our Beauty Journey & Trust Badges (3 cols) */}
           <div className="col-span-3 space-y-4">
-            <h4 className="font-sans font-bold text-sm text-[#FBF6F8] tracking-tight">
+            <p className="font-sans font-bold text-sm text-[#FBF6F8] tracking-tight">
               Follow Our Beauty Journey
-            </h4>
+            </p>
 
             {/* Social Icons */}
             <div className="flex items-center gap-4 text-[#FBF6F8]">
@@ -557,9 +557,9 @@ export function Footer({ data }: { data?: any } = {}) {
 
           {/* Socials & Trust Pillars */}
           <div className="border-t border-[#3D2633] pt-5 space-y-5 text-center">
-            <h4 className="font-sans font-bold text-xs uppercase tracking-wider text-[#FBF6F8]">
+            <p className="font-sans font-bold text-xs uppercase tracking-wider text-[#FBF6F8]">
               Follow Our Beauty Journey
-            </h4>
+            </p>
 
             <div className="flex items-center justify-center gap-5 text-[#FBF6F8]">
               <a href={facebookUrl} target="_blank" rel="noopener noreferrer" aria-label="Facebook">

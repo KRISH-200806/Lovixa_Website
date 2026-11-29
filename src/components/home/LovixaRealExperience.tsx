@@ -209,12 +209,13 @@ export function LovixaRealExperience({ data }: Props) {
                           alt={reel.productTitle}
                           fill
                           className="object-cover"
+                          sizes="40px"
                         />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h4 className="text-[11px] font-semibold text-[#2B1822] truncate">
+                        <h3 className="text-[11px] font-semibold text-[#2B1822] truncate">
                           {reel.productTitle}
-                        </h4>
+                        </h3>
                         <div className="flex items-baseline gap-1.5">
                           <span className="text-xs font-bold text-[#2B1822]">
                             {formatPrice(reel.price)}

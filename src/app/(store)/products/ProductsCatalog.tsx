@@ -2,7 +2,6 @@
 
 import { useState, useMemo } from 'react'
 import { useSearchParams } from 'next/navigation'
-import Image from 'next/image'
 import { ProductCard } from '@/components/products/ProductCard'
 import {
   ChevronDown,
@@ -13,7 +12,6 @@ import {
   LayoutGrid,
   Grid2X2,
   Grid3X3,
-  RotateCcw,
 } from 'lucide-react'
 import type { StorefrontProduct } from '@/lib/cms/products'
 
@@ -55,7 +53,7 @@ export function ProductsCatalog({
   const searchParams = useSearchParams()
   const initialCategory = searchParams?.get('category')
   const initialConcern = searchParams?.get('concern')
-  const initialQ = searchParams?.get('q')
+  const initialQ = searchParams?.get('search') || searchParams?.get('q')
 
   const initialFormats = useMemo(() => {
     if (!initialCategory) return []
@@ -555,9 +553,9 @@ export function ProductsCatalog({
                   compareAtPrice={p.compareAtPrice}
                   image={p.image}
                   brand={p.brand || 'LOVIXA COSMETIC'}
-                  rating={p.rating || 5.0}
-                  reviewCount={p.reviewCount || 1240}
-                  badge={p.badge || 'B1G1 + FREE GIFT'}
+                  rating={p.rating || 0}
+                  reviewCount={p.reviewCount || 0}
+                  badge={p.badge}
                   shortDescription={p.shortDescription}
                   size={p.size}
                 />

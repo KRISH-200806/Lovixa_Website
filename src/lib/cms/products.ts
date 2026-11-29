@@ -17,6 +17,7 @@ export interface StorefrontProduct {
   id: string
   title: string
   slug: string
+  sku?: string
   price: number
   compareAtPrice?: number
   image?: string
@@ -30,6 +31,7 @@ export interface StorefrontProduct {
   stock?: number
   isPublished?: boolean
   size?: string
+  updatedAt?: string
 }
 
 export interface StorefrontVariant {
@@ -40,6 +42,16 @@ export interface StorefrontVariant {
   compareAtPrice?: number
   inventory: number
   options?: Array<{ name: string; value: string }>
+}
+
+export interface StorefrontApprovedReview {
+  id: string
+  authorName: string
+  rating: number
+  title: string
+  comment: string
+  isVerifiedBuyer?: boolean
+  createdAt: string
 }
 
 export interface StorefrontProductDetail extends StorefrontProduct {
@@ -53,11 +65,13 @@ export interface StorefrontProductDetail extends StorefrontProduct {
   caution?: string
   categoryAttributes?: Array<{ attributeKey: string; attributeName?: string; value: string }>
   relatedProducts?: StorefrontProduct[]
+  approvedReviews?: StorefrontApprovedReview[]
   seo?: {
     metaTitle?: string
     metaDescription?: string
     focusKeywords?: string
     canonicalUrl?: string
+    ogImage?: string
     noIndex?: boolean
   }
 }
@@ -70,6 +84,7 @@ export interface StorefrontCategory {
   badge?: string
   image?: string
   itemCount?: string
+  updatedAt?: string
   attributes?: Array<{
     name: string
     slug: string
@@ -79,6 +94,8 @@ export interface StorefrontCategory {
     metaTitle?: string
     metaDescription?: string
     canonicalUrl?: string
+    ogImage?: string
+    noIndex?: boolean
   }
 }
 
@@ -247,6 +264,7 @@ export interface StorefrontSEOSettingsData {
   defaultMetaDescription: string
   keywords: string
   canonicalBaseUrl: string
+  ogImage?: string | null
   googleVerification?: string | null
   bingVerification?: string | null
   googleAnalyticsId?: string | null
@@ -257,8 +275,13 @@ export interface StorefrontSEOSettingsData {
     legalName?: string | null
     contactEmail?: string | null
     contactPhone?: string | null
+    streetAddress?: string | null
+    addressLocality?: string | null
+    addressRegion?: string | null
+    postalCode?: string | null
     addressCountry?: string | null
     instagramUrl?: string | null
+    facebookUrl?: string | null
   } | null
 }
 
@@ -299,6 +322,61 @@ function extractMediaUrl(media: any, preferredSize?: 'thumbnail' | 'card' | 'her
 }
 
 
+async function fetchApprovedReviewsMap(
+  payload: any,
+  productIds: string[],
+): Promise<Map<string, StorefrontApprovedReview[]>> {
+  const map = new Map<string, StorefrontApprovedReview[]>()
+  if (!productIds.length) return map
+
+  try {
+    const result = await payload.find({
+      collection: 'reviews',
+      where: {
+        and: [
+          { product: { in: productIds } },
+          { status: { equals: 'approved' } },
+        ],
+      },
+      sort: '-createdAt',
+      depth: 0,
+      limit: 200,
+      overrideAccess: true,
+    })
+
+    for (const doc of result.docs || []) {
+      const pid = typeof doc.product === 'object' && doc.product !== null ? String(doc.product.id) : String(doc.product || '')
+      if (!pid) continue
+      const list = map.get(pid) || []
+      list.push({
+        id: String(doc.id),
+        authorName: doc.authorName || 'Verified Buyer',
+        rating: Number(doc.rating) || 5,
+        title: doc.title || '',
+        comment: doc.comment || '',
+        isVerifiedBuyer: Boolean(doc.isVerifiedBuyer),
+        createdAt: doc.createdAt || '',
+      })
+      map.set(pid, list)
+    }
+  } catch {
+    // Non-fatal: return empty reviews map when reviews query fails
+  }
+
+  return map
+}
+
+function summarizeReviews(reviews: StorefrontApprovedReview[]): { rating: number; reviewCount: number } {
+  if (!reviews || reviews.length === 0) {
+    return { rating: 0, reviewCount: 0 }
+  }
+  const sum = reviews.reduce((acc, r) => acc + (Number(r.rating) || 0), 0)
+  return {
+    rating: Number((sum / reviews.length).toFixed(1)),
+    reviewCount: reviews.length,
+  }
+}
+
 export const getStorefrontProducts = cache(async function getStorefrontProducts(options?: {
   category?: string
   featuredOnly?: boolean
@@ -308,11 +386,33 @@ export const getStorefrontProducts = cache(async function getStorefrontProducts(
   return withCmsCache(cacheKey, async () => {
     try {
       const payload = await getPayloadCached()
-      const where: any = {}
+      const where: any = {
+        isPublished: { equals: true },
+      }
 
       if (options?.featuredOnly) {
         where.tags = {
           contains: 'featured',
+        }
+      }
+
+      if (options?.category && options.category !== 'all') {
+        const catRes = await payload.find({
+          collection: 'categories',
+          where: { slug: { equals: options.category } },
+          depth: 0,
+          limit: 1,
+          overrideAccess: true,
+        })
+        const matchedCat = catRes.docs?.[0]
+        if (matchedCat) {
+          where.categories = { in: [matchedCat.id] }
+        } else {
+          // If DB has products but this category doesn't exist, return empty list
+          const anyProd = await payload.count({ collection: 'products', overrideAccess: true })
+          if (anyProd.totalDocs > 0) {
+            return []
+          }
         }
       }
 
@@ -325,6 +425,9 @@ export const getStorefrontProducts = cache(async function getStorefrontProducts(
       })
 
       if (result.docs && result.docs.length > 0) {
+        const productIds = result.docs.map((d: any) => String(d.id))
+        const reviewsMap = await fetchApprovedReviewsMap(payload, productIds)
+
         return result.docs.map((doc: any) => {
           const brandName =
             typeof doc.brand === 'object' && doc.brand !== null
@@ -356,31 +459,42 @@ export const getStorefrontProducts = cache(async function getStorefrontProducts(
           else if (doc.tags?.includes('new-arrival')) badge = 'NEW'
           else if (doc.tags?.includes('on-sale')) badge = 'SAVE 18%'
 
+          const productReviews = reviewsMap.get(String(doc.id)) || []
+          const { rating, reviewCount } = summarizeReviews(productReviews)
+
           return {
             id: String(doc.id),
             title: doc.title || 'Untitled Product',
             slug: doc.slug || String(doc.id),
+            sku: doc.sku || undefined,
             price: typeof doc.basePrice === 'number' ? doc.basePrice : 0,
             compareAtPrice: typeof doc.compareAtPrice === 'number' ? doc.compareAtPrice : undefined,
             image: primaryImage,
             brand: brandName || 'LOVIXA COSMETIC',
-            rating: 4.9,
-            reviewCount: 38,
+            rating,
+            reviewCount,
             badge,
             category: categoryNames[0],
             categories: categoryNames,
             shortDescription: doc.shortDescription,
             stock: typeof doc.stock === 'number' ? doc.stock : 100,
-            isPublished: doc.isPublished ?? true,
+            isPublished: Boolean(doc.isPublished),
             size: doc.size,
+            updatedAt: doc.updatedAt,
           }
         })
+      }
+
+      // If DB has products (e.g. category has 0 items or all are unpublished), do NOT leak static fallback
+      const totalInDb = await payload.count({ collection: 'products', overrideAccess: true })
+      if (totalInDb.totalDocs > 0) {
+        return []
       }
     } catch (error) {
       console.error('Error fetching storefront products from Payload database:', error)
     }
 
-    // Fallback to rich cosmetics catalog if Payload database is unseeded
+    // Fallback to rich cosmetics catalog ONLY when Payload database is unseeded/unreachable
     const { COSMETIC_PRODUCTS } = await import('@/lib/constants/cosmetics-catalog')
     let filtered = COSMETIC_PRODUCTS
     if (options?.category && options.category !== 'all') {
@@ -414,120 +528,152 @@ export const getStorefrontProductBySlug = cache(async function getStorefrontProd
 
       const doc: any = result.docs?.[0]
       if (doc) {
-      const brandName =
-        typeof doc.brand === 'object' && doc.brand !== null
-          ? doc.brand.name || doc.brand.title
-          : undefined
+        // Unpublished products must not render or fall back to static catalog
+        if (doc.isPublished !== true) {
+          return null
+        }
 
-      const rawImages: Array<{ url: string; alt?: string }> = Array.isArray(doc.images)
-        ? doc.images
-            .map((item: any) => {
-              const url = extractMediaUrl(item.image)
-              if (!url) return null
-              return {
-                url,
-                alt: item.alt || item.image?.alt || doc.title,
-              }
-            })
-            .filter(Boolean)
-        : []
+        const brandName =
+          typeof doc.brand === 'object' && doc.brand !== null
+            ? doc.brand.name || doc.brand.title
+            : undefined
 
-      const defaultGalleryMap: Record<string, Array<{ url: string; alt?: string }>> = {
-        'lovixa-shampoo': [
-          { url: '/images/lovixa-shampoo.jpg', alt: 'LOVIXA Refreshing Shampoo Bottle 200ml' },
-          { url: '/images/lovixa-duo.jpg', alt: 'LOVIXA Shampoo and Hair Oil Pair' },
-          { url: '/images/lovixa-insta-4.jpg', alt: 'LOVIXA Shampoo Gentle Foaming Lather' },
-        ],
-        'lovixa-hair-oil': [
-          { url: '/images/lovixa-hairoil.jpg', alt: 'LOVIXA Nourishing Hair Oil Bottle 100ml' },
-          { url: '/images/lovixa-duo.jpg', alt: 'LOVIXA Hair Oil with Shampoo' },
-          { url: '/images/lovixa-insta-1.jpg', alt: 'LOVIXA Hair Oil Botanical Formulation' },
-        ],
-        'lovixa-hair-care-duo': [
-          { url: '/images/lovixa-duo.jpg', alt: 'LOVIXA Complete Hair Care Duo' },
-          { url: '/images/lovixa-shampoo.jpg', alt: 'LOVIXA Shampoo 200ml' },
-          { url: '/images/lovixa-hairoil.jpg', alt: 'LOVIXA Hair Oil 100ml' },
-        ],
-      }
+        const rawImages: Array<{ url: string; alt?: string }> = Array.isArray(doc.images)
+          ? doc.images
+              .map((item: any) => {
+                const url = extractMediaUrl(item.image)
+                if (!url) return null
+                return {
+                  url,
+                  alt: item.alt || item.image?.alt || doc.title,
+                }
+              })
+              .filter(Boolean)
+          : []
 
-      const images = rawImages.length > 0
-        ? rawImages
-        : defaultGalleryMap[doc.slug] || [{ url: '/images/lovixa-hero-banner-products.jpg', alt: doc.title }]
+        const defaultGalleryMap: Record<string, Array<{ url: string; alt?: string }>> = {
+          'lovixa-shampoo': [
+            { url: '/images/lovixa-shampoo.jpg', alt: 'LOVIXA Refreshing Shampoo Bottle 200ml' },
+            { url: '/images/lovixa-duo.jpg', alt: 'LOVIXA Shampoo and Hair Oil Pair' },
+            { url: '/images/lovixa-insta-4.jpg', alt: 'LOVIXA Shampoo Gentle Foaming Lather' },
+          ],
+          'lovixa-hair-oil': [
+            { url: '/images/lovixa-hairoil.jpg', alt: 'LOVIXA Nourishing Hair Oil Bottle 100ml' },
+            { url: '/images/lovixa-duo.jpg', alt: 'LOVIXA Hair Oil with Shampoo' },
+            { url: '/images/lovixa-insta-1.jpg', alt: 'LOVIXA Hair Oil Botanical Formulation' },
+          ],
+          'lovixa-hair-care-duo': [
+            { url: '/images/lovixa-duo.jpg', alt: 'LOVIXA Complete Hair Care Duo' },
+            { url: '/images/lovixa-shampoo.jpg', alt: 'LOVIXA Shampoo 200ml' },
+            { url: '/images/lovixa-hairoil.jpg', alt: 'LOVIXA Hair Oil 100ml' },
+          ],
+        }
 
-      const variants: StorefrontVariant[] = Array.isArray(doc.variants)
-        ? doc.variants
-            .map((v: any) => {
-              if (typeof v !== 'object' || v === null) return null
-              const isSingleVariant = !doc.hasVariants || doc.variants.length <= 1
-              const variantPrice = isSingleVariant
-                ? (typeof doc.basePrice === 'number' ? doc.basePrice : (typeof v.price === 'number' ? v.price : 0))
-                : (typeof v.price === 'number' ? v.price : doc.basePrice || 0)
-              const variantCompareAt = isSingleVariant
-                ? (typeof doc.compareAtPrice === 'number' ? doc.compareAtPrice : v.compareAtPrice)
-                : (typeof v.compareAtPrice === 'number' ? v.compareAtPrice : doc.compareAtPrice)
+        const images = rawImages.length > 0
+          ? rawImages
+          : defaultGalleryMap[doc.slug] || [{ url: '/images/lovixa-hero-banner-products.jpg', alt: doc.title }]
 
-              return {
-                id: String(v.id),
-                sku: v.sku || String(v.id),
-                title: v.title || 'Standard',
-                price: variantPrice,
-                compareAtPrice: variantCompareAt,
-                inventory: typeof v.inventory === 'number' ? v.inventory : 10,
-                options: Array.isArray(v.options) ? v.options : [],
-              }
-            })
-            .filter(Boolean)
-        : []
+        const variants: StorefrontVariant[] = Array.isArray(doc.variants)
+          ? doc.variants
+              .map((v: any) => {
+                if (typeof v !== 'object' || v === null) return null
+                const isSingleVariant = !doc.hasVariants || doc.variants.length <= 1
+                const variantPrice = isSingleVariant
+                  ? (typeof doc.basePrice === 'number' ? doc.basePrice : (typeof v.price === 'number' ? v.price : 0))
+                  : (typeof v.price === 'number' ? v.price : doc.basePrice || 0)
+                const variantCompareAt = isSingleVariant
+                  ? (typeof doc.compareAtPrice === 'number' ? doc.compareAtPrice : v.compareAtPrice)
+                  : (typeof v.compareAtPrice === 'number' ? v.compareAtPrice : doc.compareAtPrice)
 
-      const relatedProducts: StorefrontProduct[] = Array.isArray(doc.relatedProducts)
-        ? doc.relatedProducts
-            .map((r: any) => {
-              if (typeof r !== 'object' || r === null) return null
-              return {
+                return {
+                  id: String(v.id),
+                  sku: v.sku || doc.sku || String(v.id),
+                  title: v.title || 'Standard',
+                  price: variantPrice,
+                  compareAtPrice: variantCompareAt,
+                  inventory: typeof v.inventory === 'number' ? v.inventory : 10,
+                  options: Array.isArray(v.options) ? v.options : [],
+                }
+              })
+              .filter(Boolean)
+          : []
+
+        const relatedProducts: StorefrontProduct[] = Array.isArray(doc.relatedProducts)
+          ? doc.relatedProducts
+              .filter((r: any) => typeof r === 'object' && r !== null && r.isPublished === true)
+              .map((r: any) => ({
                 id: String(r.id),
                 title: r.title,
                 slug: r.slug,
                 price: typeof r.basePrice === 'number' ? r.basePrice : 0,
                 compareAtPrice: r.compareAtPrice,
-                image: extractMediaUrl(r.images?.[0]?.image),
-                rating: 5.0,
-                reviewCount: 38,
-              }
-            })
-            .filter(Boolean)
-        : []
+                image: extractMediaUrl(r.images?.[0]?.image) || defaultGalleryMap[r.slug]?.[0]?.url,
+                rating: 0,
+                reviewCount: 0,
+              }))
+          : []
 
-      return {
-        id: String(doc.id),
-        title: doc.title || 'Untitled Product',
-        slug: doc.slug,
-        price: typeof doc.basePrice === 'number' ? doc.basePrice : 0,
-        compareAtPrice: typeof doc.compareAtPrice === 'number' ? doc.compareAtPrice : undefined,
-        brand: brandName,
-        rating: 4.9,
-        reviewCount: 38,
-        shortDescription: doc.shortDescription,
-        description: doc.description,
-        stock: typeof doc.stock === 'number' ? doc.stock : 100,
-        isPublished: doc.isPublished ?? true,
-        size: doc.size,
-        images,
-        variants,
-        actives: doc.actives,
-        ritualSteps: doc.ritualSteps,
-        benefits: doc.benefits,
-        ingredients: doc.ingredients,
-        caution: doc.caution,
-        categoryAttributes: doc.categoryAttributes,
-        relatedProducts,
-        seo: doc.seo,
+        const categorySlugs = Array.isArray(doc.categories)
+          ? doc.categories
+              .map((c: any) => (typeof c === 'object' && c !== null ? c.slug || c.name : String(c)))
+              .filter(Boolean)
+          : []
+
+        const reviewsMap = await fetchApprovedReviewsMap(payload, [String(doc.id)])
+        const approvedReviews = reviewsMap.get(String(doc.id)) || []
+        const { rating, reviewCount } = summarizeReviews(approvedReviews)
+
+        const mergedSeo = {
+          metaTitle: doc.seo?.metaTitle || doc.meta?.title || undefined,
+          metaDescription: doc.seo?.metaDescription || doc.meta?.description || undefined,
+          focusKeywords: doc.seo?.focusKeywords || undefined,
+          canonicalUrl: doc.seo?.canonicalUrl || undefined,
+          ogImage: extractMediaUrl(doc.seo?.ogImage) || extractMediaUrl(doc.meta?.image) || undefined,
+          noIndex: Boolean(doc.seo?.noIndex),
+        }
+
+        return {
+          id: String(doc.id),
+          title: doc.title || 'Untitled Product',
+          slug: doc.slug,
+          sku: doc.sku || variants[0]?.sku || undefined,
+          price: typeof doc.basePrice === 'number' ? doc.basePrice : 0,
+          compareAtPrice: typeof doc.compareAtPrice === 'number' ? doc.compareAtPrice : undefined,
+          brand: brandName || 'LOVIXA COSMETIC',
+          rating,
+          reviewCount,
+          category: categorySlugs[0],
+          categories: categorySlugs,
+          shortDescription: doc.shortDescription,
+          description: doc.description,
+          stock: typeof doc.stock === 'number' ? doc.stock : 100,
+          isPublished: true,
+          size: doc.size,
+          updatedAt: doc.updatedAt,
+          images,
+          variants,
+          actives: doc.actives,
+          ritualSteps: doc.ritualSteps,
+          benefits: doc.benefits,
+          ingredients: doc.ingredients,
+          caution: doc.caution,
+          categoryAttributes: doc.categoryAttributes,
+          relatedProducts,
+          approvedReviews,
+          seo: mergedSeo,
+        }
       }
-    }
-  } catch (error) {
-    console.error(`Error fetching product by slug (${slug}) from Payload:`, error)
-  }
 
-    // Fallback to rich cosmetics catalog detail
+      // If DB has products and this slug wasn't found, return null (404) instead of static fallback
+      const totalInDb = await payload.count({ collection: 'products', overrideAccess: true })
+      if (totalInDb.totalDocs > 0) {
+        return null
+      }
+    } catch (error) {
+      console.error(`Error fetching product by slug (${slug}) from Payload:`, error)
+    }
+
+    // Fallback to rich cosmetics catalog detail ONLY if DB is unseeded/unreachable
     const { COSMETIC_PRODUCT_DETAILS } = await import('@/lib/constants/cosmetics-catalog')
     return COSMETIC_PRODUCT_DETAILS[slug] || null
   })
@@ -552,8 +698,15 @@ export const getStorefrontCategories = cache(async function getStorefrontCategor
           description: doc.description,
           badge: doc.badge,
           image: extractMediaUrl(doc.image),
+          updatedAt: doc.updatedAt,
           attributes: doc.attributes,
-          seo: doc.seo,
+          seo: {
+            metaTitle: doc.seo?.metaTitle || doc.meta?.title || undefined,
+            metaDescription: doc.seo?.metaDescription || doc.meta?.description || undefined,
+            canonicalUrl: doc.seo?.canonicalUrl || undefined,
+            ogImage: extractMediaUrl(doc.seo?.ogImage) || extractMediaUrl(doc.meta?.image) || undefined,
+            noIndex: Boolean(doc.seo?.noIndex),
+          },
         }))
       }
     } catch (error) {
@@ -921,30 +1074,30 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
             {
               tag: 'LOVIXA ESSENTIAL',
               title: 'HAIR CARE',
-              subtitle: '10+ CONCERN BASED HAIR-CARE PRODUCTS',
+              subtitle: 'CONCERN-BASED HAIR-CARE ESSENTIALS',
               image: '/images/lovixa-hero-banner-products.jpg',
-              href: '/products',
+              href: '/collections/hair-care',
             },
             {
               tag: 'LOVIXA ESSENTIAL',
               title: 'HAIR OILS',
               subtitle: 'COLD-PRESSED NUTRIENT RICH SCALP ELIXIRS',
               image: '/images/lovixa-hairoil.jpg',
-              href: '/products/lovixa-hair-oil',
+              href: '/collections/hair-oil',
             },
             {
               tag: 'LOVIXA ESSENTIAL',
               title: 'SHAMPOOS',
               subtitle: 'GENTLE BOTANICAL PURIFYING CLEANSERS',
               image: '/images/lovixa-shampoo.jpg',
-              href: '/products/lovixa-shampoo',
+              href: '/collections/shampoo',
             },
             {
               tag: 'LOVIXA ESSENTIAL',
               title: 'COMBOS',
               subtitle: 'COMPLETE 2-STEP VALUE RITUAL KITS',
               image: '/images/lovixa-duo.jpg',
-              href: '/products/lovixa-hair-care-duo',
+              href: '/collections/bundles',
             },
           ],
   }
@@ -1112,17 +1265,18 @@ export const getStorefrontSEOSettings = cache(async function getStorefrontSEOSet
       if (globalDoc) {
         const cleanTitle = (globalDoc.siteTitle && !globalDoc.siteTitle.includes('Coming Soon'))
           ? globalDoc.siteTitle
-          : 'LOVIXA COSMETIC | Embrace Your Natural Beauty • Botanical Hair Care'
+          : 'LOVIXA Cosmetic | Herbal Shampoo & Hair Oil Online India'
         const cleanDesc = (globalDoc.defaultMetaDescription && !globalDoc.defaultMetaDescription.includes('launching soon'))
           ? globalDoc.defaultMetaDescription
-          : 'Discover LOVIXA Botanical Hair Care Essentials — Refreshing Botanical Shampoo (200ml) & Nourishing Hair Oil (100ml). Thoughtfully formulated with Rosemary, Eucalyptus & Cold-Pressed oils for healthier, radiant hair.'
+          : 'Discover LOVIXA hair care essentials, including Rosemary & Methi Dana Shampoo and nourishing Hair Oil. Explore our hair care collection and shop online across India.'
 
         return {
           siteTitle: cleanTitle,
-          titleSeparator: globalDoc.titleSeparator || '—',
+          titleSeparator: globalDoc.titleSeparator || '|',
           defaultMetaDescription: cleanDesc,
-          keywords: globalDoc.keywords || 'botanical shampoo, nourishing hair oil, sulfate free clarifying shampoo, LOVIXA cosmetic',
+          keywords: globalDoc.keywords || 'LOVIXA, LOVIXA cosmetic, herbal shampoo, rosemary methi dana shampoo, rosemary hair oil, hair care duo, ayurvedic hair care India',
           canonicalBaseUrl: globalDoc.canonicalBaseUrl || 'https://www.lovixacosmetic.com',
+          ogImage: extractMediaUrl((globalDoc as any).ogImage) || null,
           googleVerification: globalDoc.googleVerification,
           bingVerification: globalDoc.bingVerification,
           googleAnalyticsId: (globalDoc as any).googleAnalyticsId,
@@ -1136,16 +1290,21 @@ export const getStorefrontSEOSettings = cache(async function getStorefrontSEOSet
     }
 
     return {
-      siteTitle: 'LOVIXA COSMETIC | Embrace Your Natural Beauty • Botanical Hair Care',
-      titleSeparator: '—',
-      defaultMetaDescription: 'Discover LOVIXA Botanical Hair Care Essentials — Refreshing Botanical Shampoo (200ml) & Nourishing Hair Oil (100ml). Thoughtfully formulated with Rosemary, Eucalyptus & Cold-Pressed oils for healthier, radiant hair.',
-      keywords: 'botanical shampoo, ayurvedic hair oil, sulfate free clarifying shampoo, hair fall control oil, anti-frizz hair ritual, rosemary scalp care, herbal hair cosmetics, LOVIXA cosmetic',
+      siteTitle: 'LOVIXA Cosmetic | Herbal Shampoo & Hair Oil Online India',
+      titleSeparator: '|',
+      defaultMetaDescription: 'Discover LOVIXA hair care essentials, including Rosemary & Methi Dana Shampoo and nourishing Hair Oil. Explore our hair care collection and shop online across India.',
+      keywords: 'LOVIXA, LOVIXA cosmetic, herbal shampoo, rosemary methi dana shampoo, rosemary hair oil, hair care duo, ayurvedic hair care India',
       canonicalBaseUrl: 'https://www.lovixacosmetic.com',
+      ogImage: null,
       organization: {
         name: 'LOVIXA COSMETIC',
         legalName: 'LOVIXA COSMETIC',
         contactEmail: 'lovixacosmetic@gmail.com',
         contactPhone: '+91 97124 60509',
+        streetAddress: 'Yogi Chowk Rd, Jai Bhawani Society, Punagam, Varachha',
+        addressLocality: 'Surat',
+        addressRegion: 'Gujarat',
+        postalCode: '395011',
         addressCountry: 'IN',
         instagramUrl: 'https://www.instagram.com/lovixa_cosmetic',
         facebookUrl: 'https://www.facebook.com/p/Lovixa-Harbel-Care-61574511437687/',

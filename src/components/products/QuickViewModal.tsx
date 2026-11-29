@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { X, Star, ShoppingBag, CheckCircle2, ArrowRight, Sparkles, ShieldCheck } from 'lucide-react'
 import { useQuickViewStore } from '@/lib/quick-view/quick-view-store'
 import { useCartStore } from '@/lib/cart/cart-store'
@@ -98,10 +99,12 @@ export function QuickViewModal() {
           {/* Product Image Column */}
           <div className="relative aspect-square rounded-xl overflow-hidden bg-white border border-[#E8C4D4]/60 group">
             {product.image ? (
-              <img
+              <Image
                 src={product.image}
                 alt={product.title}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                fill
+                className="object-cover group-hover:scale-105 transition-transform duration-500"
+                sizes="(max-width: 768px) 100vw, 400px"
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-[#2B1822]/30 font-sans font-bold text-3xl">
@@ -143,16 +146,23 @@ export function QuickViewModal() {
                 {product.title}
               </h2>
 
-              {/* Rating */}
-              <div className="flex items-center gap-2 mt-2 text-xs">
-                <div className="flex text-[#6B2D5C]">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-3.5 h-3.5 fill-[#6B2D5C]" />
-                  ))}
+              {/* Rating (only when genuine reviews exist) */}
+              {(product.reviewCount ?? 0) > 0 && (product.rating ?? 0) > 0 && (
+                <div className="flex items-center gap-2 mt-2 text-xs">
+                  <div className="flex text-[#6B2D5C]">
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`w-3.5 h-3.5 ${
+                          i < Math.round(product.rating || 0) ? 'fill-[#6B2D5C]' : 'text-stone-300'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span className="font-bold text-[#2B1822]">{product.rating!.toFixed(1)}</span>
+                  <span className="text-[#2B1822]/60">({product.reviewCount} reviews)</span>
                 </div>
-                <span className="font-bold text-[#2B1822]">{product.rating || 4.9}</span>
-                <span className="text-[#2B1822]/60">({product.reviewCount || 38} reviews)</span>
-              </div>
+              )}
 
               {/* Price */}
               <div className="flex items-center gap-2.5 mt-3 py-2 border-y border-[#E8C4D4]/60">

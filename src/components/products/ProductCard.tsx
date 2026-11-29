@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { Star, Heart, Check, ShoppingBag } from 'lucide-react'
+import { Star, Heart, Check } from 'lucide-react'
 import { useCartStore } from '@/lib/cart/cart-store'
 import { useWishlistStore } from '@/lib/wishlist/wishlist-store'
 import { useCurrency } from '@/components/providers/StoreSettingsProvider'
@@ -39,9 +39,9 @@ export function ProductCard(props: ProductCardProps) {
     price,
     compareAtPrice,
     image,
-    rating = 5.0,
-    reviewCount = 1240,
-    badge = 'B1G1 + FREE GIFT',
+    rating = 0,
+    reviewCount = 0,
+    badge,
     size,
     stock,
     inStock,
@@ -97,11 +97,13 @@ export function ProductCard(props: ProductCardProps) {
         </Link>
 
         {/* Top-Left Rich Plum Promo Tag Badge */}
-        <div className="absolute top-2 left-2 z-10 pointer-events-none">
-          <span className="bg-[#6B2D5C] text-white text-[9px] sm:text-[10px] font-black px-2.5 py-0.5 tracking-wider uppercase shadow-xs rounded-full">
-            {badge || 'B1G1 + FREE GIFT'}
-          </span>
-        </div>
+        {badge && (
+          <div className="absolute top-2 left-2 z-10 pointer-events-none">
+            <span className="bg-[#6B2D5C] text-white text-[9px] sm:text-[10px] font-black px-2.5 py-0.5 tracking-wider uppercase shadow-xs rounded-full">
+              {badge}
+            </span>
+          </div>
+        )}
 
         {/* Wishlist Heart on Top Right */}
         <button
@@ -136,17 +138,28 @@ export function ProductCard(props: ProductCardProps) {
             {title}
           </Link>
 
-          {/* 5 Golden Stars Rating */}
-          <div className="flex items-center gap-1.5 pt-0.5">
-            <div className="flex text-[#E59834]">
-              {[1, 2, 3, 4, 5].map((s) => (
-                <Star key={s} className="w-3.5 h-3.5 fill-[#E59834] stroke-[#E59834]" />
-              ))}
+          {/* Verified Rating (only shown when genuine reviews exist) or Net Quantity */}
+          {reviewCount > 0 && rating > 0 ? (
+            <div className="flex items-center gap-1.5 pt-0.5">
+              <div className="flex text-[#E59834]">
+                {[1, 2, 3, 4, 5].map((s) => (
+                  <Star
+                    key={s}
+                    className={`w-3.5 h-3.5 ${
+                      s <= Math.round(rating) ? 'fill-[#E59834] stroke-[#E59834]' : 'text-stone-300'
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="text-[11px] text-stone-500 font-medium">
+                {rating.toFixed(1)} ({reviewCount})
+              </span>
             </div>
-            <span className="text-[11px] text-stone-500 font-medium">
-              ({reviewCount})
-            </span>
-          </div>
+          ) : sizeLabel ? (
+            <p className="text-[11px] text-stone-500 font-medium pt-0.5">
+              {sizeLabel}
+            </p>
+          ) : null}
         </div>
 
         {/* Price Row: strikethrough then bold offer price */}

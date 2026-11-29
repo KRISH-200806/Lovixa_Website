@@ -1,14 +1,24 @@
 import type { Metadata } from 'next'
+import Script from 'next/script'
+import { Outfit } from 'next/font/google'
 import { AnnouncementBar } from '@/components/layout/AnnouncementBar'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { CartDrawer } from '@/components/cart/CartDrawer'
-import { StoreSettingsProvider } from '@/components/providers/StoreSettingsProvider'
+import { StoreSettingsProvider, type StoreSettingsData } from '@/components/providers/StoreSettingsProvider'
 import { AuthProvider } from '@/components/providers/AuthProvider'
 import { AuthModal } from '@/components/auth/AuthModal'
 import { QuickViewModal } from '@/components/products/QuickViewModal'
 import { WhatsAppButton } from '@/components/ui/WhatsAppButton'
-import { Outfit } from 'next/font/google'
+import { getStorefrontSEOSettings } from '@/lib/cms/products'
+import { getStoreSettings } from '@/lib/cms/queries'
+import {
+  DEFAULT_HOME_TITLE,
+  SITE_DESCRIPTION,
+  SITE_KEYWORDS,
+  SITE_NAME,
+  getCanonicalBaseUrl,
+} from '@/lib/seo-constants'
 import '../globals.css'
 
 const outfit = Outfit({
@@ -19,64 +29,37 @@ const outfit = Outfit({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.lovixacosmetic.com'),
+  metadataBase: new URL(getCanonicalBaseUrl()),
+  applicationName: SITE_NAME,
   title: {
-    default: 'LOVIXA COSMETIC | Embrace Your Natural Beauty • Botanical Hair Care',
-    template: '%s | LOVIXA COSMETIC',
+    default: DEFAULT_HOME_TITLE,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    'Discover LOVIXA Botanical Hair Care Essentials — Refreshing Botanical Shampoo (200ml) & Nourishing Hair Oil (100ml). Thoughtfully formulated with Rosemary, Eucalyptus & Cold-Pressed oils for healthier, radiant hair.',
-  keywords: [
-    'LOVIXA',
-    'LOVIXA COSMETIC',
-    'botanical shampoo',
-    'nourishing hair oil',
-    'hair care combo',
-    'rosemary scalp care',
-    'paraben free hair care',
-    'sulfate free shampoo',
-  ],
+  description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
+  authors: [{ name: SITE_NAME, url: getCanonicalBaseUrl() }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
   icons: {
     icon: [
       { url: '/favicon.ico' },
       { url: '/icon.png', sizes: '512x512', type: 'image/png' },
       { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
     ],
-    apple: [
-      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
-    ],
-  },
-  openGraph: {
-    title: 'LOVIXA COSMETIC | Embrace Your Natural Beauty • Botanical Hair Care',
-    description:
-      'Discover LOVIXA Botanical Hair Care Essentials — Refreshing Botanical Shampoo (200ml) & Nourishing Hair Oil (100ml). Thoughtfully formulated with Rosemary, Eucalyptus & Cold-Pressed oils for healthier, radiant hair.',
-    url: 'https://www.lovixacosmetic.com',
-    siteName: 'LOVIXA COSMETIC',
-    locale: 'en_IN',
-    type: 'website',
-    images: [
-      {
-        url: 'https://www.lovixacosmetic.com/images/lovixa-og.jpg',
-        secureUrl: 'https://www.lovixacosmetic.com/images/lovixa-og.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'LOVIXA COSMETIC Botanical Hair Care Essentials',
-        type: 'image/jpeg',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'LOVIXA COSMETIC | Embrace Your Natural Beauty • Botanical Hair Care',
-    description:
-      'Discover LOVIXA Botanical Hair Care Essentials — Refreshing Botanical Shampoo (200ml) & Nourishing Hair Oil (100ml).',
-    images: ['https://www.lovixacosmetic.com/images/lovixa-og.jpg'],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
 }
-
-import Script from 'next/script'
-import { getStorefrontSEOSettings } from '@/lib/cms/products'
-import { getStoreSettings } from '@/lib/cms/queries'
 
 export default async function StoreLayout({
   children,
@@ -131,7 +114,7 @@ export default async function StoreLayout({
         )}
 
         <AuthProvider>
-          <StoreSettingsProvider initialSettings={storeSettings as any}>
+          <StoreSettingsProvider initialSettings={storeSettings as unknown as StoreSettingsData}>
             <AnnouncementBar />
             <Header />
             <main className="flex-1">{children}</main>

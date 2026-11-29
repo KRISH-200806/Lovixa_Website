@@ -14,20 +14,20 @@ export const SEOSettings: GlobalConfig = {
       name: 'siteTitle',
       type: 'text',
       required: true,
-      defaultValue: 'LOVIXA COSMETIC | Embrace Your Natural Beauty • Botanical Hair Care',
+      defaultValue: 'LOVIXA Cosmetic | Herbal Shampoo & Hair Oil Online India',
       label: 'Default Site Title',
     },
     {
       name: 'titleSeparator',
       type: 'text',
-      defaultValue: '—',
+      defaultValue: '|',
       label: 'Title Separator Symbol',
     },
     {
       name: 'defaultMetaDescription',
       type: 'textarea',
       required: true,
-      defaultValue: 'Discover LOVIXA Botanical Hair Care Essentials — Refreshing Botanical Shampoo (200ml) & Nourishing Hair Oil (100ml). Thoughtfully formulated with Rosemary, Eucalyptus & Cold-Pressed oils for healthier, radiant hair.',
+      defaultValue: 'Shop LOVIXA botanical hair care essentials online in India — Rosemary & Methi Dana Shampoo (200ml), nourishing Hair Oil (100ml), and Hair Care Duo.',
       label: 'Default Meta Description',
     },
     {

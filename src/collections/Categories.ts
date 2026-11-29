@@ -24,6 +24,7 @@ export const Categories: CollectionConfig = {
           revalidatePath('/')
           revalidatePath('/products')
           revalidatePath('/collections')
+          revalidatePath('/sitemap.xml')
           revalidateTag('categories')
         } catch {}
       },
@@ -39,6 +40,7 @@ export const Categories: CollectionConfig = {
           revalidatePath('/')
           revalidatePath('/products')
           revalidatePath('/collections')
+          revalidatePath('/sitemap.xml')
           revalidateTag('categories')
         } catch {}
       },
@@ -102,9 +104,11 @@ export const Categories: CollectionConfig = {
       type: 'group',
       label: 'SEO Metadata',
       fields: [
-        { name: 'metaTitle', type: 'text' },
-        { name: 'metaDescription', type: 'textarea' },
-        { name: 'canonicalUrl', type: 'text' },
+        { name: 'metaTitle', type: 'text', label: 'SEO Title' },
+        { name: 'metaDescription', type: 'textarea', label: 'Meta Description' },
+        { name: 'canonicalUrl', type: 'text', label: 'Canonical URL' },
+        { name: 'ogImage', type: 'upload', relationTo: 'media', label: 'Meta / Open Graph Image' },
+        { name: 'noIndex', type: 'checkbox', label: 'Disallow Indexing (noindex)', defaultValue: false },
       ],
     },
   ],

@@ -435,9 +435,9 @@ export function Header({
                               <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B2D5C] font-sans">
                                 {item.category}
                               </span>
-                              <h4 className="text-xs sm:text-sm font-bold text-[#2B1822] truncate group-hover:text-[#6B2D5C] transition-colors font-sans">
+                              <p className="text-xs sm:text-sm font-bold text-[#2B1822] truncate group-hover:text-[#6B2D5C] transition-colors font-sans">
                                 {item.title}
-                              </h4>
+                              </p>
                               <p className="text-xs font-bold text-[#2B1822] mt-0.5 font-sans">
                                 {formatPrice(item.price)}
                               </p>
@@ -507,9 +507,9 @@ export function Header({
                             <span className="text-[10px] font-bold text-[#6B2D5C] uppercase tracking-wider font-sans">
                               {item.category}
                             </span>
-                            <h4 className="text-xs font-bold text-[#2B1822] truncate group-hover:text-[#6B2D5C] transition-colors font-sans">
+                            <p className="text-xs font-bold text-[#2B1822] truncate group-hover:text-[#6B2D5C] transition-colors font-sans">
                               {item.title}
-                            </h4>
+                            </p>
                             <p className="text-xs font-bold text-[#2B1822] mt-0.5 font-sans">
                               {formatPrice(item.price)}
                             </p>

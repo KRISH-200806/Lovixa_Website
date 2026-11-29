@@ -1,10 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { ProductGallery } from '@/components/products/ProductGallery'
 import { VariantSelector, Variant } from '@/components/products/VariantSelector'
-import { ReviewList, Review } from '@/components/products/ReviewList'
+import { ReviewList } from '@/components/products/ReviewList'
 import { useCartStore } from '@/lib/cart/cart-store'
 import { useWishlistStore } from '@/lib/wishlist/wishlist-store'
 import { useCurrency } from '@/components/providers/StoreSettingsProvider'
@@ -127,9 +128,11 @@ const PRODUCT_KNOWLEDGE: Record<string, ProductKnowledge> = {
 export function ProductDetailClient({
   product,
   companionProducts: companionProductsProp,
+  primaryCategory,
 }: {
   product: StorefrontProductDetail
   companionProducts?: any[]
+  primaryCategory?: { name: string; slug: string }
 }) {
   const [selectedVariant, setSelectedVariant] = useState<Variant | undefined>(
     product.variants && product.variants.length > 0 ? product.variants[0] : undefined
@@ -216,29 +219,8 @@ export function ProductDetailClient({
       ? companionProductsProp
       : COSMETIC_PRODUCTS.filter((p) => p.slug !== product.slug).slice(0, 2)
 
-  // Authentic customer reviews for LOVIXA products
-  const defaultReviews: Review[] = [
-    {
-      id: 'rev_1',
-      authorName: 'Priya S.',
-      rating: 5,
-      title: 'Gentle, nourishing and washes so cleanly',
-      comment:
-        'I have used this product consistently for 3 weeks. It feels wonderful in my self-care routine — leaves my hair feeling balanced, light and soft without any chemical heaviness.',
-      isVerifiedBuyer: true,
-      createdAt: '2026-10-02T14:22:00Z',
-    },
-    {
-      id: 'rev_2',
-      authorName: 'Ananya R.',
-      rating: 5,
-      title: 'Beautiful botanical experience',
-      comment:
-        'The amber packaging is stunning on the bathroom shelf and the formula is so thoughtful. Non-greasy and truly feels like an everyday ritual.',
-      isVerifiedBuyer: true,
-      createdAt: '2026-10-08T09:15:00Z',
-    },
-  ]
+  // Real verified reviews from Payload CMS (empty when none exist)
+  const verifiedReviews = product.approvedReviews || []
 
   const discountPercent =
     currentCompareAt && currentCompareAt > currentPrice
@@ -260,6 +242,14 @@ export function ProductDetailClient({
         <Link href="/products" className="hover:text-[#6B2D5C] transition-colors">
           Shop All
         </Link>
+        {primaryCategory && (
+          <>
+            <span>/</span>
+            <Link href={`/collections/${primaryCategory.slug}`} className="hover:text-[#6B2D5C] transition-colors">
+              {primaryCategory.name}
+            </Link>
+          </>
+        )}
         <span>/</span>
         <span className="text-[#2B1822] font-semibold truncate max-w-[200px] sm:max-w-xs">{product.title}</span>
       </nav>
@@ -287,16 +277,27 @@ export function ProductDetailClient({
               {product.title}
             </h1>
 
-            {/* Rating summary */}
-            <div className="flex items-center gap-2 mt-3 text-xs text-stone-600 font-sans">
-              <div className="flex items-center text-amber-500">
-                {[1, 2, 3, 4, 5].map((s) => (
-                  <Star key={s} className="w-4 h-4 fill-amber-500 text-amber-500" />
-                ))}
+            {/* Rating summary — shown only when verified reviews exist */}
+            {verifiedReviews.length > 0 && product.rating > 0 && (
+              <div className="flex items-center gap-2 mt-3 text-xs text-stone-600 font-sans">
+                <div className="flex items-center text-amber-500">
+                  {[1, 2, 3, 4, 5].map((s) => (
+                    <Star
+                      key={s}
+                      className={`w-4 h-4 ${
+                        s <= Math.round(product.rating)
+                          ? 'fill-amber-500 text-amber-500'
+                          : 'text-stone-300'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span className="font-bold text-[#2B1822]">{product.rating.toFixed(1)}</span>
+                <span className="text-stone-400">
+                  ({verifiedReviews.length} {verifiedReviews.length === 1 ? 'review' : 'reviews'})
+                </span>
               </div>
-              <span className="font-bold text-[#2B1822]">{product.rating || 5.0}</span>
-              <span className="text-stone-400">({product.reviewCount || 38} reviews)</span>
-            </div>
+            )}
           </div>
 
           {/* Pricing & Stock */}
@@ -712,12 +713,14 @@ export function ProductDetailClient({
               >
                 <Link
                   href={`/products/${comp.slug}`}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-white shrink-0 border border-[#E8C4D4]/50 relative"
+                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-white shrink-0 border border-[#E8C4D4]/50 relative block"
                 >
-                  <img
-                    src={comp.image}
+                  <Image
+                    src={comp.image || '/images/lovixa-duo.jpg'}
                     alt={comp.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                    sizes="96px"
                   />
                 </Link>
                 <div className="flex-1 min-w-0">
@@ -757,9 +760,9 @@ export function ProductDetailClient({
         <ReviewList
           productId={product.id}
           productSlug={product.slug}
-          initialReviews={defaultReviews}
-          averageRating={product.rating || 5.0}
-          totalReviews={defaultReviews.length}
+          initialReviews={verifiedReviews}
+          averageRating={verifiedReviews.length > 0 ? product.rating : undefined}
+          totalReviews={verifiedReviews.length}
         />
       </div>
     </div>

@@ -24,6 +24,7 @@ export const BlogPosts: CollectionConfig = {
         try {
           const { revalidatePath, revalidateTag } = await import('next/cache')
           revalidatePath('/blog')
+          revalidatePath('/sitemap.xml')
           if (doc?.slug) {
             revalidatePath(`/blog/${doc.slug}`)
             revalidateTag(`blog-post-${doc.slug}`)
@@ -40,6 +41,7 @@ export const BlogPosts: CollectionConfig = {
         try {
           const { revalidatePath, revalidateTag } = await import('next/cache')
           revalidatePath('/blog')
+          revalidatePath('/sitemap.xml')
           if (doc?.slug) {
             revalidatePath(`/blog/${doc.slug}`)
             revalidateTag(`blog-post-${doc.slug}`)

@@ -1,9 +1,12 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getPageBySlug, hasRichTextContent } from '@/lib/cms/pages'
+import { getStorefrontSEOSettings } from '@/lib/cms/products'
 import { PageHeaderBanner } from '@/components/common/PageHeaderBanner'
 import { PolicyNavigation } from '@/components/common/PolicyNavigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import { buildPageMetadata } from '@/lib/seo-meta'
+import { generateBreadcrumbJsonLd, generateWebPageJsonLd } from '@/lib/seo/schema'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -14,54 +17,41 @@ type DynamicPageProps = {
 
 export async function generateMetadata({ params }: DynamicPageProps): Promise<Metadata> {
   const { slug } = await params
-  const page = await getPageBySlug(slug)
+  const [page, seoSettings] = await Promise.all([
+    getPageBySlug(slug),
+    getStorefrontSEOSettings(),
+  ])
 
   if (!page || page.isPublished === false) {
-    return {}
+    return {
+      title: 'Page Not Found',
+      robots: { index: false, follow: false },
+    }
   }
 
-  const title = page.seo?.metaTitle || page.title || `${page.title} — LOVIXA COSMETIC`
+  const title = page.seo?.metaTitle || `${page.title} | LOVIXA COSMETIC`
   const description =
     page.seo?.metaDescription ||
     page.subtitle ||
     `Read about ${page.title} at LOVIXA COSMETIC — Ayurvedic and Botanical Hair Care Essentials.`
-  const canonicalUrl = page.seo?.canonicalUrl || `https://www.lovixacosmetic.com/${slug}`
 
   const ogImageUrl =
     (typeof page.seo?.ogImage === 'object' && page.seo?.ogImage?.url) ||
     (typeof page.headerImage === 'object' && page.headerImage?.url) ||
     page.headerImageUrl ||
-    'https://www.lovixacosmetic.com/images/lovixa-og.jpg'
+    '/images/lovixa-og.jpg'
 
-  return {
+  return buildPageMetadata({
     title,
     description,
-    alternates: {
-      canonical: canonicalUrl,
-    },
-    robots: page.seo?.noIndex
-      ? { index: false, follow: false }
-      : { index: true, follow: true },
-    openGraph: {
-      title,
-      description,
-      url: canonicalUrl,
-      images: [
-        {
-          url: ogImageUrl,
-          width: 1200,
-          height: 630,
-          alt: page.title,
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: [ogImageUrl],
-    },
-  }
+    path: `/${slug}`,
+    customCanonical: page.seo?.canonicalUrl,
+    baseUrlOverride: seoSettings.canonicalBaseUrl,
+    keywords: page.seo?.focusKeywords,
+    image: ogImageUrl,
+    imageAlt: page.title,
+    noIndex: Boolean(page.seo?.noIndex),
+  })
 }
 
 export default async function GenericDynamicPage({ params }: DynamicPageProps) {
@@ -80,8 +70,30 @@ export default async function GenericDynamicPage({ params }: DynamicPageProps) {
   const hasRichText = hasRichTextContent(page.content)
   const hasSections = Boolean(page.sections && page.sections.length > 0)
 
+  const webPageJsonLd = generateWebPageJsonLd({
+    name: page.title,
+    description:
+      page.seo?.metaDescription ||
+      page.subtitle ||
+      `${page.title} — LOVIXA COSMETIC`,
+    url: `/${slug}`,
+  })
+
+  const breadcrumbsJsonLd = generateBreadcrumbJsonLd([
+    { name: 'Home', item: '/' },
+    { name: page.title, item: `/${slug}` },
+  ])
+
   return (
     <div className="bg-[#FBF6F8] min-h-[75vh] py-6 sm:py-10 text-[#2B1822]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }}
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <PageHeaderBanner
           breadcrumbs={[{ label: page.title }]}

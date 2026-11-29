@@ -14,32 +14,45 @@ import {
   getStorefrontProducts,
   getStorefrontSEOSettings,
 } from '@/lib/cms/products'
+import { getStoreSettings } from '@/lib/cms/queries'
 import {
   generateOrganizationJsonLd,
   generateWebSiteJsonLd,
   generateFaqJsonLd,
 } from '@/lib/seo/schema'
+import {
+  DEFAULT_HOME_TITLE,
+  DEFAULT_OG_IMAGE_PATH,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  getCanonicalBaseUrl,
+  toAbsoluteMediaUrl,
+} from '@/lib/seo-constants'
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getStorefrontSEOSettings()
-  const siteTitle = seo.siteTitle && !seo.siteTitle.includes('Coming Soon')
-    ? seo.siteTitle
-    : 'LOVIXA COSMETIC | Embrace Your Natural Beauty • Botanical Hair Care'
+  const siteTitle =
+    seo.siteTitle && !seo.siteTitle.includes('Coming Soon')
+      ? seo.siteTitle
+      : DEFAULT_HOME_TITLE
   const siteDescription =
     seo.defaultMetaDescription && !seo.defaultMetaDescription.includes('launching soon')
       ? seo.defaultMetaDescription
-      : 'Discover LOVIXA Botanical Hair Care Essentials — Refreshing Botanical Shampoo (200ml) & Nourishing Hair Oil (100ml). Thoughtfully formulated with Rosemary, Eucalyptus & Cold-Pressed oils for healthier, radiant hair.'
-  const canonicalUrl = seo.canonicalBaseUrl || 'https://www.lovixacosmetic.com'
-  const ogImageUrl = `${canonicalUrl.replace(/\/$/, '')}/images/lovixa-og.jpg`
+      : SITE_DESCRIPTION
+
+  const canonicalUrl = getCanonicalBaseUrl(seo.canonicalBaseUrl)
+  const ogImageUrl = toAbsoluteMediaUrl(seo.ogImage || DEFAULT_OG_IMAGE_PATH, canonicalUrl)
 
   return {
-    title: siteTitle,
+    title: {
+      absolute: siteTitle,
+    },
     description: siteDescription,
     keywords:
       seo.keywords ||
-      'LOVIXA, LOVIXA cosmetic, botanical shampoo, nourishing hair oil, rosemary hair care, ayurvedic hair oil, sulfate free clarifying shampoo, anti-frizz hair ritual',
+      'LOVIXA, LOVIXA cosmetic, herbal shampoo, rosemary methi dana shampoo, rosemary hair oil, hair care duo, ayurvedic hair care India',
     alternates: {
       canonical: canonicalUrl,
     },
@@ -47,17 +60,16 @@ export async function generateMetadata(): Promise<Metadata> {
       title: siteTitle,
       description: siteDescription,
       url: canonicalUrl,
-      siteName: 'LOVIXA COSMETIC',
+      siteName: SITE_NAME,
       type: 'website',
       locale: 'en_IN',
       images: [
         {
           url: ogImageUrl,
-          secureUrl: ogImageUrl,
+          secureUrl: ogImageUrl.startsWith('https://') ? ogImageUrl : undefined,
           width: 1200,
           height: 630,
-          alt: 'LOVIXA COSMETIC Botanical Hair Care Essentials',
-          type: 'image/jpeg',
+          alt: 'LOVIXA COSMETIC Herbal Shampoo & Hair Oil Collection',
         },
       ],
     },
@@ -67,21 +79,66 @@ export async function generateMetadata(): Promise<Metadata> {
       description: siteDescription,
       images: [ogImageUrl],
     },
-    verification: {
-      google: seo.googleVerification,
-      other: seo.bingVerification ? { 'msvalidate.01': [seo.bingVerification] } : undefined,
-    },
+    ...(seo.googleVerification || seo.bingVerification
+      ? {
+          verification: {
+            ...(seo.googleVerification ? { google: seo.googleVerification } : {}),
+            ...(seo.bingVerification ? { other: { 'msvalidate.01': [seo.bingVerification] } } : {}),
+          },
+        }
+      : {}),
   }
 }
 
 export default async function HomePage() {
-  const [homepageData, products] = await Promise.all([
+  const [homepageData, products, seo, storeSettings] = await Promise.all([
     getStorefrontHomepage(),
     getStorefrontProducts({ limit: 4 }),
+    getStorefrontSEOSettings(),
+    getStoreSettings(),
   ])
 
-  const organizationJsonLd = generateOrganizationJsonLd()
-  const websiteJsonLd = generateWebSiteJsonLd()
+  interface StoreSettingsSocialInfo {
+    socialLinks?: Array<{ url?: string | null }> | null
+    whatsappCheckout?: { businessNumber?: string | null } | null
+    contact?: { whatsappNumber?: string | null; email?: string | null; phone?: string | null } | null
+  }
+  const typedStoreSettings = (storeSettings || {}) as StoreSettingsSocialInfo
+
+  const canonicalBase = getCanonicalBaseUrl(seo.canonicalBaseUrl)
+  const socialLinks: string[] = []
+  if (seo.organization?.instagramUrl) socialLinks.push(seo.organization.instagramUrl)
+  if (seo.organization?.facebookUrl) socialLinks.push(seo.organization.facebookUrl)
+  if (Array.isArray(typedStoreSettings.socialLinks)) {
+    for (const s of typedStoreSettings.socialLinks) {
+      if (s?.url) socialLinks.push(s.url)
+    }
+  }
+  const whatsappNum =
+    typedStoreSettings.whatsappCheckout?.businessNumber ||
+    typedStoreSettings.contact?.whatsappNumber
+  if (whatsappNum) {
+    const cleanWa = String(whatsappNum).replace(/[^0-9]/g, '')
+    if (cleanWa) socialLinks.push(`https://wa.me/${cleanWa}`)
+  }
+
+  const organizationJsonLd = generateOrganizationJsonLd({
+    name: seo.organization?.name || SITE_NAME,
+    legalName: seo.organization?.legalName || undefined,
+    url: canonicalBase,
+    contactEmail: seo.organization?.contactEmail || typedStoreSettings.contact?.email || 'lovixacosmetic@gmail.com',
+    contactPhone: seo.organization?.contactPhone || typedStoreSettings.contact?.phone || '+91 97124 60509',
+    streetAddress: seo.organization?.streetAddress || undefined,
+    addressLocality: seo.organization?.addressLocality || undefined,
+    addressRegion: seo.organization?.addressRegion || undefined,
+    postalCode: seo.organization?.postalCode || undefined,
+    addressCountry: seo.organization?.addressCountry || 'IN',
+    ...(socialLinks.length > 0 ? { socialLinks } : {}),
+  })
+  const websiteJsonLd = generateWebSiteJsonLd({
+    url: canonicalBase,
+    name: seo.organization?.name || SITE_NAME,
+  })
   const faqJsonLd =
     homepageData.faqs?.items && homepageData.faqs.items.length > 0
       ? generateFaqJsonLd(homepageData.faqs.items)

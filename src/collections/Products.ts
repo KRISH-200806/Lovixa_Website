@@ -46,6 +46,7 @@ export const Products: CollectionConfig = {
           revalidatePath('/')
           revalidatePath('/products')
           revalidatePath('/collections')
+          revalidatePath('/sitemap.xml')
           if (doc?.slug) revalidatePath(`/products/${doc.slug}`)
           if (previousDoc?.slug && previousDoc.slug !== doc.slug) {
             revalidatePath(`/products/${previousDoc.slug}`)
@@ -115,12 +116,21 @@ export const Products: CollectionConfig = {
       name: 'basePrice',
       type: 'number',
       required: true,
-      label: 'Base Price ($)',
+      label: 'Base Price (₹ INR)',
     },
     {
       name: 'compareAtPrice',
       type: 'number',
-      label: 'Compare-at / Original Price ($)',
+      label: 'Compare-at / Original Price (₹ INR)',
+    },
+    {
+      name: 'sku',
+      type: 'text',
+      label: 'Product SKU (Optional)',
+      admin: {
+        position: 'sidebar',
+        description: 'Primary SKU for single-variant products (e.g. LVX-SHMP-200ML). Variant SKU takes precedence when variants exist.',
+      },
     },
     {
       name: 'shortDescription',
@@ -274,6 +284,7 @@ export const Products: CollectionConfig = {
         { name: 'metaDescription', type: 'textarea', label: 'Meta Description' },
         { name: 'focusKeywords', type: 'text', label: 'Focus & Secondary Keywords' },
         { name: 'canonicalUrl', type: 'text', label: 'Canonical URL' },
+        { name: 'ogImage', type: 'upload', relationTo: 'media', label: 'Meta / Open Graph Image' },
         { name: 'noIndex', type: 'checkbox', label: 'Disallow Indexing (noindex)', defaultValue: false },
       ],
     },

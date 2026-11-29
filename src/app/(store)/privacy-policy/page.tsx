@@ -2,20 +2,39 @@ import type { Metadata } from 'next'
 import { PageHeaderBanner } from '@/components/common/PageHeaderBanner'
 import { PolicyNavigation } from '@/components/common/PolicyNavigation'
 import { getPageBySlug, hasRichTextContent } from '@/lib/cms/pages'
+import { getStorefrontSEOSettings } from '@/lib/cms/products'
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import { buildPageMetadata } from '@/lib/seo-meta'
+import { generateBreadcrumbJsonLd, generateWebPageJsonLd } from '@/lib/seo/schema'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await getPageBySlug('privacy-policy')
-  return {
-    title: page?.seo?.metaTitle || page?.title || 'Privacy Policy — LOVIXA COSMETIC',
+  const [page, seoSettings] = await Promise.all([
+    getPageBySlug('privacy-policy'),
+    getStorefrontSEOSettings(),
+  ])
+  const headerImg =
+    (typeof page?.seo?.ogImage === 'object' && page?.seo?.ogImage?.url) ||
+    (typeof page?.headerImage === 'object' && page?.headerImage?.url) ||
+    page?.headerImageUrl ||
+    '/images/lovixa-panoramic-hero.jpg'
+
+  return buildPageMetadata({
+    title: page?.seo?.metaTitle || 'Privacy Policy | LOVIXA COSMETIC',
     description:
       page?.seo?.metaDescription ||
       page?.subtitle ||
       'Understand how LOVIXA COSMETIC handles, protects, and respects your personal customer data.',
-  }
+    path: '/privacy-policy',
+    customCanonical: page?.seo?.canonicalUrl,
+    baseUrlOverride: seoSettings.canonicalBaseUrl,
+    keywords: page?.seo?.focusKeywords,
+    image: headerImg,
+    imageAlt: page?.title || 'LOVIXA Privacy Policy',
+    noIndex: Boolean(page?.seo?.noIndex),
+  })
 }
 
 export default async function PrivacyPolicyPage() {
@@ -29,8 +48,30 @@ export default async function PrivacyPolicyPage() {
   const hasRichText = hasRichTextContent(page?.content)
   const hasSections = Boolean(page?.sections && page.sections.length > 0)
 
+  const webPageJsonLd = generateWebPageJsonLd({
+    name: page?.title || 'Privacy Policy — LOVIXA COSMETIC',
+    description:
+      page?.seo?.metaDescription ||
+      page?.subtitle ||
+      'Understand how LOVIXA COSMETIC handles, protects, and respects your personal customer data.',
+    url: '/privacy-policy',
+  })
+
+  const breadcrumbsJsonLd = generateBreadcrumbJsonLd([
+    { name: 'Home', item: '/' },
+    { name: 'Privacy Policy', item: '/privacy-policy' },
+  ])
+
   return (
     <div className="bg-[#FBF6F8] min-h-[75vh] py-6 sm:py-10 text-[#2B1822]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }}
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <PageHeaderBanner
           breadcrumbs={[{ label: 'Privacy Policy' }]}

@@ -10,30 +10,30 @@ const CATEGORY_CARDS = [
   {
     tag: 'LOVIXA ESSENTIAL',
     title: 'HAIR CARE',
-    subtitle: '10+ CONCERN BASED HAIR-CARE PRODUCTS',
+    subtitle: 'CONCERN-BASED HAIR-CARE ESSENTIALS',
     image: '/images/lovixa-hero-banner-products.jpg',
-    href: '/products',
+    href: '/collections/hair-care',
   },
   {
     tag: 'LOVIXA ESSENTIAL',
     title: 'HAIR OILS',
     subtitle: 'COLD-PRESSED NUTRIENT RICH SCALP ELIXIRS',
     image: '/images/lovixa-hairoil.jpg',
-    href: '/products/lovixa-hair-oil',
+    href: '/collections/hair-oil',
   },
   {
     tag: 'LOVIXA ESSENTIAL',
     title: 'SHAMPOOS',
     subtitle: 'GENTLE BOTANICAL PURIFYING CLEANSERS',
     image: '/images/lovixa-shampoo.jpg',
-    href: '/products/lovixa-shampoo',
+    href: '/collections/shampoo',
   },
   {
     tag: 'LOVIXA ESSENTIAL',
     title: 'COMBOS',
     subtitle: 'COMPLETE 2-STEP VALUE RITUAL KITS',
     image: '/images/lovixa-duo.jpg',
-    href: '/products/lovixa-hair-care-duo',
+    href: '/collections/bundles',
   },
 ]
 

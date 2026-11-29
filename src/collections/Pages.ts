@@ -43,6 +43,7 @@ export const Pages: CollectionConfig = {
             revalidateTag(`page-${s}`)
           }
           revalidatePath('/', 'layout')
+          revalidatePath('/sitemap.xml')
           revalidateTag('pages')
         } catch { }
       },
@@ -70,6 +71,7 @@ export const Pages: CollectionConfig = {
             revalidateTag(`page-${s}`)
           }
           revalidatePath('/', 'layout')
+          revalidatePath('/sitemap.xml')
           revalidateTag('pages')
         } catch { }
       },
