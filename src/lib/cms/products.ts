@@ -785,16 +785,16 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
             idx === 0
               ? cleanTitle(
                   s.heading,
-                  ['Embrace Your Natural Beauty', 'BEAUTIFUL HAIR BEGINS WITH'],
-                  'Pure Botanical Hair Wellness —',
+                  ['Embrace Your Natural Beauty', 'BEAUTIFUL HAIR BEGINS WITH', 'Pure Botanical Hair Wellness —'],
+                  'Botanical Hair Wellness:',
                 )
               : s.heading || 'Nourishing Hair Oil & Shampoo',
           highlightHeading:
             idx === 0
               ? cleanTitle(
                   s.highlightHeading,
-                  ['Everyday Hair Care Essentials', 'THOUGHTFUL CARE.'],
-                  'Ayurvedic Shampoo & Hair Oil',
+                  ['Everyday Hair Care Essentials', 'THOUGHTFUL CARE.', 'Ayurvedic Shampoo & Hair Oil'],
+                  'Herbal Shampoo & Hair Oil',
                 )
               : s.highlightHeading || 'Root-to-Tip Rejuvenation',
           subheading: s.subheading || 'Thoughtfully crafted with time-tested botanical oils and clarifying plant extracts for soft, resilient, naturally radiant hair.',
@@ -808,8 +808,8 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
       : [
           {
             badge: 'AYURVEDIC BOTANICAL SCIENCE',
-            heading: 'Pure Botanical Hair Wellness —',
-            highlightHeading: 'Ayurvedic Shampoo & Hair Oil',
+            heading: 'Botanical Hair Wellness:',
+            highlightHeading: 'Herbal Shampoo & Hair Oil',
             subheading: 'Thoughtfully crafted with Rosemary, Methi Dana & cold-pressed botanical oils for gentle scalp care and soft, resilient, naturally radiant hair.',
             ctaText: 'EXPLORE OUR RITUALS',
             ctaLink: '/products',
@@ -830,13 +830,20 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
           },
         ]
 
-  // 2. Why Choose Us -> The LOVIXA Purity Standard
+  // 2. Why Choose Us -> Why Choose LOVIXA Botanical Hair Care?
   const whyChooseUs: StorefrontWhyChooseData = {
-    heading: cleanTitle(globalDoc?.whyChooseUs?.heading, ['Why LOVIXA?', 'Why LOVIXA'], 'The LOVIXA Purity Standard'),
+    heading: cleanTitle(
+      globalDoc?.whyChooseUs?.heading,
+      ['Why LOVIXA?', 'Why LOVIXA', 'The LOVIXA Purity Standard'],
+      'Why Choose LOVIXA Botanical Hair Care?'
+    ),
     subtitle: cleanTitle(
       globalDoc?.whyChooseUs?.subtitle,
-      ['Thoughtfully crafted Ayurvedic hair essentials made with botanical integrity'],
-      'Time-honored Ayurvedic wisdom married with modern clean cosmetic science — uncompromised botanical integrity'
+      [
+        'Thoughtfully crafted Ayurvedic hair essentials made with botanical integrity',
+        'Time-honored Ayurvedic wisdom married with modern clean cosmetic science — uncompromised botanical integrity',
+      ],
+      'In short: LOVIXA pairs 14 cold-pressed Ayurvedic herbs with 0% harsh SLS/SLES sulfates, parabens, and silicones for gentle everyday scalp care.'
     ),
     pillars:
       globalDoc?.whyChooseUs?.pillars && Array.isArray(globalDoc.whyChooseUs.pillars) && globalDoc.whyChooseUs.pillars.length > 0
@@ -1186,11 +1193,11 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
   const defaultFaqItems: StorefrontFAQItem[] = [
     {
       question: 'Is LOVIXA Shampoo suitable for all hair types?',
-      answer: 'LOVIXA Rosemary & Methi Dana Shampoo is crafted with pure botanical extracts for natural, untreated hair and everyday scalp wellness. Important Note: It is NOT suitable for chemically treated hair such as Keratin, Cysteine, or chemical smoothening treatments. For natural hair types, it gently cleanses buildup without stripping protective scalp oils.',
+      answer: 'In short, LOVIXA Rosemary & Methi Dana Shampoo is formulated for natural, untreated hair and everyday scalp wellness. Important Note: It is NOT suitable for chemically treated hair such as Keratin, Cysteine, or chemical smoothening treatments. For natural hair types, it gently cleanses buildup without stripping protective scalp oils.',
     },
     {
       question: 'How should I use the Hair Oil and Shampoo in my weekly routine?',
-      answer: 'Warm 4 to 5 drops of LOVIXA Rosemary Hair Oil and gently massage into your scalp and roots—either for 20 to 30 minutes before washing or overnight for deep nourishment. Wash hair on alternate days with LOVIXA Rosemary & Methi Dana Shampoo to keep your scalp clean, balanced, and flake-free.',
+      answer: 'Summary: Apply 4 to 5 drops of LOVIXA Rosemary Hair Oil onto your scalp and roots—either 20 to 30 minutes before washing or overnight for deep nourishment. Wash hair on alternate days with LOVIXA Rosemary & Methi Dana Shampoo to keep your scalp clean, balanced, and flake-free.',
     },
     {
       question: 'What key Ayurvedic ingredients are in LOVIXA hair care formulas?',
@@ -1198,15 +1205,15 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
     },
     {
       question: 'Which LOVIXA product should I choose: Shampoo, Hair Oil, or the Duo?',
-      answer: 'Choose the 200ml Rosemary & Methi Dana Shampoo if your primary focus is gentle scalp cleansing and excess oil removal. Pick the 100ml Rosemary Hair Oil for root nourishment and dry ends. Select the Complete Hair Care Duo (200ml + 100ml) for full 21-day breakage, frizz, and scalp balance.',
+      answer: 'Bottom line: Choose the 200ml Rosemary & Methi Dana Shampoo for gentle scalp cleansing and excess oil removal, pick the 100ml Rosemary Hair Oil for root nourishment and dry ends, or select the Complete Hair Care Duo (200ml + 100ml) for full 21-day breakage, frizz, and scalp balance.',
     },
     {
       question: 'What are the shipping charges and delivery timelines across India?',
-      answer: 'LOVIXA provides reliable Pan-India delivery across serviceable pin codes with free shipping on prepaid orders. All orders are carefully packed within 24 to 48 business hours at our facility in Surat, Gujarat and typically reach your doorstep within 3 to 5 business days with live SMS and WhatsApp tracking.',
+      answer: 'Yes — LOVIXA provides reliable Pan-India delivery across serviceable pin codes with free shipping on prepaid orders. All orders are carefully packed within 24 to 48 business hours at our facility in Surat, Gujarat and typically reach your doorstep within 3 to 5 business days with live SMS and WhatsApp tracking.',
     },
     {
       question: 'Are LOVIXA products 100% cruelty-free and vegan?',
-      answer: 'Yes. LOVIXA COSMETIC never conducts animal testing at any stage of ingredient sourcing, botanical formulation, or finished product manufacturing. Every shampoo and cold-pressed hair oil batch is 100% vegan, cruelty-free, and aligned with ethical Ayurvedic quality standards for safe everyday personal care.',
+      answer: 'Yes — LOVIXA COSMETIC never conducts animal testing at any stage of ingredient sourcing, botanical formulation, or finished product manufacturing. Every shampoo and cold-pressed hair oil batch is 100% vegan, cruelty-free, and aligned with ethical Ayurvedic quality standards for safe everyday personal care.',
     },
   ]
 

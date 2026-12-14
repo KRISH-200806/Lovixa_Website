@@ -60,17 +60,18 @@ export function PageHeaderBanner({
 
       {/* Top Hero Banner */}
       <div
-        className={`relative w-full ${bannerHeightClass} bg-[#E8C4D4]/25 rounded-2xl sm:rounded-3xl border border-[#E8C4D4] mb-6 sm:mb-8 overflow-hidden flex items-center shadow-2xs`}
+        className={`relative w-full ${bannerHeightClass} bg-[#FBF6F8] rounded-2xl sm:rounded-3xl border border-[#E8C4D4] mb-6 sm:mb-8 overflow-hidden flex items-center shadow-2xs`}
       >
         <div className="absolute inset-0 z-0">
           <Image
             src={imageSrc}
             alt={imageAlt || title}
             fill
-            className="object-cover object-right md:object-center opacity-90"
+            className="object-contain object-right p-2 sm:p-3 opacity-90"
+            sizes="(max-width: 768px) 100vw, 1280px"
             priority={priority}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#FBF6F8] via-[#FBF6F8]/90 to-transparent sm:w-3/4" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#FBF6F8] via-[#FBF6F8]/95 to-transparent sm:w-3/4" />
         </div>
 
         <div className="relative z-10 max-w-xl px-6 sm:px-10 py-5 sm:py-6">

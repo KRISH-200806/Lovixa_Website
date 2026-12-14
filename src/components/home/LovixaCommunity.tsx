@@ -129,7 +129,7 @@ export function LovixaCommunity({ data }: Props) {
                 src={post.image}
                 alt={post.caption}
                 fill
-                className="object-cover group-hover:scale-106 transition-transform duration-500"
+                className="object-contain bg-[#F9EFF4] p-1 group-hover:scale-103 transition-transform duration-500"
                 sizes="(max-width: 768px) 50vw, 25vw"
               />
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center p-3 text-center text-white">

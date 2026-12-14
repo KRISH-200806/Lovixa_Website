@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import Link from 'next/link'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight, X, Check, ShoppingBag, ArrowRight } from 'lucide-react'
 import { useCartStore } from '@/lib/cart/cart-store'
@@ -319,6 +320,95 @@ export function LovixaConcerns({ data }: Props) {
                 </button>
               </div>
             ))}
+          </div>
+        </div>
+
+        {/* Native 3-Step Routine & Formula Comparison Card */}
+        <div className="mt-8 bg-white rounded-2xl sm:rounded-3xl border border-[#E8C4D4]/60 p-5 sm:p-7 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-5 space-y-3">
+            <h3 className="text-base sm:text-lg font-bold font-sans text-[#2B1822]">
+              How Do You Use the 3-Step LOVIXA Routine?
+            </h3>
+            <p className="text-xs text-[#2B1822]/75 leading-relaxed font-sans">
+              In short: Massage Rosemary Hair Oil into roots before washing, cleanse on alternate days with Methi Dana
+              Shampoo, and repeat for 21 days.
+            </p>
+            <ol className="space-y-2 text-xs text-[#2B1822]/85 font-sans">
+              <li className="flex items-start gap-2.5">
+                <span className="w-5 h-5 rounded-full bg-[#6B2D5C] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  1
+                </span>
+                <span>
+                  <strong>Pre-Wash Root Oiling:</strong> Massage 4–5 drops of Hair Oil for 5–10 mins (or overnight).
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="w-5 h-5 rounded-full bg-[#6B2D5C] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  2
+                </span>
+                <span>
+                  <strong>Alternate-Day Wash:</strong> Cleanse scalp with sulfate-free Rosemary &amp; Methi Dana Shampoo.
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="w-5 h-5 rounded-full bg-[#6B2D5C] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  3
+                </span>
+                <span>
+                  <strong>21-Day Consistency:</strong> Repeat 3x weekly for calmer scalp balance and softer ends.
+                </span>
+              </li>
+            </ol>
+          </div>
+
+          <div className="lg:col-span-7 space-y-3">
+            <h3 className="text-base sm:text-lg font-bold font-sans text-[#2B1822]">
+              Which LOVIXA Formula Fits Your Hair Goal?
+            </h3>
+            <div className="overflow-x-auto rounded-xl border border-[#E8C4D4]/60">
+              <table className="w-full text-left border-collapse min-w-[460px] text-xs font-sans">
+                <thead>
+                  <tr className="bg-[#FBF6F8] text-[#2B1822] border-b border-[#E8C4D4]/60">
+                    <th scope="col" className="py-2.5 px-3 font-bold">Formula</th>
+                    <th scope="col" className="py-2.5 px-3 font-bold">Best For</th>
+                    <th scope="col" className="py-2.5 px-3 font-bold">Cadence</th>
+                    <th scope="col" className="py-2.5 px-3 font-bold">Price</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E8C4D4]/40 text-[#2B1822]/85">
+                  <tr>
+                    <td className="py-2.5 px-3 font-semibold">
+                      <Link href="/products/lovixa-shampoo" className="text-[#6B2D5C] hover:underline">
+                        Shampoo (200ml)
+                      </Link>
+                    </td>
+                    <td className="py-2.5 px-3">Oily scalp, flakes &amp; gentle cleanse</td>
+                    <td className="py-2.5 px-3">Alternate days</td>
+                    <td className="py-2.5 px-3 font-bold">₹299</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 px-3 font-semibold">
+                      <Link href="/products/lovixa-hair-oil" className="text-[#6B2D5C] hover:underline">
+                        Hair Oil (100ml)
+                      </Link>
+                    </td>
+                    <td className="py-2.5 px-3">Hair fall, thinning &amp; dry ends</td>
+                    <td className="py-2.5 px-3">2–3x weekly</td>
+                    <td className="py-2.5 px-3 font-bold">₹299</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 px-3 font-semibold">
+                      <Link href="/products/lovixa-hair-care-duo" className="text-[#6B2D5C] hover:underline">
+                        Complete Duo (300ml)
+                      </Link>
+                    </td>
+                    <td className="py-2.5 px-3">Full breakage, frizz &amp; scalp balance</td>
+                    <td className="py-2.5 px-3">21-day 2-step ritual</td>
+                    <td className="py-2.5 px-3 font-bold">₹549 (Save 21%)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
