@@ -169,17 +169,23 @@ export function LovixaHero({ slides }: { slides?: StorefrontHeroSlide[] }) {
                   className="object-cover object-right"
                   sizes="100vw"
                 />
-                {/* Mobile bottom fade into copy + Desktop left readability scrim leaving product right clear */}
-                <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#2B1822] to-transparent md:hidden pointer-events-none" />
-                <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#2B1822]/90 via-[#2B1822]/65 lg:via-[#2B1822]/50 to-transparent md:w-[68%] lg:w-[60%] pointer-events-none" />
+                {/* Mobile bottom fade into copy + Desktop left readability scrim leaving product right bright */}
+                <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#2B1822] to-transparent md:hidden z-10 pointer-events-none" />
+                <div
+                  className="hidden md:block absolute inset-y-0 left-0 md:w-[72%] lg:w-[60%] xl:w-[56%] z-10 pointer-events-none"
+                  style={{
+                    background:
+                      'linear-gradient(90deg, rgba(28, 13, 21, 0.92) 0%, rgba(28, 13, 21, 0.82) 50%, rgba(43, 24, 34, 0.48) 78%, rgba(43, 24, 34, 0) 100%)',
+                  }}
+                />
               </div>
 
               {/* Hero Copy Layer: flows cleanly below image on mobile, overlays left side on md+ */}
               <div className="relative md:absolute md:inset-0 z-20 flex items-center bg-[#2B1822] md:bg-transparent">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-12 md:py-8 lg:py-10 w-full">
-                  <div className="max-w-lg md:max-w-md lg:max-w-xl xl:max-w-2xl mx-auto md:mx-0 space-y-2.5 sm:space-y-3.5 md:space-y-4 text-center md:text-left">
+                  <div className="max-w-lg md:max-w-md lg:max-w-lg xl:max-w-xl mx-auto md:mx-0 space-y-2.5 sm:space-y-3.5 md:space-y-4 text-center md:text-left">
                     {/* Eyebrow Pill */}
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white shadow-xs">
+                    <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#2B1822]/75 backdrop-blur-md border border-white/30 text-white shadow-sm">
                       <Sparkles className="w-3 h-3 text-[#E8C4D4]" />
                       <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] uppercase font-sans">
                         {slide.eyebrow}
@@ -188,29 +194,29 @@ export function LovixaHero({ slides }: { slides?: StorefrontHeroSlide[] }) {
 
                     {/* Refined Luxury Headline — single H1 on slide 0 only */}
                     {idx === 0 ? (
-                      <h1 className="text-2xl sm:text-3xl md:text-3xl lg:text-4xl xl:text-5xl font-sans font-bold tracking-tight leading-[1.15] text-white uppercase drop-shadow-xs">
+                      <h1 className="text-2xl sm:text-3xl md:text-3xl lg:text-4xl xl:text-5xl font-sans font-bold tracking-tight leading-[1.15] text-white uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
                         {slide.title}{' '}
-                        <span className="text-[#E8C4D4] block sm:inline font-normal">
+                        <span className="text-[#F0D2DF] block sm:inline font-medium">
                           {slide.highlight}
                         </span>
                       </h1>
                     ) : (
-                      <h2 className="text-2xl sm:text-3xl md:text-3xl lg:text-4xl xl:text-5xl font-sans font-bold tracking-tight leading-[1.15] text-white uppercase drop-shadow-xs">
+                      <h2 className="text-2xl sm:text-3xl md:text-3xl lg:text-4xl xl:text-5xl font-sans font-bold tracking-tight leading-[1.15] text-white uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
                         {slide.title}{' '}
-                        <span className="text-[#E8C4D4] block sm:inline font-normal">
+                        <span className="text-[#F0D2DF] block sm:inline font-medium">
                           {slide.highlight}
                         </span>
                       </h2>
                     )}
 
                     {/* Subtitle */}
-                    <p className="text-xs sm:text-sm md:text-sm lg:text-base text-white/90 leading-relaxed font-sans font-normal max-w-xl mx-auto md:mx-0">
+                    <p className="text-xs sm:text-sm md:text-sm lg:text-base text-white/95 leading-relaxed font-sans font-normal max-w-lg mx-auto md:mx-0 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
                       {slide.subtitle}
                     </p>
 
                     {/* Formulation Highlight Badge */}
-                    <div className="flex items-center justify-center md:justify-start gap-2 text-[11px] sm:text-xs font-semibold tracking-wider text-[#E8C4D4] uppercase font-sans">
-                      <Leaf className="w-3.5 h-3.5 text-[#E8C4D4] shrink-0" />
+                    <div className="flex items-center justify-center md:justify-start gap-2 text-[11px] sm:text-xs font-semibold tracking-wider text-[#F0D2DF] uppercase font-sans drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]">
+                      <Leaf className="w-3.5 h-3.5 text-[#F0D2DF] shrink-0" />
                       <span>{slide.badgeText}</span>
                     </div>
 
@@ -226,7 +232,7 @@ export function LovixaHero({ slides }: { slides?: StorefrontHeroSlide[] }) {
 
                       <Link
                         href={slide.secondaryCtaLink}
-                        className="px-5 sm:px-7 py-3 sm:py-3.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/40 hover:border-white text-xs sm:text-sm font-bold tracking-wider uppercase transition-all duration-300 flex items-center justify-center cursor-pointer text-center"
+                        className="px-5 sm:px-7 py-3 sm:py-3.5 rounded-full bg-[#2B1822]/75 hover:bg-[#2B1822]/95 backdrop-blur-md text-white border border-white/45 hover:border-white text-xs sm:text-sm font-bold tracking-wider uppercase transition-all duration-300 shadow-md flex items-center justify-center cursor-pointer text-center"
                       >
                         <span>{slide.secondaryCtaText}</span>
                       </Link>
