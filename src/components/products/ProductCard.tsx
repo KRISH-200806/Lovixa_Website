@@ -86,7 +86,7 @@ export function ProductCard(props: ProductCardProps) {
               src={image}
               alt={title}
               fill
-              className="object-cover group-hover:scale-104 transition-transform duration-500 ease-out"
+              className="object-contain p-1.5 group-hover:scale-103 transition-transform duration-500 ease-out"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             />
           ) : (

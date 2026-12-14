@@ -204,13 +204,13 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
           </header>
 
           {/* Featured Cover Image */}
-          <div className="relative aspect-[16/9] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E8C4D4]/60 shadow-sm bg-white">
+          <div className="relative aspect-[4/3] sm:aspect-[16/9] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E8C4D4]/60 shadow-sm bg-[#F9EFF4]">
             <Image
               src={coverImage}
               alt={post.featuredImageAlt || post.title}
               fill
               priority
-              className="object-cover"
+              className="object-contain p-2 sm:p-4"
               sizes="(max-width: 1024px) 100vw, 896px"
             />
           </div>

@@ -9,12 +9,12 @@ const DEFAULT_FAQS = [
   {
     question: 'Is LOVIXA Shampoo suitable for all hair types?',
     answer:
-      'LOVIXA Rosemary & Methi Dana Shampoo is crafted with pure botanical extracts for natural, untreated hair and everyday scalp wellness. Important Note: It is NOT suitable for chemically treated hair such as Keratin, Cysteine, or chemical smoothening treatments. For natural hair types, it gently cleanses buildup without stripping protective scalp oils.',
+      'In short, LOVIXA Rosemary & Methi Dana Shampoo is formulated for natural, untreated hair and everyday scalp wellness. Important Note: It is NOT suitable for chemically treated hair such as Keratin, Cysteine, or chemical smoothening treatments. For natural hair types, it gently cleanses buildup without stripping protective scalp oils.',
   },
   {
     question: 'How should I use the Hair Oil and Shampoo in my weekly routine?',
     answer:
-      'Warm 4 to 5 drops of LOVIXA Rosemary Hair Oil and gently massage into your scalp and roots—either for 20 to 30 minutes before washing or overnight for deep nourishment. Wash hair on alternate days with LOVIXA Rosemary & Methi Dana Shampoo to keep your scalp clean, balanced, and flake-free.',
+      'Summary: Apply 4 to 5 drops of LOVIXA Rosemary Hair Oil onto your scalp and roots—either 20 to 30 minutes before washing or overnight for deep nourishment. Wash hair on alternate days with LOVIXA Rosemary & Methi Dana Shampoo to keep your scalp clean, balanced, and flake-free.',
   },
   {
     question: 'What key Ayurvedic ingredients are in LOVIXA hair care formulas?',
@@ -24,17 +24,17 @@ const DEFAULT_FAQS = [
   {
     question: 'Which LOVIXA product should I choose: Shampoo, Hair Oil, or the Duo?',
     answer:
-      'Choose the 200ml Rosemary & Methi Dana Shampoo if your primary focus is gentle scalp cleansing and excess oil removal. Pick the 100ml Rosemary Hair Oil for root nourishment and dry ends. Select the Complete Hair Care Duo (200ml + 100ml) for full 21-day breakage, frizz, and scalp balance.',
+      'Bottom line: Choose the 200ml Rosemary & Methi Dana Shampoo for gentle scalp cleansing and excess oil removal, pick the 100ml Rosemary Hair Oil for root nourishment and dry ends, or select the Complete Hair Care Duo (200ml + 100ml) for full 21-day breakage, frizz, and scalp balance.',
   },
   {
     question: 'What are the shipping charges and delivery timelines across India?',
     answer:
-      'LOVIXA provides reliable Pan-India delivery across serviceable pin codes with free shipping on prepaid orders. All orders are carefully packed within 24 to 48 business hours at our facility in Surat, Gujarat and typically reach your doorstep within 3 to 5 business days with live SMS and WhatsApp tracking.',
+      'Yes — LOVIXA provides reliable Pan-India delivery across serviceable pin codes with free shipping on prepaid orders. All orders are carefully packed within 24 to 48 business hours at our facility in Surat, Gujarat and typically reach your doorstep within 3 to 5 business days with live SMS and WhatsApp tracking.',
   },
   {
     question: 'Are LOVIXA products 100% cruelty-free and vegan?',
     answer:
-      'Yes. LOVIXA COSMETIC never conducts animal testing at any stage of ingredient sourcing, botanical formulation, or finished product manufacturing. Every shampoo and cold-pressed hair oil batch is 100% vegan, cruelty-free, and aligned with ethical Ayurvedic quality standards for safe everyday personal care.',
+      'Yes — LOVIXA COSMETIC never conducts animal testing at any stage of ingredient sourcing, botanical formulation, or finished product manufacturing. Every shampoo and cold-pressed hair oil batch is 100% vegan, cruelty-free, and aligned with ethical Ayurvedic quality standards for safe everyday personal care.',
   },
 ]
 

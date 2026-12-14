@@ -162,12 +162,12 @@ export default async function AboutPage() {
         <div className="bg-[#E8C4D4]/20 rounded-3xl p-8 sm:p-14 lg:p-16 border border-[#E8C4D4]/50">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             {/* Left Imagery */}
-            <div className="lg:col-span-5 relative aspect-[4/5] rounded-2xl overflow-hidden shadow-sm border border-[#E8C4D4]/40">
+            <div className="lg:col-span-5 relative aspect-[4/3] sm:aspect-square rounded-2xl overflow-hidden shadow-sm border border-[#E8C4D4]/40 bg-white">
               <Image
                 src={storyImg}
                 alt="LOVIXA Lifestyle & Self-Care"
                 fill
-                className="object-cover"
+                className="object-contain p-2"
                 sizes="(max-width: 1024px) 100vw, 40vw"
               />
             </div>
@@ -293,12 +293,12 @@ export default async function AboutPage() {
 
       {/* Editorial Full Showcase Banner */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-        <div className="relative w-full aspect-[2.4/1] sm:aspect-[3.2/1] rounded-3xl overflow-hidden shadow-sm border border-[#E8C4D4]/50">
+        <div className="relative w-full aspect-[16/9] sm:aspect-[2.4/1] rounded-3xl overflow-hidden shadow-sm border border-[#E8C4D4]/50 bg-[#F9EFF4]">
           <Image
             src={showcaseImg}
             alt="LOVIXA Botanical Formulations Showcase"
             fill
-            className="object-cover object-center"
+            className="object-contain p-2 sm:p-4"
             sizes="(max-width: 1280px) 100vw, 1280px"
           />
         </div>

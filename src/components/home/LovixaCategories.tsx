@@ -80,12 +80,12 @@ export function LovixaCategories({ data }: Props) {
               </div>
 
               {/* Pedestal Photo */}
-              <div className="relative aspect-[4/5] w-full rounded-xl overflow-hidden bg-stone-50">
+              <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-[#F9EFF4]">
                 <Image
                   src={cat.image}
                   alt={cat.title}
                   fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  className="object-contain p-2 group-hover:scale-103 transition-transform duration-500"
                   sizes="(max-width: 640px) 100vw, 25vw"
                 />
               </div>

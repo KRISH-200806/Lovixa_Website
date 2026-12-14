@@ -89,7 +89,7 @@ export function LovixaPromoBanner({ data }: Props) {
                   src={image}
                   alt={productTitle}
                   fill
-                  className="object-cover group-hover:scale-104 transition-transform duration-500"
+                  className="object-contain p-2 group-hover:scale-103 transition-transform duration-500"
                   sizes="(max-width: 1024px) 100vw, 50vw"
                 />
 

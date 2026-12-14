@@ -35,8 +35,8 @@ export const Homepage: GlobalConfig = {
       },
       fields: [
         { name: 'badge', type: 'text', label: 'Top Pill Badge', defaultValue: 'AYURVEDIC BOTANICAL SCIENCE' },
-        { name: 'heading', type: 'text', required: true, label: 'Main Headline', defaultValue: 'Pure Botanical Hair Wellness —' },
-        { name: 'highlightHeading', type: 'text', label: 'Highlight Headline Text', defaultValue: 'Ayurvedic Shampoo & Hair Oil' },
+        { name: 'heading', type: 'text', required: true, label: 'Main Headline', defaultValue: 'Botanical Hair Wellness:' },
+        { name: 'highlightHeading', type: 'text', label: 'Highlight Headline Text', defaultValue: 'Herbal Shampoo & Hair Oil' },
         { name: 'subheading', type: 'textarea', label: 'Subtitle / Description', defaultValue: 'Thoughtfully crafted with time-tested botanical oils and clarifying plant extracts for soft, resilient, naturally radiant hair.' },
         { name: 'ctaText', type: 'text', label: 'Primary CTA Button Text', defaultValue: 'EXPLORE OUR RITUALS' },
         { name: 'ctaLink', type: 'text', label: 'Primary CTA URL', defaultValue: '/products' },

@@ -164,12 +164,12 @@ export function LovixaRealExperience({ data }: Props) {
                   className="w-[230px] sm:w-[250px] shrink-0 bg-white border border-[#E8C4D4]/60 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
                 >
                   {/* Portrait Video Thumbnail */}
-                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-stone-100">
+                  <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#F9EFF4]">
                     <Image
                       src={reel.videoThumbnail}
                       alt={reel.title}
                       fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="object-contain p-1 group-hover:scale-103 transition-transform duration-500"
                       sizes="250px"
                     />
 
@@ -208,7 +208,7 @@ export function LovixaRealExperience({ data }: Props) {
                           src={reel.productImage}
                           alt={reel.productTitle}
                           fill
-                          className="object-cover"
+                          className="object-contain p-0.5"
                           sizes="40px"
                         />
                       </div>

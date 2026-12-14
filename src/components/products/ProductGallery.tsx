@@ -47,7 +47,7 @@ export function ProductGallery({
                 src={img.url}
                 alt={img.alt || `${title} thumbnail ${idx + 1}`}
                 fill
-                className="object-cover"
+                className="object-contain p-1"
                 sizes="80px"
               />
             </button>
@@ -70,7 +70,7 @@ export function ProductGallery({
               alt={currentImage.alt || title}
               fill
               priority
-              className={`object-cover transition-transform duration-200 pointer-events-none ${
+              className={`object-contain p-2 transition-transform duration-200 pointer-events-none ${
                 isZoomed ? 'scale-175' : 'scale-100'
               }`}
               style={
