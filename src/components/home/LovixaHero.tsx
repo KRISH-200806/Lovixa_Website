@@ -286,32 +286,6 @@ export function LovixaHero({ slides }: { slides?: StorefrontHeroSlide[] }) {
           </div>
         </div>
       </div>
-
-      {/* ============================================================== */}
-      {/* 3. COMPACT EDITORIAL SUMMARY & DEFINITION STRIP (AEO / GEO)    */}
-      {/* ============================================================== */}
-      <div className="bg-white text-[#2B1822] border-b border-[#E8C4D4]/50 py-3.5 sm:py-4">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-[11px] sm:text-xs font-sans">
-          <p className="text-[#2B1822]/85 leading-relaxed max-w-4xl">
-            <strong className="text-[#6B2D5C]">Key Takeaway:</strong>{' '}
-            <em>Pure botanical hair wellness</em> is a sulfate-free Ayurvedic hair care routine crafted with
-            cold-pressed Rosemary, Methi Dana, and Bhringraj. Made in India for men and women with natural, untreated
-            hair dealing with hair fall, flakes, frizz, or oily scalp (not intended for keratin- or
-            chemically-straightened hair).
-          </p>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#2B1822]/65 shrink-0">
-            <span>By LOVIXA Botanical Team</span>
-            <span>•</span>
-            <span>
-              Published: <time dateTime="2026-03-15">Mar 15, 2026</time>
-            </span>
-            <span>•</span>
-            <span>
-              Updated: <time dateTime="2026-12-14">Dec 14, 2026</time>
-            </span>
-          </div>
-        </div>
-      </div>
     </section>
   )
 }

@@ -1,6 +1,5 @@
 'use client'
 
-import { Check } from 'lucide-react'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import type { StorefrontWhyChooseData } from '@/lib/cms/products'
 
@@ -143,43 +142,6 @@ export function LovixaWhyChoose({ data }: Props) {
             </div>
           ))}
         </div>
-
-        {/* Compact 21-Day Formulation & Batch Testing Benchmarks */}
-        <div className="mt-8 bg-white rounded-2xl border border-[#E8C4D4]/60 p-5 sm:p-6 shadow-xs">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
-            <h3 className="text-sm sm:text-base font-bold font-sans text-[#2B1822]">
-              What Did Our First-Hand Batch Testing &amp; 21-Day Routine Show?
-            </h3>
-            <span className="text-[11px] font-medium text-[#2B1822]/65 font-sans">
-              Source: LOVIXA Surat Formulation Lab Notes (2026)
-            </span>
-          </div>
-          <p className="text-xs text-[#2B1822]/75 leading-relaxed mb-3 font-sans">
-            In short, pairing a 10-minute cold-pressed oil massage with alternate-day sulfate-free cleansing showed clean
-            single-lather rinsing and smoother detangling across natural, untreated hair types:
-          </p>
-          <ul className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-[#2B1822]/80 font-sans">
-            <li className="flex items-start gap-2 bg-[#FBF6F8] rounded-xl p-3 border border-[#E8C4D4]/40">
-              <Check className="w-4 h-4 text-[#6B2D5C] shrink-0 mt-0.5" />
-              <span>
-                <strong>Week 1 (Washes 1–3):</strong> Refreshing Rosemary scalp cleanse with zero waxy silicone buildup.
-              </span>
-            </li>
-            <li className="flex items-start gap-2 bg-[#FBF6F8] rounded-xl p-3 border border-[#E8C4D4]/40">
-              <Check className="w-4 h-4 text-[#6B2D5C] shrink-0 mt-0.5" />
-              <span>
-                <strong>Week 2 (Washes 4–6):</strong> Improved wet-comb slip and softer mid-lengths after overnight oiling.
-              </span>
-            </li>
-            <li className="flex items-start gap-2 bg-[#FBF6F8] rounded-xl p-3 border border-[#E8C4D4]/40">
-              <Check className="w-4 h-4 text-[#6B2D5C] shrink-0 mt-0.5" />
-              <span>
-                <strong>Week 3 (Day 21):</strong> More balanced scalp oil rhythm and lower mechanical breakage during brushing.
-              </span>
-            </li>
-          </ul>
-        </div>
-
       </div>
     </section>
   )
