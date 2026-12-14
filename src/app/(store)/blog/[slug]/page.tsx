@@ -204,14 +204,14 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
           </header>
 
           {/* Featured Cover Image */}
-          <div className="relative aspect-[4/3] sm:aspect-[16/9] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E8C4D4]/60 shadow-sm bg-[#F9EFF4]">
+          <div className="relative max-w-xl mx-auto aspect-square rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E8C4D4]/60 shadow-sm bg-[#F9EFF4]">
             <Image
               src={coverImage}
               alt={post.featuredImageAlt || post.title}
               fill
               priority
-              className="object-contain p-2 sm:p-4"
-              sizes="(max-width: 1024px) 100vw, 896px"
+              className="object-cover"
+              sizes="(max-width: 640px) 100vw, 576px"
             />
           </div>
 
@@ -349,7 +349,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
                       href={`/blog/${rel.slug}`}
                       className="bg-white rounded-2xl border border-[#E8C4D4]/60 overflow-hidden shadow-2xs hover:shadow-md transition-all group flex flex-col"
                     >
-                      <div className="relative aspect-[16/10] overflow-hidden bg-[#FBF6F8]">
+                      <div className="relative aspect-square overflow-hidden bg-[#FBF6F8]">
                         <Image
                           src={relImage}
                           alt={rel.featuredImageAlt || rel.title}

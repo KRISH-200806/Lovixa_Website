@@ -103,7 +103,7 @@ export function QuickViewModal() {
                 src={product.image}
                 alt={product.title}
                 fill
-                className="object-contain p-2 group-hover:scale-103 transition-transform duration-500"
+                className="object-cover group-hover:scale-103 transition-transform duration-500"
                 sizes="(max-width: 768px) 100vw, 400px"
               />
             ) : (

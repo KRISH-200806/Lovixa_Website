@@ -166,13 +166,13 @@ export function BlogListClient({ initialPosts }: BlogListClientProps) {
                 >
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="relative aspect-[4/3] overflow-hidden bg-[#F9EFF4] block p-2 sm:p-3"
+                    className="relative aspect-square overflow-hidden bg-[#F9EFF4] block"
                   >
                     <Image
                       src={imageSrc}
                       alt={post.featuredImageAlt || post.title}
                       fill
-                      className="object-contain p-2 group-hover:scale-103 transition-transform duration-500"
+                      className="object-cover group-hover:scale-103 transition-transform duration-500"
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     />
                     <div className="absolute top-3 left-3">

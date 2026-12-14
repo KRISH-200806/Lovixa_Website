@@ -67,7 +67,7 @@ export function PageHeaderBanner({
             src={imageSrc}
             alt={imageAlt || title}
             fill
-            className="object-contain object-right p-2 sm:p-3 opacity-90"
+            className="object-cover object-right opacity-90"
             sizes="(max-width: 768px) 100vw, 1280px"
             priority={priority}
           />

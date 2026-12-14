@@ -145,7 +145,7 @@ export function LovixaHero({ slides }: { slides?: StorefrontHeroSlide[] }) {
       {/* ============================================================== */}
       {/* 1. FULL-WIDTH CINEMATIC HERO SLIDER (UNCROPPED ALL SCREENS)    */}
       {/* ============================================================== */}
-      <div className="relative w-full md:aspect-[9/4] md:min-h-[450px] md:max-h-[800px] overflow-hidden bg-[#2B1822]">
+      <div className="relative w-full md:aspect-[9/4] md:min-h-[450px] overflow-hidden bg-[#2B1822]">
         {activeSlides.map((slide, idx) => {
           const isActive = idx === current
           return (
@@ -166,12 +166,12 @@ export function LovixaHero({ slides }: { slides?: StorefrontHeroSlide[] }) {
                   priority={idx === 0}
                   loading={idx === 0 ? 'eager' : 'lazy'}
                   fetchPriority={idx === 0 ? 'high' : undefined}
-                  className="object-contain object-center md:object-cover md:object-right 2xl:object-contain 2xl:object-right"
+                  className="object-cover object-right"
                   sizes="100vw"
                 />
                 {/* Mobile bottom fade into copy + Desktop left readability scrim leaving product right clear */}
                 <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#2B1822] to-transparent md:hidden pointer-events-none" />
-                <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#2B1822]/92 via-[#2B1822]/68 lg:via-[#2B1822]/52 to-transparent md:w-[68%] lg:w-[60%] pointer-events-none" />
+                <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#2B1822]/90 via-[#2B1822]/65 lg:via-[#2B1822]/50 to-transparent md:w-[68%] lg:w-[60%] pointer-events-none" />
               </div>
 
               {/* Hero Copy Layer: flows cleanly below image on mobile, overlays left side on md+ */}
