@@ -145,100 +145,101 @@ export function LovixaHero({ slides }: { slides?: StorefrontHeroSlide[] }) {
       {/* ============================================================== */}
       {/* 1. FULL-WIDTH CINEMATIC HERO SLIDER (UNCROPPED ALL SCREENS)    */}
       {/* ============================================================== */}
-      <div className="relative w-full bg-gradient-to-br from-[#2B1822] via-[#351D2A] to-[#24131C] overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-12 pb-14 sm:pb-16">
-          <div className="grid">
-            {activeSlides.map((slide, idx) => {
-              const isActive = idx === current
-              return (
-                <div
-                  key={slide.id}
-                  className={`col-start-1 row-start-1 transition-opacity duration-700 ease-in-out ${
-                    isActive ? 'opacity-100 z-10 pointer-events-auto' : 'opacity-0 z-0 pointer-events-none'
-                  }`}
-                >
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-                    {/* Left Copy Column */}
-                    <div className="lg:col-span-6 space-y-3.5 sm:space-y-4 md:space-y-5 text-center lg:text-left">
-                      {/* Eyebrow Pill */}
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white shadow-xs">
-                        <Sparkles className="w-3 h-3 text-[#E8C4D4]" />
-                        <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] uppercase font-sans">
-                          {slide.eyebrow}
-                        </span>
-                      </div>
+      <div className="relative w-full md:aspect-[9/4] md:min-h-[450px] md:max-h-[800px] overflow-hidden bg-[#2B1822]">
+        {activeSlides.map((slide, idx) => {
+          const isActive = idx === current
+          return (
+            <div
+              key={slide.id}
+              className={`transition-opacity duration-700 ease-in-out ${
+                isActive
+                  ? 'relative md:absolute md:inset-0 opacity-100 z-10 pointer-events-auto'
+                  : 'hidden md:block md:absolute md:inset-0 opacity-0 z-0 pointer-events-none'
+              }`}
+            >
+              {/* Full-Bleed Background Banner Image: 100% uncropped on mobile & desktop */}
+              <div className="relative w-full aspect-[9/4] md:aspect-auto md:h-full bg-[#F5EDE1] md:bg-[#2B1822]">
+                <Image
+                  src={slide.image}
+                  alt={`${slide.title} ${slide.highlight} — LOVIXA Cosmetic`}
+                  fill
+                  priority={idx === 0}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={idx === 0 ? 'high' : undefined}
+                  className="object-contain object-center md:object-cover md:object-right 2xl:object-contain 2xl:object-right"
+                  sizes="100vw"
+                />
+                {/* Mobile bottom fade into copy + Desktop left readability scrim leaving product right clear */}
+                <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#2B1822] to-transparent md:hidden pointer-events-none" />
+                <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#2B1822]/92 via-[#2B1822]/68 lg:via-[#2B1822]/52 to-transparent md:w-[68%] lg:w-[60%] pointer-events-none" />
+              </div>
 
-                      {/* Refined Luxury Headline — single H1 on slide 0 only */}
-                      {idx === 0 ? (
-                        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-sans font-bold tracking-tight leading-[1.15] text-white uppercase drop-shadow-xs">
-                          {slide.title}{' '}
-                          <span className="text-[#E8C4D4] block sm:inline font-normal">
-                            {slide.highlight}
-                          </span>
-                        </h1>
-                      ) : (
-                        <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-sans font-bold tracking-tight leading-[1.15] text-white uppercase drop-shadow-xs">
-                          {slide.title}{' '}
-                          <span className="text-[#E8C4D4] block sm:inline font-normal">
-                            {slide.highlight}
-                          </span>
-                        </h2>
-                      )}
-
-                      {/* Subtitle */}
-                      <p className="text-xs sm:text-sm md:text-base text-white/90 leading-relaxed font-sans font-normal max-w-xl mx-auto lg:mx-0">
-                        {slide.subtitle}
-                      </p>
-
-                      {/* Formulation Highlight Badge */}
-                      <div className="flex items-center justify-center lg:justify-start gap-2 text-[11px] sm:text-xs font-semibold tracking-wider text-[#E8C4D4] uppercase font-sans">
-                        <Leaf className="w-3.5 h-3.5 text-[#E8C4D4] shrink-0" />
-                        <span>{slide.badgeText}</span>
-                      </div>
-
-                      {/* Refined Pill CTAs */}
-                      <div className="pt-1.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-2.5 sm:gap-3.5">
-                        <Link
-                          href={slide.primaryCtaLink}
-                          className="px-6 sm:px-8 py-3 sm:py-3.5 rounded-full bg-[#6B2D5C] hover:bg-[#562349] text-white text-xs sm:text-sm font-bold tracking-wider uppercase transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 group cursor-pointer text-center"
-                        >
-                          <span>{slide.primaryCtaText}</span>
-                          <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform" />
-                        </Link>
-
-                        <Link
-                          href={slide.secondaryCtaLink}
-                          className="px-5 sm:px-7 py-3 sm:py-3.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/40 hover:border-white text-xs sm:text-sm font-bold tracking-wider uppercase transition-all duration-300 flex items-center justify-center cursor-pointer text-center"
-                        >
-                          <span>{slide.secondaryCtaText}</span>
-                        </Link>
-                      </div>
+              {/* Hero Copy Layer: flows cleanly below image on mobile, overlays left side on md+ */}
+              <div className="relative md:absolute md:inset-0 z-20 flex items-center bg-[#2B1822] md:bg-transparent">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-12 md:py-8 lg:py-10 w-full">
+                  <div className="max-w-lg md:max-w-md lg:max-w-xl xl:max-w-2xl mx-auto md:mx-0 space-y-2.5 sm:space-y-3.5 md:space-y-4 text-center md:text-left">
+                    {/* Eyebrow Pill */}
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white shadow-xs">
+                      <Sparkles className="w-3 h-3 text-[#E8C4D4]" />
+                      <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] uppercase font-sans">
+                        {slide.eyebrow}
+                      </span>
                     </div>
 
-                    {/* Right Uncropped Product / Model Showcase */}
-                    <div className="lg:col-span-6">
-                      <div className="relative w-full max-w-[340px] sm:max-w-[420px] lg:max-w-[490px] mx-auto aspect-square sm:aspect-[5/4] lg:aspect-square rounded-2xl sm:rounded-3xl overflow-hidden bg-[#F9EFF4]/10 border border-white/15 shadow-2xl">
-                        <Image
-                          src={slide.image}
-                          alt={`${slide.title} ${slide.highlight} — LOVIXA Cosmetic`}
-                          fill
-                          priority={idx === 0}
-                          loading={idx === 0 ? 'eager' : 'lazy'}
-                          fetchPriority={idx === 0 ? 'high' : undefined}
-                          className="object-contain p-2 sm:p-3"
-                          sizes="(max-width: 640px) 340px, (max-width: 1024px) 420px, 490px"
-                        />
-                      </div>
+                    {/* Refined Luxury Headline — single H1 on slide 0 only */}
+                    {idx === 0 ? (
+                      <h1 className="text-2xl sm:text-3xl md:text-3xl lg:text-4xl xl:text-5xl font-sans font-bold tracking-tight leading-[1.15] text-white uppercase drop-shadow-xs">
+                        {slide.title}{' '}
+                        <span className="text-[#E8C4D4] block sm:inline font-normal">
+                          {slide.highlight}
+                        </span>
+                      </h1>
+                    ) : (
+                      <h2 className="text-2xl sm:text-3xl md:text-3xl lg:text-4xl xl:text-5xl font-sans font-bold tracking-tight leading-[1.15] text-white uppercase drop-shadow-xs">
+                        {slide.title}{' '}
+                        <span className="text-[#E8C4D4] block sm:inline font-normal">
+                          {slide.highlight}
+                        </span>
+                      </h2>
+                    )}
+
+                    {/* Subtitle */}
+                    <p className="text-xs sm:text-sm md:text-sm lg:text-base text-white/90 leading-relaxed font-sans font-normal max-w-xl mx-auto md:mx-0">
+                      {slide.subtitle}
+                    </p>
+
+                    {/* Formulation Highlight Badge */}
+                    <div className="flex items-center justify-center md:justify-start gap-2 text-[11px] sm:text-xs font-semibold tracking-wider text-[#E8C4D4] uppercase font-sans">
+                      <Leaf className="w-3.5 h-3.5 text-[#E8C4D4] shrink-0" />
+                      <span>{slide.badgeText}</span>
+                    </div>
+
+                    {/* Refined Pill CTAs */}
+                    <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-center md:justify-start gap-2.5 sm:gap-3.5">
+                      <Link
+                        href={slide.primaryCtaLink}
+                        className="px-6 sm:px-8 py-3 sm:py-3.5 rounded-full bg-[#6B2D5C] hover:bg-[#562349] text-white text-xs sm:text-sm font-bold tracking-wider uppercase transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 group cursor-pointer text-center"
+                      >
+                        <span>{slide.primaryCtaText}</span>
+                        <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform" />
+                      </Link>
+
+                      <Link
+                        href={slide.secondaryCtaLink}
+                        className="px-5 sm:px-7 py-3 sm:py-3.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/40 hover:border-white text-xs sm:text-sm font-bold tracking-wider uppercase transition-all duration-300 flex items-center justify-center cursor-pointer text-center"
+                      >
+                        <span>{slide.secondaryCtaText}</span>
+                      </Link>
                     </div>
                   </div>
                 </div>
-              )
-            })}
-          </div>
-        </div>
+              </div>
+            </div>
+          )
+        })}
 
         {/* Carousel Indicator Dots */}
-        <div className="absolute bottom-3.5 sm:bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/20">
+        <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/20">
           {activeSlides.map((_, idx) => (
             <button
               key={idx}
