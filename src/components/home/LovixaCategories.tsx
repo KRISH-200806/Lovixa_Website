@@ -85,7 +85,7 @@ export function LovixaCategories({ data }: Props) {
                   src={cat.image}
                   alt={cat.title}
                   fill
-                  className="object-contain p-2 group-hover:scale-103 transition-transform duration-500"
+                  className="object-cover group-hover:scale-103 transition-transform duration-500"
                   sizes="(max-width: 640px) 100vw, 25vw"
                 />
               </div>

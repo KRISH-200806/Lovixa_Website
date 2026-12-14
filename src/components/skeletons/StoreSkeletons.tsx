@@ -142,7 +142,7 @@ export function BlogListSkeleton() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="bg-white rounded-2xl border border-[#E8C4D4]/60 p-4 space-y-3">
-            <SkeletonBox className="aspect-[16/10] w-full rounded-xl" />
+            <SkeletonBox className="aspect-square w-full rounded-xl" />
             <SkeletonBox className="h-4 w-24 rounded-full" />
             <SkeletonBox className="h-6 w-full" />
             <SkeletonBox className="h-4 w-5/6" />
@@ -159,7 +159,7 @@ export function BlogPostSkeleton() {
       <SkeletonBox className="h-4 w-48" />
       <SkeletonBox className="h-10 w-full max-w-2xl" />
       <SkeletonBox className="h-4 w-64" />
-      <SkeletonBox className="aspect-[16/9] w-full rounded-2xl" />
+      <SkeletonBox className="aspect-square max-w-xl mx-auto w-full rounded-2xl" />
       <div className="bg-white rounded-2xl border border-[#E8C4D4]/60 p-6 sm:p-10 space-y-3">
         <SkeletonBox className="h-4 w-full" />
         <SkeletonBox className="h-4 w-11/12" />

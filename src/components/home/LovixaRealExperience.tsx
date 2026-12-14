@@ -169,7 +169,7 @@ export function LovixaRealExperience({ data }: Props) {
                       src={reel.videoThumbnail}
                       alt={reel.title}
                       fill
-                      className="object-contain p-1 group-hover:scale-103 transition-transform duration-500"
+                      className="object-cover object-top group-hover:scale-103 transition-transform duration-500"
                       sizes="250px"
                     />
 
@@ -208,7 +208,7 @@ export function LovixaRealExperience({ data }: Props) {
                           src={reel.productImage}
                           alt={reel.productTitle}
                           fill
-                          className="object-contain p-0.5"
+                          className="object-cover"
                           sizes="40px"
                         />
                       </div>
