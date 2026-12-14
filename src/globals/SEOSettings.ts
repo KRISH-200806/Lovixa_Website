@@ -9,12 +9,27 @@ export const SEOSettings: GlobalConfig = {
     read: () => true,
     update: ({ req: { user } }) => Boolean(user && user.role === 'admin'),
   },
+  hooks: {
+    afterChange: [
+      async () => {
+        try {
+          const { clearStorefrontCache } = await import('@/lib/cms/products')
+          clearStorefrontCache()
+        } catch {}
+        try {
+          const { revalidatePath, revalidateTag } = await import('next/cache')
+          revalidateTag('cms-storefront')
+          revalidatePath('/', 'layout')
+        } catch {}
+      },
+    ],
+  },
   fields: [
     {
       name: 'siteTitle',
       type: 'text',
       required: true,
-      defaultValue: 'LOVIXA Cosmetic | Herbal Shampoo & Hair Oil Online India',
+      defaultValue: 'LOVIXA Cosmetic | Pure Botanical Hair Wellness & Shampoo',
       label: 'Default Site Title',
     },
     {

@@ -9,7 +9,7 @@ import {
   type StorefrontProductDetail,
 } from '@/lib/cms/products'
 import { ProductDetailClient } from './ProductDetailClient'
-import { StoreLoading } from '@/components/common/StoreLoading'
+import { ProductDetailSkeleton } from '@/components/skeletons/StoreSkeletons'
 import {
   generateProductJsonLd,
   generateBreadcrumbJsonLd,
@@ -17,7 +17,7 @@ import {
 import { buildProductPageMetadata } from '@/lib/seo-meta'
 import { buildCanonicalUrl } from '@/lib/seo-constants'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 300
 
 type Args = {
   params: Promise<{
@@ -127,7 +127,7 @@ export default async function ProductDetailPage({ params }: Args) {
   }
 
   return (
-    <Suspense fallback={<StoreLoading />}>
+    <Suspense fallback={<ProductDetailSkeleton />}>
       <ProductDetailContent product={product} slug={slug} />
     </Suspense>
   )

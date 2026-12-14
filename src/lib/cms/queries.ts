@@ -24,14 +24,18 @@ function tagsForMappedGlobal(slug: string, sourceTable: string) {
 export async function getHeaderFooterForLayout() {
   return unstable_cache(
     async () => {
-      const payload = await getPayloadCached()
-      const [headerData, footerData, themeSettings, storeSettings] = await Promise.all([
-        payload.findGlobal({ slug: 'header' }).catch(() => null),
-        payload.findGlobal({ slug: 'footer' }).catch(() => null),
-        payload.findGlobal({ slug: 'theme-settings' }).catch(() => null),
-        payload.findGlobal({ slug: 'store-settings' }).catch(() => null),
-      ])
-      return { headerData, footerData, themeSettings, storeSettings }
+      try {
+        const payload = await getPayloadCached()
+        const [headerData, footerData, themeSettings, storeSettings] = await Promise.all([
+          payload.findGlobal({ slug: 'header' }).catch(() => null),
+          payload.findGlobal({ slug: 'footer' }).catch(() => null),
+          payload.findGlobal({ slug: 'theme-settings' }).catch(() => null),
+          payload.findGlobal({ slug: 'store-settings' }).catch(() => null),
+        ])
+        return { headerData, footerData, themeSettings, storeSettings }
+      } catch {
+        return { headerData: null, footerData: null, themeSettings: null, storeSettings: null }
+      }
     },
     ['cms-layout-header-footer'],
     {

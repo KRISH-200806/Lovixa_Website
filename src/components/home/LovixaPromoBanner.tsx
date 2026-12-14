@@ -121,16 +121,16 @@ export function LovixaPromoBanner({ data }: Props) {
               </div>
 
               {/* Benefits */}
-              <div className="space-y-2 pt-1 border-t border-[#E8C4D4]/30">
+              <ul className="space-y-2 pt-1 border-t border-[#E8C4D4]/30">
                 {features.map((feat, idx) => (
-                  <div key={idx} className="flex items-center gap-2 text-xs text-[#2B1822]/80 font-sans">
+                  <li key={idx} className="flex items-center gap-2 text-xs text-[#2B1822]/80 font-sans">
                     <div className="w-4 h-4 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
                       <Check className="w-2.5 h-2.5 text-emerald-600" />
                     </div>
                     <span>{feat}</span>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
 
               {/* Price & Action */}
               <div className="pt-3 border-t border-[#E8C4D4]/30">

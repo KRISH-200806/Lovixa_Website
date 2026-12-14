@@ -9,6 +9,21 @@ export const AnnouncementBar: GlobalConfig = {
     read: () => true,
     update: ({ req: { user } }) => Boolean(user && user.role !== 'customer'),
   },
+  hooks: {
+    afterChange: [
+      async () => {
+        try {
+          const { clearStorefrontCache } = await import('@/lib/cms/products')
+          clearStorefrontCache()
+        } catch {}
+        try {
+          const { revalidatePath, revalidateTag } = await import('next/cache')
+          revalidateTag('cms-storefront')
+          revalidatePath('/', 'layout')
+        } catch {}
+      },
+    ],
+  },
   fields: [
     {
       name: 'enabled',

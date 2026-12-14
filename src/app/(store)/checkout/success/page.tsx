@@ -15,6 +15,7 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import { Suspense, useEffect, useState } from 'react'
+import { CheckoutSkeleton } from '@/components/skeletons/StoreSkeletons'
 import { useStoreSettings } from '@/components/providers/StoreSettingsProvider'
 
 function WhatsAppIcon({ className = 'w-5 h-5' }: { className?: string }) {
@@ -261,13 +262,7 @@ function SuccessContent() {
 
 export default function CheckoutSuccessPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-[50vh] flex items-center justify-center text-xs text-stone-500 font-sans">
-          Loading order confirmation...
-        </div>
-      }
-    >
+    <Suspense fallback={<CheckoutSkeleton />}>
       <SuccessContent />
     </Suspense>
   )

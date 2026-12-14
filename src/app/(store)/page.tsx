@@ -19,17 +19,21 @@ import {
   generateOrganizationJsonLd,
   generateWebSiteJsonLd,
   generateFaqJsonLd,
+  generateBreadcrumbJsonLd,
+  generateBlogPostingJsonLd,
+  generateProductJsonLd,
 } from '@/lib/seo/schema'
 import {
   DEFAULT_HOME_TITLE,
   DEFAULT_OG_IMAGE_PATH,
   SITE_DESCRIPTION,
+  SITE_KEYWORDS,
   SITE_NAME,
   getCanonicalBaseUrl,
   toAbsoluteMediaUrl,
 } from '@/lib/seo-constants'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 300
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getStorefrontSEOSettings()
@@ -144,6 +148,76 @@ export default async function HomePage() {
       ? generateFaqJsonLd(homepageData.faqs.items)
       : null
 
+  const breadcrumbJsonLd = generateBreadcrumbJsonLd([
+    { name: 'Home', item: '/' },
+  ])
+
+  const blogPostingJsonLd = generateBlogPostingJsonLd({
+    headline:
+      seo.siteTitle && !seo.siteTitle.includes('Coming Soon')
+        ? seo.siteTitle
+        : DEFAULT_HOME_TITLE,
+    description:
+      seo.defaultMetaDescription && !seo.defaultMetaDescription.includes('launching soon')
+        ? seo.defaultMetaDescription
+        : SITE_DESCRIPTION,
+    url: canonicalBase,
+    image: seo.ogImage || DEFAULT_OG_IMAGE_PATH,
+    datePublished: '2026-03-15T00:00:00.000Z',
+    dateModified: '2026-12-14T00:00:00.000Z',
+    authorName: 'LOVIXA Botanical Formulation Team',
+    articleSection: 'Ayurvedic Hair Wellness',
+    keywords: SITE_KEYWORDS,
+    wordCount: 1450,
+  })
+
+  const schemaProducts =
+    products && products.length > 0
+      ? products.slice(0, 3)
+      : [
+          {
+            title: 'LOVIXA Rosemary & Methi Dana Shampoo – 200ml',
+            shortDescription:
+              'Sulfate-free Ayurvedic shampoo with Rosemary and Methi Dana for gentle scalp cleansing and natural hair wellness.',
+            image: '/images/lovixa-shampoo.jpg',
+            slug: 'lovixa-shampoo',
+            sku: 'LVX-SHMP-200',
+            price: 299,
+          },
+          {
+            title: 'LOVIXA Rosemary Hair Oil – 100ml',
+            shortDescription:
+              '14-herb cold-pressed Ayurvedic Rosemary hair oil for root nourishment, frizz control, and reduced breakage.',
+            image: '/images/lovixa-hairoil.jpg',
+            slug: 'lovixa-hair-oil',
+            sku: 'LVX-OIL-100',
+            price: 299,
+          },
+          {
+            title: 'LOVIXA Hair Care Duo – Shampoo + Hair Oil',
+            shortDescription:
+              'Complete 2-step botanical hair wellness set combining 200ml Shampoo and 100ml cold-pressed Hair Oil.',
+            image: '/images/lovixa-duo.jpg',
+            slug: 'lovixa-hair-care-duo',
+            sku: 'LVX-DUO-300',
+            price: 549,
+          },
+        ]
+
+  const productJsonLdList = schemaProducts.map((p) =>
+    generateProductJsonLd({
+      title: p.title,
+      description: p.shortDescription || p.title,
+      images: p.image ? [p.image] : ['/images/lovixa-og.jpg'],
+      sku: p.sku || p.slug,
+      price: p.price,
+      currency: 'INR',
+      availability: 'InStock',
+      brandName: seo.organization?.name || SITE_NAME,
+      url: `/products/${p.slug}`,
+    }),
+  )
+
   return (
     <div className="bg-[#FBF6F8] min-h-screen">
       {/* Schema.org Structured Data */}
@@ -155,6 +229,21 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostingJsonLd) }}
+      />
+      {productJsonLdList.map((productSchema, idx) => (
+        <script
+          key={`product-ld-${idx}`}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+        />
+      ))}
       {faqJsonLd && (
         <script
           type="application/ld+json"

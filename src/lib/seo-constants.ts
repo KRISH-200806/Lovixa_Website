@@ -98,7 +98,7 @@ export function toAbsoluteMediaUrl(
 
 export const SITE_URL = getCanonicalBaseUrl()
 export const SITE_NAME = 'LOVIXA COSMETIC'
-export const DEFAULT_HOME_TITLE = 'LOVIXA Cosmetic | Herbal Shampoo & Hair Oil Online India'
+export const DEFAULT_HOME_TITLE = 'LOVIXA Cosmetic | Pure Botanical Hair Wellness & Shampoo'
 export const SITE_DESCRIPTION =
   'Shop LOVIXA botanical hair care essentials online in India — Rosemary & Methi Dana Shampoo (200ml), nourishing Hair Oil (100ml), and Hair Care Duo.'
 export const SITE_KEYWORDS = [

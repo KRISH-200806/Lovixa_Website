@@ -35,8 +35,8 @@ export const Homepage: GlobalConfig = {
       },
       fields: [
         { name: 'badge', type: 'text', label: 'Top Pill Badge', defaultValue: 'AYURVEDIC BOTANICAL SCIENCE' },
-        { name: 'heading', type: 'text', required: true, label: 'Main Headline', defaultValue: 'Embrace Your Natural Beauty' },
-        { name: 'highlightHeading', type: 'text', label: 'Highlight Headline Text', defaultValue: 'Everyday Hair Care Essentials' },
+        { name: 'heading', type: 'text', required: true, label: 'Main Headline', defaultValue: 'Pure Botanical Hair Wellness —' },
+        { name: 'highlightHeading', type: 'text', label: 'Highlight Headline Text', defaultValue: 'Ayurvedic Shampoo & Hair Oil' },
         { name: 'subheading', type: 'textarea', label: 'Subtitle / Description', defaultValue: 'Thoughtfully crafted with time-tested botanical oils and clarifying plant extracts for soft, resilient, naturally radiant hair.' },
         { name: 'ctaText', type: 'text', label: 'Primary CTA Button Text', defaultValue: 'EXPLORE OUR RITUALS' },
         { name: 'ctaLink', type: 'text', label: 'Primary CTA URL', defaultValue: '/products' },
@@ -60,10 +60,10 @@ export const Homepage: GlobalConfig = {
     {
       name: 'whyChooseUs',
       type: 'group',
-      label: 'The LOVIXA Purity Standard Section',
+      label: 'Why LOVIXA? Section',
       fields: [
-        { name: 'heading', type: 'text', label: 'Heading', defaultValue: 'The LOVIXA Purity Standard' },
-        { name: 'subtitle', type: 'text', label: 'Subtitle', defaultValue: 'Time-honored Ayurvedic wisdom married with modern clean cosmetic science — uncompromised botanical integrity' },
+        { name: 'heading', type: 'text', label: 'Heading', defaultValue: 'Why LOVIXA?' },
+        { name: 'subtitle', type: 'text', label: 'Subtitle', defaultValue: 'Thoughtfully crafted Ayurvedic hair essentials made with botanical integrity' },
         {
           name: 'pillars',
           type: 'array',
@@ -86,15 +86,15 @@ export const Homepage: GlobalConfig = {
       ],
     },
 
-    // 4. SOLVE YOUR CONCERN -> TARGETED RITUALS BY HAIR NEED
+    // 4. SOLVE YOUR CONCERN
     {
       name: 'concernsSection',
       type: 'group',
-      label: 'Targeted Rituals by Hair Need Section',
+      label: 'Solve Your Concern Section',
       fields: [
-        { name: 'eyebrow', type: 'text', label: 'Eyebrow Tag', defaultValue: 'TARGETED BOTANICAL CARE' },
-        { name: 'heading', type: 'text', label: 'Section Title', defaultValue: 'Targeted Rituals for Every Hair Need' },
-        { name: 'subtitle', type: 'text', label: 'Subtitle', defaultValue: 'Select your primary hair goal to explore the dedicated two-step restorative Ayurvedic regimen' },
+        { name: 'eyebrow', type: 'text', label: 'Eyebrow Tag', defaultValue: 'SHOP BY CONCERN' },
+        { name: 'heading', type: 'text', label: 'Section Title', defaultValue: 'Solve Your Concern' },
+        { name: 'subtitle', type: 'text', label: 'Subtitle', defaultValue: 'Tap one to explore the targeted 2-step Ayurvedic routine' },
         {
           name: 'concerns',
           type: 'array',
@@ -133,11 +133,11 @@ export const Homepage: GlobalConfig = {
       type: 'group',
       label: 'Signature Combo Bundle Deal Banner (The Complete Hair Care Duo)',
       fields: [
-        { name: 'sectionTitle', type: 'text', label: 'Section Heading', defaultValue: 'The Essential Scalp & Strand Ritual Duo' },
-        { name: 'sectionSubtitle', type: 'text', label: 'Section Subtitle', defaultValue: 'Combine our Botanical Cleanser and Cold-Pressed Scalp Elixir for lasting flake defense, root strength, and mirror gloss' },
-        { name: 'badge', type: 'text', label: 'Badge', defaultValue: 'SIGNATURE CEREMONY SET' },
-        { name: 'ritualTitle', type: 'text', label: 'Ritual Step Tag', defaultValue: 'TWO-STEP RESTORATIVE CEREMONY' },
-        { name: 'productTitle', type: 'text', label: 'Product Bundle Title', defaultValue: 'Botanical Shampoo (200ml) + Hair Oil (100ml)' },
+        { name: 'sectionTitle', type: 'text', label: 'Section Heading', defaultValue: 'The Complete Hair Care Duo' },
+        { name: 'sectionSubtitle', type: 'text', label: 'Section Subtitle', defaultValue: 'Pair our Botanical Shampoo & Nourishing Hair Oil for clarifying scalp freshness and all-day frizz control' },
+        { name: 'badge', type: 'text', label: 'Badge', defaultValue: 'SAVE 15% COMBO DEAL' },
+        { name: 'ritualTitle', type: 'text', label: 'Ritual Step Tag', defaultValue: '2-STEP DAILY RITUAL' },
+        { name: 'productTitle', type: 'text', label: 'Product Bundle Title', defaultValue: 'Botanical Shampoo (500ml) + Hair Oil (50ml)' },
         { name: 'description', type: 'textarea', label: 'Description', defaultValue: 'The ultimate Ayurvedic hair ritual. Deeply purifies scalp pores with gentle plant surfactants while locking in root nutrients for lasting softness and hair fall resistance.' },
         {
           name: 'features',
@@ -147,26 +147,26 @@ export const Homepage: GlobalConfig = {
             { name: 'text', type: 'text', required: true, label: 'Feature Point' },
           ],
         },
-        { name: 'offerPrice', type: 'number', label: 'Offer Price', defaultValue: 549 },
-        { name: 'comparePrice', type: 'number', label: 'Original Price', defaultValue: 699 },
-        { name: 'discountTag', type: 'text', label: 'Discount Tag', defaultValue: 'Save 21%' },
+        { name: 'offerPrice', type: 'number', label: 'Offer Price', defaultValue: 46.0 },
+        { name: 'comparePrice', type: 'number', label: 'Original Price', defaultValue: 52.0 },
+        { name: 'discountTag', type: 'text', label: 'Discount Tag', defaultValue: 'Save 15%' },
         { name: 'ctaText', type: 'text', label: 'Button CTA Text', defaultValue: 'ADD COMPLETE DUO TO BAG' },
         { name: 'ctaLink', type: 'text', label: 'Button URL', defaultValue: '/products/lovixa-hair-care-duo' },
         { name: 'image', type: 'upload', relationTo: 'media', label: 'Bundle Image (Upload)' },
         { name: 'imageUrl', type: 'text', label: 'Fallback Image Path (e.g. /images/lovixa-duo.jpg)' },
-        { name: 'freeShippingText', type: 'text', label: 'Shipping Note', defaultValue: '' },
+        { name: 'freeShippingText', type: 'text', label: 'Free Shipping Note', defaultValue: 'Free Shipping Included' },
         { name: 'trustText', type: 'text', label: 'Trust Note', defaultValue: '100% Authentic Ayurvedic' },
       ],
     },
 
-    // 6. REAL EXPERIENCE VIDEO REELS -> REAL RITUALS, VISIBLE TRANSFORMATIONS
+    // 6. REAL EXPERIENCE VIDEO REELS
     {
       name: 'realExperience',
       type: 'group',
-      label: 'Real Rituals & Customer Stories',
+      label: 'Real Experience Customer Reels',
       fields: [
-        { name: 'heading', type: 'text', label: 'Section Heading', defaultValue: 'Real Rituals, Visible Transformations' },
-        { name: 'subtitle', type: 'text', label: 'Section Subtitle', defaultValue: 'Authentic hair journeys, daily rituals, and unfiltered results shared by our loyal community' },
+        { name: 'heading', type: 'text', label: 'Section Heading', defaultValue: 'Real Experience' },
+        { name: 'subtitle', type: 'text', label: 'Section Subtitle', defaultValue: 'Real customers sharing their unfiltered Ayurvedic hair transformations' },
         {
           name: 'reels',
           type: 'array',
@@ -189,20 +189,20 @@ export const Homepage: GlobalConfig = {
       ],
     },
 
-    // 7. BEYOND ONE KIND OF CARE -> THOUGHTFULLY FORMULATED FOR EVERY STRAND
+    // 7. BEYOND ONE KIND OF CARE (CATEGORY PEDESTALS)
     {
       name: 'categoryPedestals',
       type: 'group',
-      label: 'Botanical Categories Section',
+      label: 'Beyond One Kind Of Care (Category Pedestals)',
       fields: [
-        { name: 'heading', type: 'text', label: 'Section Heading', defaultValue: 'Thoughtfully Formulated For Every Strand' },
-        { name: 'subtitle', type: 'text', label: 'Section Subtitle', defaultValue: 'From clarifying washes to cold-pressed scalp oils, discover the purposeful rituals crafted for your hair' },
+        { name: 'heading', type: 'text', label: 'Section Heading', defaultValue: 'Beyond One Kind Of Care' },
+        { name: 'subtitle', type: 'text', label: 'Section Subtitle', defaultValue: 'Handpicked solutions for every hair type and daily care ritual' },
         {
           name: 'cards',
           type: 'array',
           label: 'Category Pedestal Cards',
           fields: [
-            { name: 'tag', type: 'text', label: 'Top Tag', defaultValue: 'LOVIXA ESSENTIAL' },
+            { name: 'tag', type: 'text', label: 'Top Tag', defaultValue: 'BEYOND ONE OPTION!' },
             { name: 'title', type: 'text', label: 'Title (e.g. HAIR CARE)', required: true },
             { name: 'subtitle', type: 'text', label: 'Subtitle', required: true },
             { name: 'image', type: 'upload', relationTo: 'media', label: 'Card Image (Upload)' },
@@ -217,9 +217,9 @@ export const Homepage: GlobalConfig = {
     {
       name: 'brandStory',
       type: 'group',
-      label: 'The LOVIXA Botanical Heritage & Trust Seals',
+      label: 'The LOVIXA Philosophy & Trust Seals',
       fields: [
-        { name: 'heading', type: 'text', label: 'Section Heading', defaultValue: 'The LOVIXA Botanical Heritage' },
+        { name: 'heading', type: 'text', label: 'Section Heading', defaultValue: 'The LOVIXA Philosophy' },
         { name: 'storyText', type: 'textarea', label: 'Editorial Story Text', defaultValue: 'At LOVIXA, we believe your hair care goes beyond what you see in the mirror — and deserves mindful self-care that goes deeper to the roots. We bring you thoughtful, time-honored Ayurvedic botanical solutions that nurture your scalp with trust, cold-pressed purity, and dermatologically tested clinical efficacy.' },
         {
           name: 'seals',
@@ -249,10 +249,10 @@ export const Homepage: GlobalConfig = {
     {
       name: 'faqs',
       type: 'group',
-      label: 'Customer Guidance & FAQs Section',
+      label: 'Customer FAQs Section',
       fields: [
-        { name: 'heading', type: 'text', label: 'Heading', defaultValue: 'Hair Ritual & Care Guidance' },
-        { name: 'subtitle', type: 'text', label: 'Subtitle', defaultValue: 'Everything you need to know about our botanical sourcing, usage rituals, and mindful delivery' },
+        { name: 'heading', type: 'text', label: 'Heading', defaultValue: 'Frequently Asked Questions' },
+        { name: 'subtitle', type: 'text', label: 'Subtitle', defaultValue: 'Everything you need to know about our ingredients, rituals & shipping' },
         {
           name: 'items',
           type: 'array',
@@ -269,14 +269,14 @@ export const Homepage: GlobalConfig = {
     {
       name: 'community',
       type: 'group',
-      label: 'The LOVIXA Collective & Privilege Circle',
+      label: 'Community & VIP Club Section',
       fields: [
-        { name: 'heading', type: 'text', label: 'Instagram Section Heading', defaultValue: 'Moments of Botanical Self-Care' },
-        { name: 'subtitle', type: 'text', label: 'Instagram Subtitle', defaultValue: 'Share your daily hair ceremonies and tag @lovixa_cosmetic to be featured in our botanical gallery' },
-        { name: 'vipBadge', type: 'text', label: 'VIP Club Badge', defaultValue: 'THE LOVIXA PRIVILEGE CIRCLE' },
-        { name: 'vipTitle', type: 'text', label: 'VIP Club Title', defaultValue: 'Join Our Community for Exclusive Offers' },
-        { name: 'vipSubtitle', type: 'textarea', label: 'VIP Club Subtitle', defaultValue: 'Connect with our official WhatsApp community to receive your personal welcome discount voucher directly on your phone.' },
-        { name: 'vipCode', type: 'text', label: 'Voucher Code (Optional)' },
+        { name: 'heading', type: 'text', label: 'Instagram Section Heading', defaultValue: 'Follow @lovixa_cosmetic' },
+        { name: 'subtitle', type: 'text', label: 'Instagram Subtitle', defaultValue: 'Tag us in your daily hair rituals for a chance to be featured on our official feed' },
+        { name: 'vipBadge', type: 'text', label: 'VIP Club Badge', defaultValue: 'LOVIXA VIP RITUAL CLUB' },
+        { name: 'vipTitle', type: 'text', label: 'VIP Club Title', defaultValue: 'Get 15% Off Your First Order' },
+        { name: 'vipSubtitle', type: 'textarea', label: 'VIP Club Subtitle', defaultValue: 'Sign up for Ayurvedic hair guides, new botanical launches, and get an instant voucher code: LOVIXA15.' },
+        { name: 'vipCode', type: 'text', label: 'Voucher Code', defaultValue: 'LOVIXA15' },
         {
           name: 'galleryImages',
           type: 'array',

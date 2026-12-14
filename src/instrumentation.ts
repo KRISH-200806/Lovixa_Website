@@ -8,6 +8,8 @@ import * as Sentry from '@sentry/nextjs'
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
+    const { ensureReliableDnsForSrv } = await import('./lib/dns-fix')
+    await ensureReliableDnsForSrv()
     await import('./sentry.server.config')
   }
 

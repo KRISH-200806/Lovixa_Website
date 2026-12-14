@@ -159,6 +159,7 @@ export function generateOrganizationJsonLd({
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': `${baseUrl}/#organization`,
     name,
     ...(legalName ? { legalName } : {}),
     url: baseUrl,
@@ -193,8 +194,12 @@ export function generateWebSiteJsonLd({
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${baseUrl}/#website`,
     name,
     url: baseUrl,
+    publisher: {
+      '@id': `${baseUrl}/#organization`,
+    },
     potentialAction: {
       '@type': 'SearchAction',
       target: `${baseUrl}/products?search={search_term_string}`,
@@ -288,6 +293,7 @@ export function generateBlogPostingJsonLd({
   authorName = 'LOVIXA Botanical Research Team',
   keywords,
   articleSection,
+  wordCount,
 }: {
   headline: string
   description: string
@@ -298,6 +304,7 @@ export function generateBlogPostingJsonLd({
   authorName?: string
   keywords?: string[]
   articleSection?: string
+  wordCount?: number
 }) {
   const canonicalUrl = buildCanonicalUrl(url, url)
   const baseUrl = getCanonicalBaseUrl()
@@ -309,15 +316,19 @@ export function generateBlogPostingJsonLd({
     '@type': 'BlogPosting',
     headline,
     description,
+    inLanguage: 'en-IN',
     ...(absoluteImage ? { image: [absoluteImage] } : {}),
     ...(datePublished ? { datePublished } : {}),
     ...(dateModified || datePublished ? { dateModified: dateModified || datePublished } : {}),
+    ...(typeof wordCount === 'number' && wordCount > 0 ? { wordCount } : {}),
     author: {
       '@type': isOrgAuthor ? 'Organization' : 'Person',
       name: authorName,
+      ...(isOrgAuthor ? { url: baseUrl } : {}),
     },
     publisher: {
       '@type': 'Organization',
+      '@id': `${baseUrl}/#organization`,
       name: SITE_NAME,
       url: baseUrl,
       logo: {

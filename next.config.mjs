@@ -13,6 +13,7 @@ const customR2Host = (() => {
 
 const nextConfig = {
   reactStrictMode: true,
+  serverExternalPackages: ['prettier', '@payloadcms/db-postgres', '@payloadcms/drizzle'],
   eslint: {
     ignoreDuringBuilds: true,
   },

@@ -8,6 +8,7 @@ import {
 } from '@/lib/cms/products'
 import { COSMETIC_PRODUCTS } from '@/lib/constants/cosmetics-catalog'
 import { ProductsCatalog } from './ProductsCatalog'
+import { ProductsCatalogSkeleton } from '@/components/skeletons/StoreSkeletons'
 import { PageHeaderBanner } from '@/components/common/PageHeaderBanner'
 import { buildPageMetadata } from '@/lib/seo-meta'
 import {
@@ -15,7 +16,7 @@ import {
   generateCollectionPageJsonLd,
 } from '@/lib/seo/schema'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 300
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getStorefrontSEOSettings()
@@ -109,7 +110,7 @@ export default async function ProductsPage() {
         </nav>
       )}
 
-      <Suspense fallback={<div className="py-20 text-center text-xs text-stone-500 font-sans">Loading catalog...</div>}>
+      <Suspense fallback={<ProductsCatalogSkeleton showBanner={false} />}>
         <ProductsCatalog initialProducts={products} />
       </Suspense>
     </div>

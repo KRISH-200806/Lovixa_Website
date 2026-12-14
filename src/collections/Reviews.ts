@@ -13,6 +13,36 @@ export const Reviews: CollectionConfig = {
     update: ({ req: { user } }) => Boolean(user && user.role !== 'customer'),
     delete: ({ req: { user } }) => Boolean(user && user.role === 'admin'),
   },
+  hooks: {
+    afterChange: [
+      async () => {
+        try {
+          const { clearStorefrontCache } = await import('@/lib/cms/products')
+          clearStorefrontCache()
+        } catch {}
+        try {
+          const { revalidatePath, revalidateTag } = await import('next/cache')
+          revalidateTag('cms-storefront')
+          revalidatePath('/')
+          revalidatePath('/products')
+        } catch {}
+      },
+    ],
+    afterDelete: [
+      async () => {
+        try {
+          const { clearStorefrontCache } = await import('@/lib/cms/products')
+          clearStorefrontCache()
+        } catch {}
+        try {
+          const { revalidatePath, revalidateTag } = await import('next/cache')
+          revalidateTag('cms-storefront')
+          revalidatePath('/')
+          revalidatePath('/products')
+        } catch {}
+      },
+    ],
+  },
   fields: [
     {
       name: 'product',
