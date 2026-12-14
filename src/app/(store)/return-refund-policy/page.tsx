@@ -7,8 +7,7 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import { buildPageMetadata } from '@/lib/seo-meta'
 import { generateBreadcrumbJsonLd, generateWebPageJsonLd } from '@/lib/seo/schema'
 
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
+export const revalidate = 300
 
 export async function generateMetadata(): Promise<Metadata> {
   const [page, seoSettings] = await Promise.all([

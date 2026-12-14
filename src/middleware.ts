@@ -32,50 +32,63 @@ const CANONICAL_HOST = (() => {
 // /admin/_next/media are never meaningfully "redirected" content.
 const SKIP_REDIRECT_LOOKUP = /^\/(api|admin|_next|media|sitemap\.xml|robots\.txt|llms\.txt)(\/|$)/
 
+const REDIRECT_CACHE_TTL_MS = 60_000
+const redirectCache = new Map<string, { dest: string | null; expiry: number }>()
+
 async function findRedirect(request: NextRequest): Promise<string | null> {
-  if (SKIP_REDIRECT_LOOKUP.test(request.nextUrl.pathname)) return null
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null
+  const pathname = request.nextUrl.pathname
+  if (SKIP_REDIRECT_LOOKUP.test(pathname)) return null
+
+  const now = Date.now()
+  const cached = redirectCache.get(pathname)
+  if (cached && cached.expiry > now) {
+    return cached.dest
+  }
 
   try {
     const lookupUrl = new URL('/api/redirects', request.nextUrl.origin)
-    lookupUrl.searchParams.set('where[from][equals]', request.nextUrl.pathname)
+    lookupUrl.searchParams.set('where[from][equals]', pathname)
     lookupUrl.searchParams.set('limit', '1')
     lookupUrl.searchParams.set('depth', '1')
 
-    const res = await fetch(lookupUrl, { next: { revalidate: 60 } })
+    const res = await fetch(lookupUrl, {
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(800),
+    })
     if (!res.ok) return null
 
     const data = (await res.json()) as { docs?: Redirect[] }
     const redirect = data.docs?.[0]
-    if (!redirect?.to) return null
+    let resolved: string | null = null
 
-    if (redirect.to.type === 'custom' && redirect.to.url) return redirect.to.url
-
-    if (redirect.to.type === 'reference' && redirect.to.reference) {
-      const ref = redirect.to.reference as {
-        relationTo?: string
-        value?: string | { slug?: string; url?: string }
-      }
-      if (ref.relationTo === 'media') {
-        const url = getMediaUrl(ref.value as Parameters<typeof getMediaUrl>[0])
-        return url || null
-      }
-      if (ref.relationTo === 'products' && ref.value) {
-        const slug = typeof ref.value === 'object' ? ref.value.slug : ref.value
-        return slug ? `/products/${slug}` : null
-      }
-      if (ref.relationTo === 'categories' && ref.value) {
-        const slug = typeof ref.value === 'object' ? ref.value.slug : ref.value
-        return slug ? `/collections/${slug}` : null
-      }
-      if (ref.relationTo === 'blog-posts' && ref.value) {
-        const slug = typeof ref.value === 'object' ? ref.value.slug : ref.value
-        return slug ? `/blog/${slug}` : null
+    if (redirect?.to) {
+      if (redirect.to.type === 'custom' && redirect.to.url) {
+        resolved = redirect.to.url
+      } else if (redirect.to.type === 'reference' && redirect.to.reference) {
+        const ref = redirect.to.reference as {
+          relationTo?: string
+          value?: string | { slug?: string; url?: string }
+        }
+        if (ref.relationTo === 'media') {
+          resolved = getMediaUrl(ref.value as Parameters<typeof getMediaUrl>[0]) || null
+        } else if (ref.relationTo === 'products' && ref.value) {
+          const slug = typeof ref.value === 'object' ? ref.value.slug : ref.value
+          resolved = slug ? `/products/${slug}` : null
+        } else if (ref.relationTo === 'categories' && ref.value) {
+          const slug = typeof ref.value === 'object' ? ref.value.slug : ref.value
+          resolved = slug ? `/collections/${slug}` : null
+        } else if (ref.relationTo === 'blog-posts' && ref.value) {
+          const slug = typeof ref.value === 'object' ? ref.value.slug : ref.value
+          resolved = slug ? `/blog/${slug}` : null
+        }
       }
     }
 
-    return null
-  } catch (err) {
-    console.error('[middleware] redirect lookup failed:', err instanceof Error ? err.message : err)
+    if (redirectCache.size > 500) redirectCache.clear()
+    redirectCache.set(pathname, { dest: resolved, expiry: now + REDIRECT_CACHE_TTL_MS })
+    return resolved
+  } catch {
     return null
   }
 }

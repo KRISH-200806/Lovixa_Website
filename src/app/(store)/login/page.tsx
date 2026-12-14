@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, Suspense } from 'react'
+import { AuthFormSkeleton } from '@/components/skeletons/StoreSkeletons'
 import { useAuth } from '@/components/providers/AuthProvider'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -156,7 +157,7 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-[75vh] flex items-center justify-center text-xs text-stone-500 font-sans">Loading sign in...</div>}>
+    <Suspense fallback={<AuthFormSkeleton />}>
       <LoginContent />
     </Suspense>
   )

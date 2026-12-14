@@ -10,13 +10,14 @@ import {
 } from '@/lib/cms/products'
 import { PageHeaderBanner } from '@/components/common/PageHeaderBanner'
 import { ProductsCatalog } from '@/app/(store)/products/ProductsCatalog'
+import { ProductsCatalogSkeleton } from '@/components/skeletons/StoreSkeletons'
 import {
   generateBreadcrumbJsonLd,
   generateCollectionPageJsonLd,
 } from '@/lib/seo/schema'
 import { buildPageMetadata } from '@/lib/seo-meta'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 300
 
 export async function generateStaticParams() {
   const categories = await getStorefrontCategories()
@@ -156,13 +157,7 @@ export default async function CategoryPage({
       )}
 
       {/* Dynamic Products Catalog */}
-      <Suspense
-        fallback={
-          <div className="py-20 text-center text-xs text-stone-500 font-sans">
-            Loading {category.name} collection...
-          </div>
-        }
-      >
+      <Suspense fallback={<ProductsCatalogSkeleton showBanner={false} />}>
         <ProductsCatalog initialProducts={products} />
       </Suspense>
     </div>

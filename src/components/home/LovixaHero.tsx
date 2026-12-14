@@ -31,10 +31,10 @@ const HERO_SLIDES: BannerSlide[] = [
   {
     id: 'slide-model',
     eyebrow: '100% BOTANICAL HAIR CARE ESSENTIALS',
-    title: 'BEAUTIFUL HAIR BEGINS WITH',
-    highlight: 'THOUGHTFUL CARE.',
+    title: 'PURE BOTANICAL HAIR WELLNESS —',
+    highlight: 'AYURVEDIC SHAMPOO & HAIR OIL.',
     subtitle:
-      'Enriched with Rosemary, Eucalyptus & Cold-Pressed Botanical Oils. Formulated to gently clarify your scalp and seal moisture for radiant, resilient hair.',
+      'Enriched with Rosemary, Methi Dana & Cold-Pressed Botanical Oils. Formulated to gently clarify your scalp and nourish roots for radiant, resilient hair.',
     primaryCtaText: 'SHOP COLLECTION',
     primaryCtaLink: '#collection',
     secondaryCtaText: 'EXPLORE RITUAL',
@@ -162,8 +162,9 @@ export function LovixaHero({ slides }: { slides?: StorefrontHeroSlide[] }) {
                   alt={`${slide.title} ${slide.highlight} — LOVIXA Cosmetic`}
                   fill
                   priority={idx === 0}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
                   fetchPriority={idx === 0 ? 'high' : undefined}
-                  className="object-cover object-right md:object-center transition-transform duration-7000 ease-out"
+                  className="object-cover object-right md:object-center"
                   sizes="100vw"
                 />
                 {/* Contrast Gradient Overlays for Readability */}

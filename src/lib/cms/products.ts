@@ -1,16 +1,41 @@
 import { cache } from 'react'
+import { unstable_cache, revalidateTag } from 'next/cache'
 import { getPayloadCached } from './get-payload-cached'
 import { getMediaUrl } from '@/utils/getMediaUrl'
 
-// Instant Live Sync: Always fetch fresh data from Payload/MongoDB so admin changes reflect across all pages immediately
+const MEMORY_TTL_MS = 60_000
 const memoryCache = new Map<string, { data: any; expiry: number }>()
 
 export function clearStorefrontCache() {
   memoryCache.clear()
+  try {
+    revalidateTag('cms-storefront')
+  } catch {
+    // next/cache unavailable outside Next server runtime
+  }
 }
 
-async function withCmsCache<T>(_key: string, fetcher: () => Promise<T>): Promise<T> {
-  return await fetcher()
+async function withCmsCache<T>(key: string, fetcher: () => Promise<T>): Promise<T> {
+  const now = Date.now()
+  const cached = memoryCache.get(key)
+  if (cached && cached.expiry > now) {
+    return cached.data as T
+  }
+
+  let data: T
+  try {
+    const cachedFn = unstable_cache(fetcher, ['cms-storefront', key], {
+      revalidate: 300,
+      tags: ['cms-storefront', key],
+    })
+    data = await cachedFn()
+  } catch {
+    // Fallback when running in standalone scripts/tests without Next incremental cache
+    data = await fetcher()
+  }
+
+  memoryCache.set(key, { data, expiry: now + MEMORY_TTL_MS })
+  return data
 }
 
 export interface StorefrontProduct {
@@ -419,7 +444,7 @@ export const getStorefrontProducts = cache(async function getStorefrontProducts(
       const result = await payload.find({
         collection: 'products',
         where,
-        depth: 2,
+        depth: 1,
         limit: options?.limit || 50,
         overrideAccess: true,
       })
@@ -745,13 +770,33 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
       console.error('Error fetching homepage global from Payload:', error)
     }
 
+  // Helper to upgrade legacy Wellness Shop copy to elevated LOVIXA brand copy
+  const cleanTitle = (val: string | undefined, legacy: string[], brandDefault: string) => {
+    if (!val || legacy.includes(val.trim())) return brandDefault
+    return val
+  }
+
   // 1. Hero Slides
   const heroSlides: StorefrontHeroSlide[] =
     globalDoc && Array.isArray(globalDoc.heroSlides) && globalDoc.heroSlides.length > 0
-      ? globalDoc.heroSlides.map((s: any) => ({
+      ? globalDoc.heroSlides.map((s: any, idx: number) => ({
           badge: s.badge || 'AYURVEDIC BOTANICAL SCIENCE',
-          heading: s.heading || 'Embrace Your Natural Beauty',
-          highlightHeading: s.highlightHeading || 'Everyday Hair Care Essentials',
+          heading:
+            idx === 0
+              ? cleanTitle(
+                  s.heading,
+                  ['Embrace Your Natural Beauty', 'BEAUTIFUL HAIR BEGINS WITH'],
+                  'Pure Botanical Hair Wellness —',
+                )
+              : s.heading || 'Nourishing Hair Oil & Shampoo',
+          highlightHeading:
+            idx === 0
+              ? cleanTitle(
+                  s.highlightHeading,
+                  ['Everyday Hair Care Essentials', 'THOUGHTFUL CARE.'],
+                  'Ayurvedic Shampoo & Hair Oil',
+                )
+              : s.highlightHeading || 'Root-to-Tip Rejuvenation',
           subheading: s.subheading || 'Thoughtfully crafted with time-tested botanical oils and clarifying plant extracts for soft, resilient, naturally radiant hair.',
           ctaText: s.ctaText || 'EXPLORE OUR RITUALS',
           ctaLink: s.ctaLink || '/products',
@@ -763,9 +808,9 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
       : [
           {
             badge: 'AYURVEDIC BOTANICAL SCIENCE',
-            heading: 'Embrace Your Natural Beauty',
-            highlightHeading: 'Everyday Hair Care Essentials',
-            subheading: 'Thoughtfully crafted with time-tested botanical oils and clarifying plant extracts for soft, resilient, naturally radiant hair.',
+            heading: 'Pure Botanical Hair Wellness —',
+            highlightHeading: 'Ayurvedic Shampoo & Hair Oil',
+            subheading: 'Thoughtfully crafted with Rosemary, Methi Dana & cold-pressed botanical oils for gentle scalp care and soft, resilient, naturally radiant hair.',
             ctaText: 'EXPLORE OUR RITUALS',
             ctaLink: '/products',
             secondaryCtaText: 'OUR BOTANICAL PHILOSOPHY',
@@ -784,12 +829,6 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
             imageUrl: '/images/lovixa-hero-banner-model.jpg',
           },
         ]
-
-  // Helper to upgrade legacy Wellness Shop copy to elevated LOVIXA brand copy
-  const cleanTitle = (val: string | undefined, legacy: string[], brandDefault: string) => {
-    if (!val || legacy.includes(val.trim())) return brandDefault
-    return val
-  }
 
   // 2. Why Choose Us -> The LOVIXA Purity Standard
   const whyChooseUs: StorefrontWhyChooseData = {
@@ -1144,6 +1183,51 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
           ],
   }
 
+  const defaultFaqItems: StorefrontFAQItem[] = [
+    {
+      question: 'Is LOVIXA Shampoo suitable for all hair types?',
+      answer: 'LOVIXA Rosemary & Methi Dana Shampoo is crafted with pure botanical extracts for natural, untreated hair and everyday scalp wellness. Important Note: It is NOT suitable for chemically treated hair such as Keratin, Cysteine, or chemical smoothening treatments. For natural hair types, it gently cleanses buildup without stripping protective scalp oils.',
+    },
+    {
+      question: 'How should I use the Hair Oil and Shampoo in my weekly routine?',
+      answer: 'Warm 4 to 5 drops of LOVIXA Rosemary Hair Oil and gently massage into your scalp and roots—either for 20 to 30 minutes before washing or overnight for deep nourishment. Wash hair on alternate days with LOVIXA Rosemary & Methi Dana Shampoo to keep your scalp clean, balanced, and flake-free.',
+    },
+    {
+      question: 'What key Ayurvedic ingredients are in LOVIXA hair care formulas?',
+      answer: 'LOVIXA formulas blend 14 traditional Ayurvedic herbs and cold-pressed oils, led by Rosemary, Methi Dana (fenugreek), Bhringraj, Amla, and Eucalyptus. Each batch is 100% free from harsh SLS/SLES sulfates, parabens, mineral oil, and synthetic silicones so sensitive scalps stay comfortable and naturally hydrated.',
+    },
+    {
+      question: 'Which LOVIXA product should I choose: Shampoo, Hair Oil, or the Duo?',
+      answer: 'Choose the 200ml Rosemary & Methi Dana Shampoo if your primary focus is gentle scalp cleansing and excess oil removal. Pick the 100ml Rosemary Hair Oil for root nourishment and dry ends. Select the Complete Hair Care Duo (200ml + 100ml) for full 21-day breakage, frizz, and scalp balance.',
+    },
+    {
+      question: 'What are the shipping charges and delivery timelines across India?',
+      answer: 'LOVIXA provides reliable Pan-India delivery across serviceable pin codes with free shipping on prepaid orders. All orders are carefully packed within 24 to 48 business hours at our facility in Surat, Gujarat and typically reach your doorstep within 3 to 5 business days with live SMS and WhatsApp tracking.',
+    },
+    {
+      question: 'Are LOVIXA products 100% cruelty-free and vegan?',
+      answer: 'Yes. LOVIXA COSMETIC never conducts animal testing at any stage of ingredient sourcing, botanical formulation, or finished product manufacturing. Every shampoo and cold-pressed hair oil batch is 100% vegan, cruelty-free, and aligned with ethical Ayurvedic quality standards for safe everyday personal care.',
+    },
+  ]
+
+  const cmsFaqItems: StorefrontFAQItem[] =
+    globalDoc?.faqs?.items && Array.isArray(globalDoc.faqs.items) && globalDoc.faqs.items.length > 0
+      ? globalDoc.faqs.items.map((f: any) => ({
+          question: f.question,
+          answer: f.answer,
+        }))
+      : []
+
+  const mergedFaqItems: StorefrontFAQItem[] =
+    cmsFaqItems.length >= 6
+      ? cmsFaqItems
+      : [
+          ...cmsFaqItems,
+          ...defaultFaqItems.filter(
+            (def) => !cmsFaqItems.some((cms) => cms.question?.trim().toLowerCase() === def.question.toLowerCase()),
+          ),
+        ].slice(0, 6)
+
   // 8. FAQs -> Hair Ritual & Care Guidance
   const faqs: StorefrontFAQsData = {
     heading: cleanTitle(globalDoc?.faqs?.heading, ['Frequently Asked Questions'], 'Hair Ritual & Care Guidance'),
@@ -1152,30 +1236,7 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
       ['Everything you need to know about our ingredients, rituals & shipping'],
       'Everything you need to know about our botanical sourcing, usage rituals, and mindful delivery'
     ),
-    items:
-      globalDoc?.faqs?.items && Array.isArray(globalDoc.faqs.items) && globalDoc.faqs.items.length > 0
-        ? globalDoc.faqs.items.map((f: any) => ({
-            question: f.question,
-            answer: f.answer,
-          }))
-        : [
-            {
-              question: 'Is LOVIXA Shampoo suitable for all hair types?',
-              answer: 'LOVIXA Botanical Shampoo is crafted with pure botanical extracts for natural hair care and root wellness. Important Note: It is NOT suitable for chemically treated hair such as Keratin, Cysteine, or Chemical Smoothening/Straightening treatments. For all natural and untreated hair types, it gently cleanses without stripping natural oils.',
-            },
-            {
-              question: 'How should I use the Hair Oil and Shampoo in my weekly routine?',
-              answer: 'There is no strict 30-minute limit. You can apply LOVIXA Hair Oil whenever you like—even applying it at night and sleeping with it on for deep overnight nourishment. Whenever applying oil, gently massage into your scalp and hair roots. Wash your hair on alternate days (every other day / એક મૂકીને એક દિવસે) with LOVIXA Botanical Refreshing Shampoo.',
-            },
-            {
-              question: 'What are the shipping charges and delivery timelines across India?',
-              answer: 'We provide reliable Pan-India delivery with live tracking. Orders are packed within 24 to 48 business hours from our certified botanical facility and usually reach your doorstep in 3 to 5 business days with full tracking.',
-            },
-            {
-              question: 'Are LOVIXA products 100% cruelty-free and vegan?',
-              answer: 'Absolutely. We do not conduct animal testing at any stage of product research, formulation, or manufacturing. Every product is 100% vegan, cruelty-free, and adheres to ethical Ayurvedic standards.',
-            },
-          ],
+    items: mergedFaqItems.length > 0 ? mergedFaqItems : defaultFaqItems,
   }
 
   // 9. Community -> Moments of Botanical Self-Care
@@ -1265,7 +1326,7 @@ export const getStorefrontSEOSettings = cache(async function getStorefrontSEOSet
       if (globalDoc) {
         const cleanTitle = (globalDoc.siteTitle && !globalDoc.siteTitle.includes('Coming Soon'))
           ? globalDoc.siteTitle
-          : 'LOVIXA Cosmetic | Herbal Shampoo & Hair Oil Online India'
+          : 'LOVIXA Cosmetic | Pure Botanical Hair Wellness & Shampoo'
         const cleanDesc = (globalDoc.defaultMetaDescription && !globalDoc.defaultMetaDescription.includes('launching soon'))
           ? globalDoc.defaultMetaDescription
           : 'Discover LOVIXA hair care essentials, including Rosemary & Methi Dana Shampoo and nourishing Hair Oil. Explore our hair care collection and shop online across India.'
@@ -1290,7 +1351,7 @@ export const getStorefrontSEOSettings = cache(async function getStorefrontSEOSet
     }
 
     return {
-      siteTitle: 'LOVIXA Cosmetic | Herbal Shampoo & Hair Oil Online India',
+      siteTitle: 'LOVIXA Cosmetic | Pure Botanical Hair Wellness & Shampoo',
       titleSeparator: '|',
       defaultMetaDescription: 'Discover LOVIXA hair care essentials, including Rosemary & Methi Dana Shampoo and nourishing Hair Oil. Explore our hair care collection and shop online across India.',
       keywords: 'LOVIXA, LOVIXA cosmetic, herbal shampoo, rosemary methi dana shampoo, rosemary hair oil, hair care duo, ayurvedic hair care India',

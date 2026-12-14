@@ -1,4 +1,6 @@
 import 'dotenv/config'
+import { ensureReliableDnsForSrvSync } from './lib/dns-fix'
+ensureReliableDnsForSrvSync()
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'

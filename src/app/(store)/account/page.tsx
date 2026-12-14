@@ -28,6 +28,7 @@ import { useAuth } from '@/components/providers/AuthProvider'
 import { formatCurrency } from '@/lib/utils'
 import Link from 'next/link'
 import { PageHeaderBanner } from '@/components/common/PageHeaderBanner'
+import { AccountPageSkeleton, OrdersListSkeleton } from '@/components/skeletons/StoreSkeletons'
 
 interface OrderItem {
   productId: string
@@ -238,12 +239,7 @@ export default function CustomerAccountPage() {
 
   // If Auth loading
   if (isAuthLoading) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center bg-white">
-        <Loader2 className="w-8 h-8 text-[#6B2D5C] animate-spin mx-auto mb-3" />
-        <p className="text-xs text-[#2B1822]/60 font-medium">Loading your customer account...</p>
-      </div>
-    )
+    return <AccountPageSkeleton />
   }
 
   // If Not Authenticated
@@ -405,10 +401,7 @@ export default function CustomerAccountPage() {
               </div>
 
               {isLoadingOrders ? (
-                <div className="py-16 text-center space-y-3">
-                  <Loader2 className="w-8 h-8 text-[#6B2D5C] animate-spin mx-auto" />
-                  <p className="text-xs text-[#2B1822]/60 font-medium">Loading your orders...</p>
-                </div>
+                <OrdersListSkeleton />
               ) : orders.length === 0 ? (
                 <div className="py-16 text-center space-y-4 bg-[#FBF6F8] rounded-2xl border border-[#E8C4D4]/50">
                   <div className="w-14 h-14 rounded-full bg-white flex items-center justify-center mx-auto shadow-sm border border-[#E8C4D4]/50 text-[#6B2D5C]">

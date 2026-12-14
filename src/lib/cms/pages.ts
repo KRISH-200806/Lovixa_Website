@@ -1,3 +1,5 @@
+import { cache } from 'react'
+import { unstable_cache } from 'next/cache'
 import { getPayloadCached } from '@/lib/cms/get-payload-cached'
 
 export interface PageSection {
@@ -126,7 +128,7 @@ export function hasRichTextContent(content: any): boolean {
  * Sorts by -updatedAt so the latest modified alias document takes precedence.
  * Revalidates within seconds so admin edits show up immediately on the storefront.
  */
-export async function getPageBySlug(slug: string): Promise<PageDocument | null> {
+export const getPageBySlug = cache(async function getPageBySlug(slug: string): Promise<PageDocument | null> {
   const targetSlugs = [slug]
   if (slug === 'about') targetSlugs.push('our-story')
   if (slug === 'our-story') targetSlugs.push('about')
@@ -135,39 +137,51 @@ export async function getPageBySlug(slug: string): Promise<PageDocument | null> 
   if (slug === 'refund-policy') targetSlugs.push('return-refund-policy')
   if (slug === 'return-refund-policy') targetSlugs.push('refund-policy')
 
-  try {
-    const payload = await getPayloadCached()
-    const result = await payload.find({
-      collection: 'pages',
-      where: {
-        and: [
-          { slug: { in: targetSlugs } },
-          { isPublished: { not_equals: false } },
-        ],
-      },
-      sort: '-updatedAt',
-      depth: 1,
-      limit: 1,
-    })
+  const fetchPage = async (): Promise<PageDocument | null> => {
+    try {
+      const payload = await getPayloadCached()
+      const result = await payload.find({
+        collection: 'pages',
+        where: {
+          and: [
+            { slug: { in: targetSlugs } },
+            { isPublished: { not_equals: false } },
+          ],
+        },
+        sort: '-updatedAt',
+        depth: 1,
+        limit: 1,
+      })
 
-    if (!result.docs || result.docs.length === 0) {
+      if (!result.docs || result.docs.length === 0) {
+        return null
+      }
+
+      const doc = result.docs[0] as any
+      return {
+        ...doc,
+        seo: {
+          metaTitle: doc.seo?.metaTitle || doc.meta?.title,
+          metaDescription: doc.seo?.metaDescription || doc.meta?.description,
+          focusKeywords: doc.seo?.focusKeywords,
+          canonicalUrl: doc.seo?.canonicalUrl,
+          ogImage: doc.seo?.ogImage || doc.meta?.image,
+          noIndex: Boolean(doc.seo?.noIndex),
+        },
+      } as PageDocument
+    } catch (error) {
+      console.error(`[CMS] Error fetching page "${slug}":`, error)
       return null
     }
-
-    const doc = result.docs[0] as any
-    return {
-      ...doc,
-      seo: {
-        metaTitle: doc.seo?.metaTitle || doc.meta?.title,
-        metaDescription: doc.seo?.metaDescription || doc.meta?.description,
-        focusKeywords: doc.seo?.focusKeywords,
-        canonicalUrl: doc.seo?.canonicalUrl,
-        ogImage: doc.seo?.ogImage || doc.meta?.image,
-        noIndex: Boolean(doc.seo?.noIndex),
-      },
-    } as PageDocument
-  } catch (error) {
-    console.error(`[CMS] Error fetching page "${slug}":`, error)
-    return null
   }
-}
+
+  try {
+    const cachedFn = unstable_cache(fetchPage, ['cms-page', slug], {
+      revalidate: 300,
+      tags: ['cms-storefront', 'cms:list:pages', `cms:doc:pages:${slug}`],
+    })
+    return await cachedFn()
+  } catch {
+    return await fetchPage()
+  }
+})

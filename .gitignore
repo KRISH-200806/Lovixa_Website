@@ -27,5 +27,12 @@ package-lock.json
 yarn.lock
 
 # TypeScript build cache
-*.tsbuildinfo
+*.tsbuildinfo
+
 .vercel
+.SEO_AUDIT_REPORT.md
+.SEO_MAINTENANCE_GUIDE.md
+.SEO_IMPLEMENTATION_REPORT.md
+.SEO_TEST_REPORT.
+.FINAL_PRODUCTION_READINESS_REPORT.md
+.GOOGLE_SEARCH_CONSOLE_SETUP.md

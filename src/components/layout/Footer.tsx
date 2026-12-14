@@ -147,10 +147,7 @@ export function Footer({ data }: { data?: any } = {}) {
   const address = storeSettings?.contact?.address || 'Yogi Chowk Rd, Jai Bhawani Society, Punagam, Varachha, Surat, Gujarat 395011'
   const copyrightText = storeSettings?.branding?.copyrightText || '© 2026 LOVIXA COSMETIC. All rights reserved.'
   const footerTagline = storeSettings?.branding?.footerTagline || 'Get exclusive offers and updates from Lovixa'
-  const logoUrl =
-    (typeof storeSettings?.branding?.logo === 'object' && storeSettings?.branding?.logo?.url) ||
-    storeSettings?.branding?.logoUrl ||
-    '/images/lovixa-logo-white.webp'
+  const logoUrl = '/images/lovixa-logo-white.webp'
 
   const instagramUrl =
     storeSettings?.socialLinks?.find((s) => s.platform === 'instagram')?.url ||
