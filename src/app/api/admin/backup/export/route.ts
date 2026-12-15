@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getPayloadCached } from '@/lib/cms/get-payload-cached'
 import { exportFullDatabase } from '@/lib/backup/engine'
+import { authorizeApiUser, isUserAdmin, type UserWithRole } from '@/access/cms'
 
 export const dynamic = 'force-dynamic'
 
@@ -9,8 +10,9 @@ export async function GET(request: NextRequest) {
     const payload = await getPayloadCached()
     const { user } = await payload.auth({ headers: request.headers })
 
-    if (!user) {
-      return NextResponse.json({ error: 'Unauthorized. Staff session required.' }, { status: 401 })
+    const authz = authorizeApiUser(user as UserWithRole, isUserAdmin, 'Forbidden. Administrator role required.')
+    if (!authz.authorized) {
+      return NextResponse.json({ error: authz.error }, { status: authz.status })
     }
 
     const backupData = await exportFullDatabase(payload)

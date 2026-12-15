@@ -49,6 +49,7 @@ export async function POST(req: NextRequest) {
     // Create new customer user
     const newUser = await payload.create({
       collection: 'users',
+      overrideAccess: true,
       data: {
         email: email.toLowerCase().trim(),
         password,

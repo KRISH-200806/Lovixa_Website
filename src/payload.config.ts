@@ -114,6 +114,10 @@ export default buildConfig({
     LanguageSettings,
   ],
   editor: lexicalEditor({}),
+  graphQL: {
+    disable: true,
+    disablePlaygroundInProduction: true,
+  },
   secret: process.env.PAYLOAD_SECRET || 'fallback-secret-for-development-only-replace-in-prod',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

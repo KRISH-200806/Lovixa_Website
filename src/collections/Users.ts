@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isAdmin, isOwner, isUserAdmin, isUserAdminOrEditor, publicCreate, type UserWithRole } from '@/access/cms'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -9,19 +10,11 @@ export const Users: CollectionConfig = {
     group: 'Admin',
   },
   access: {
-    admin: ({ req: { user } }) => Boolean(user && (user.role === 'admin' || user.role === 'staff')),
-    read: ({ req: { user } }) => {
-      if (!user) return false
-      if (user.role === 'admin' || user.role === 'staff') return true
-      return { id: { equals: user.id } }
-    },
-    create: () => true, // Allowed for customer registration
-    update: ({ req: { user } }) => {
-      if (!user) return false
-      if (user.role === 'admin') return true
-      return { id: { equals: user.id } }
-    },
-    delete: ({ req: { user } }) => Boolean(user && user.role === 'admin'),
+    admin: ({ req: { user } }) => isUserAdminOrEditor(user as UserWithRole),
+    read: isOwner('id', ['admin', 'staff']),
+    create: publicCreate, // Allowed for customer registration; `role` field is admin-only
+    update: isOwner('id', ['admin']),
+    delete: isAdmin,
   },
   fields: [
     {
@@ -36,10 +29,12 @@ export const Users: CollectionConfig = {
       options: [
         { label: 'Administrator', value: 'admin' },
         { label: 'Staff / Store Manager', value: 'staff' },
+        { label: 'Editor', value: 'editor' },
         { label: 'Customer', value: 'customer' },
       ],
       access: {
-        update: ({ req: { user } }) => Boolean(user && user.role === 'admin'),
+        create: ({ req: { user } }) => isUserAdmin(user as UserWithRole),
+        update: ({ req: { user } }) => isUserAdmin(user as UserWithRole),
       },
     },
     {

@@ -527,11 +527,13 @@ export async function POST(req: Request) {
       orderRecord = await payload.update({
         collection: 'orders',
         id: existingOrder.id,
+        overrideAccess: true,
         data: orderData,
       })
     } else {
       orderRecord = await payload.create({
         collection: 'orders',
+        overrideAccess: true,
         data: orderData,
       })
     }

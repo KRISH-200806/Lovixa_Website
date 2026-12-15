@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@/payload.config'
 import { hasCustomerPurchasedProduct } from '@/lib/reviews/reviews'
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
 
 export async function GET(req: Request) {
   try {
@@ -64,8 +65,21 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
+    const clientIp = getClientIp(req)
+    if (!checkRateLimit(`reviews_${clientIp}`, { limit: 5, windowMs: 15 * 60 * 1000 })) {
+      return NextResponse.json(
+        { error: 'Too many review submissions. Please wait a few minutes and try again.' },
+        { status: 429 },
+      )
+    }
+
     const body = await req.json()
-    const { productId, authorName, authorEmail, rating, title, comment, customerId } = body
+    const { productId, authorName, authorEmail, rating, title, comment, customerId, website } = body
+
+    // Honeypot anti-bot check: real users leave hidden `website` empty
+    if (typeof website === 'string' && website.trim().length > 0) {
+      return NextResponse.json({ error: 'Invalid review submission.' }, { status: 400 })
+    }
 
     if (!productId || !authorName?.trim() || !authorEmail?.trim() || !rating || !comment?.trim() || !title?.trim()) {
       return NextResponse.json(
@@ -117,9 +131,10 @@ export async function POST(req: Request) {
       )
     }
 
-    // Persist verified customer review in database
+    // Persist verified customer review in database under pending moderation
     const review = await payload.create({
       collection: 'reviews',
+      overrideAccess: true,
       data: {
         product: resolvedProductId,
         authorName: authorName.trim(),
@@ -128,14 +143,15 @@ export async function POST(req: Request) {
         title: title.trim(),
         comment: comment.trim(),
         isVerifiedBuyer: true,
-        status: 'approved',
+        status: 'pending',
       },
     })
 
     return NextResponse.json(
       {
         success: true,
-        message: 'Thank you! Your verified customer review has been published.',
+        pendingModeration: true,
+        message: 'Thank you! Your verified customer review has been submitted and is pending moderation.',
         review: {
           id: String(review.id),
           authorName: review.authorName,
@@ -143,6 +159,7 @@ export async function POST(req: Request) {
           title: review.title,
           comment: review.comment,
           isVerifiedBuyer: true,
+          status: 'pending',
         },
       },
       { status: 201 }

@@ -90,9 +90,12 @@ export function BackupManager() {
     setStatusMessage({ type: 'info', text: 'Restoring database records... please wait.' })
 
     try {
-      const res = await fetch('/api/admin/backup/restore', {
+      const res = await fetch('/api/admin/backup/restore?confirm=CONFIRM_RESTORE', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-confirm-restore': 'CONFIRM_RESTORE',
+        },
         body: JSON.stringify(filePreview),
       })
 

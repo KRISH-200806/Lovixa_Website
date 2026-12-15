@@ -1,6 +1,6 @@
 import { unstable_cache } from 'next/cache'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/seo-constants'
-import { getHomePageData } from '@/lib/cms/queries'
+import { getStorefrontHomepage } from '@/lib/cms/products'
 import { getPayloadCached } from '@/lib/cms/get-payload-cached'
 import { CMS_CACHE_REVALIDATE_SECONDS, listTag } from '@/lib/cms/cache-tags'
 import { SITEMAP_COLLECTIONS } from '@/lib/seo/sitemap-sources'
@@ -12,8 +12,8 @@ import { SITEMAP_COLLECTIONS } from '@/lib/seo/sitemap-sources'
  * automatically. See starter-kit/17-seo-geo-aeo.md.
  */
 export async function GET() {
-  const homeData = await getHomePageData()
-  const homeDescription = (homeData as any)?.hero?.subtitle || SITE_DESCRIPTION
+  const homeData = await getStorefrontHomepage()
+  const homeDescription = homeData?.heroSlides?.[0]?.subheading || SITE_DESCRIPTION
 
   const collectionLines = await Promise.all(
     SITEMAP_COLLECTIONS.map((source) => getCollectionLlmsLines(source)),

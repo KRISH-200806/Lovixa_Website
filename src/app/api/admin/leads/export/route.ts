@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getPayloadCached } from '@/lib/cms/get-payload-cached'
+import { authorizeApiUser, isUserAdminOrEditor, type UserWithRole } from '@/access/cms'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,8 +16,13 @@ export async function GET(request: NextRequest) {
     const payload = await getPayloadCached()
     const { user } = await payload.auth({ headers: request.headers })
 
-    if (!user) {
-      return NextResponse.json({ error: 'Unauthorized. Staff session required.' }, { status: 401 })
+    const authz = authorizeApiUser(
+      user as UserWithRole,
+      isUserAdminOrEditor,
+      'Forbidden. Admin, Staff, or Editor role required.',
+    )
+    if (!authz.authorized) {
+      return NextResponse.json({ error: authz.error }, { status: authz.status })
     }
 
     const { searchParams } = new URL(request.url)

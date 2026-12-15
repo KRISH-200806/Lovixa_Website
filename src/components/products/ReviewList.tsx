@@ -37,6 +37,7 @@ export function ReviewList({
   const [email, setEmail] = useState('')
   const [title, setTitle] = useState('')
   const [comment, setComment] = useState('')
+  const [website, setWebsite] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -102,6 +103,7 @@ export function ReviewList({
           customerId: user?.id,
           title,
           comment,
+          website,
         }),
       })
 
@@ -112,7 +114,7 @@ export function ReviewList({
         return
       }
 
-      if (data.review) {
+      if (data.review && data.review.status === 'approved') {
         setReviewsList((prev) => [data.review, ...prev.filter((r) => r.id !== data.review.id)])
       }
       setSubmitted(true)
@@ -179,9 +181,9 @@ export function ReviewList({
             {submitted ? (
               <div className="py-8 text-center space-y-3">
                 <CheckCircle className="w-12 h-12 text-[#6B2D5C] mx-auto" />
-                <h4 className="font-sans font-bold text-[#2B1822] text-base">Verified Review Published!</h4>
+                <h4 className="font-sans font-bold text-[#2B1822] text-base">Review Submitted!</h4>
                 <p className="text-xs text-[#2B1822]/60 max-w-sm mx-auto font-sans">
-                  Thank you for sharing your authentic feedback. Your review is now visible to other customers.
+                  Thank you for sharing your verified feedback. Your review is pending moderation and will appear once approved.
                 </p>
                 <button
                   onClick={() => {
@@ -199,6 +201,19 @@ export function ReviewList({
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4 text-xs font-sans">
+                {/* Honeypot anti-bot field (hidden from users) */}
+                <div className="hidden" aria-hidden="true">
+                  <label htmlFor="review-website-hp">Website</label>
+                  <input
+                    id="review-website-hp"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                  />
+                </div>
                 {errorMessage && (
                   <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-2.5 text-rose-800">
                     <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />

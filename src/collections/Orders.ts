@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isAdmin, isAdminOrStaff, isOwner } from '@/access/cms'
 
 export const Orders: CollectionConfig = {
   slug: 'orders',
@@ -8,14 +9,10 @@ export const Orders: CollectionConfig = {
     group: 'Sales',
   },
   access: {
-    read: ({ req: { user } }) => {
-      if (!user) return false
-      if (user.role === 'admin' || user.role === 'staff') return true
-      return { customer: { equals: user.id } }
-    },
-    create: () => true, // Allowed for checkout process
-    update: ({ req: { user } }) => Boolean(user && (user.role === 'admin' || user.role === 'staff')),
-    delete: ({ req: { user } }) => Boolean(user && user.role === 'admin'),
+    read: isOwner('customer', ['admin', 'staff']),
+    create: isAdmin, // Server checkout creates orders via Local API (overrideAccess)
+    update: isAdminOrStaff,
+    delete: isAdmin,
   },
   fields: [
     {

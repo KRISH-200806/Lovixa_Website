@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isAdmin } from '@/access/cms'
 
 export const Carts: CollectionConfig = {
   slug: 'carts',
@@ -7,10 +8,10 @@ export const Carts: CollectionConfig = {
     group: 'Sales',
   },
   access: {
-    read: () => true,
-    create: () => true,
-    update: () => true,
-    delete: () => true,
+    read: isAdmin,
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
   },
   fields: [
     {

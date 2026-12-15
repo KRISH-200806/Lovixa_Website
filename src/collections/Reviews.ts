@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isAdmin, isAdminOrEditor, isUserAdminOrEditor, type UserWithRole } from '@/access/cms'
 
 export const Reviews: CollectionConfig = {
   slug: 'reviews',
@@ -8,10 +9,11 @@ export const Reviews: CollectionConfig = {
     group: 'Catalog',
   },
   access: {
-    read: () => true,
-    create: () => true,
-    update: ({ req: { user } }) => Boolean(user && user.role !== 'customer'),
-    delete: ({ req: { user } }) => Boolean(user && user.role === 'admin'),
+    read: ({ req: { user } }) =>
+      isUserAdminOrEditor(user as UserWithRole) ? true : { status: { equals: 'approved' } },
+    create: isAdmin, // Customer reviews must submit through validated /api/reviews route
+    update: isAdminOrEditor,
+    delete: isAdmin,
   },
   hooks: {
     afterChange: [
@@ -85,7 +87,7 @@ export const Reviews: CollectionConfig = {
     {
       name: 'status',
       type: 'select',
-      defaultValue: 'approved',
+      defaultValue: 'pending',
       options: [
         { label: 'Pending Approval', value: 'pending' },
         { label: 'Approved', value: 'approved' },

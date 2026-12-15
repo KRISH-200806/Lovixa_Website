@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isAdmin, publicRead } from '@/access/cms'
 
 export const KeywordLinks: CollectionConfig = {
   slug: 'keyword-links',
@@ -12,7 +13,10 @@ export const KeywordLinks: CollectionConfig = {
     group: 'SEO & Marketing',
   },
   access: {
-    read: () => true,
+    read: publicRead,
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
   },
   fields: [
     {
