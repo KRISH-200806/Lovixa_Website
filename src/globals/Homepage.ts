@@ -1,4 +1,6 @@
 import type { GlobalConfig } from 'payload'
+import { globalTag } from '@/lib/cms/cache-tags'
+import { validateCmsUrl } from '@/lib/cms/validate-link'
 
 export const Homepage: GlobalConfig = {
   slug: 'homepage',
@@ -11,7 +13,7 @@ export const Homepage: GlobalConfig = {
   },
   hooks: {
     afterChange: [
-      async () => {
+      async ({ doc }) => {
         try {
           const { clearStorefrontCache } = await import('@/lib/cms/products')
           clearStorefrontCache()
@@ -19,8 +21,13 @@ export const Homepage: GlobalConfig = {
         try {
           const { revalidatePath, revalidateTag } = await import('next/cache')
           revalidatePath('/')
+          revalidatePath('/sitemap.xml')
+          revalidatePath('/llms.txt')
           revalidateTag('homepage')
+          revalidateTag(globalTag('homepage'))
+          revalidateTag('cms-storefront')
         } catch {}
+        return doc
       },
     ],
   },
@@ -39,21 +46,84 @@ export const Homepage: GlobalConfig = {
         { name: 'highlightHeading', type: 'text', label: 'Highlight Headline Text', defaultValue: 'Herbal Shampoo & Hair Oil' },
         { name: 'subheading', type: 'textarea', label: 'Subtitle / Description', defaultValue: 'Thoughtfully crafted with time-tested botanical oils and clarifying plant extracts for soft, resilient, naturally radiant hair.' },
         { name: 'ctaText', type: 'text', label: 'Primary CTA Button Text', defaultValue: 'EXPLORE OUR RITUALS' },
-        { name: 'ctaLink', type: 'text', label: 'Primary CTA URL', defaultValue: '/products' },
+        {
+          name: 'ctaLink',
+          type: 'text',
+          label: 'Primary CTA URL',
+          defaultValue: '/products',
+          validate: (val: unknown) => validateCmsUrl(val),
+        },
         { name: 'secondaryCtaText', type: 'text', label: 'Secondary CTA Button Text', defaultValue: 'OUR BOTANICAL PHILOSOPHY' },
-        { name: 'secondaryCtaLink', type: 'text', label: 'Secondary CTA URL', defaultValue: '/about' },
+        {
+          name: 'secondaryCtaLink',
+          type: 'text',
+          label: 'Secondary CTA URL',
+          defaultValue: '/about',
+          validate: (val: unknown) => validateCmsUrl(val),
+        },
         { name: 'image', type: 'upload', relationTo: 'media', label: 'Slide Image (Upload)' },
-        { name: 'imageUrl', type: 'text', label: 'Fallback Image Path (e.g. /images/lovixa-hero-banner-products.jpg)' },
+        {
+          name: 'imageUrl',
+          type: 'text',
+          label: 'Fallback Image Path (e.g. /images/lovixa-hero-banner-products.jpg)',
+          validate: (val: unknown) => validateCmsUrl(val),
+        },
       ],
     },
 
-    // 2. FEATURED PRODUCTS
+    // 1B. HERO TRUST PILLARS BAR
+    {
+      name: 'heroTrustPillars',
+      type: 'array',
+      label: 'Hero Trust Pillars Bar',
+      admin: {
+        description: '5 proof badges displayed directly beneath the hero banner.',
+      },
+      fields: [
+        {
+          name: 'iconType',
+          type: 'select',
+          label: 'Icon',
+          defaultValue: 'leaf',
+          options: [
+            { label: 'Botanical Leaf', value: 'leaf' },
+            { label: 'Shield Check', value: 'shield' },
+            { label: 'Droplets', value: 'droplets' },
+            { label: 'Delivery Truck', value: 'truck' },
+            { label: 'Rotate / Support', value: 'rotate' },
+            { label: 'Sparkles', value: 'sparkles' },
+          ],
+        },
+        { name: 'title', type: 'text', required: true, label: 'Pillar Title' },
+        { name: 'desc', type: 'text', required: true, label: 'Pillar Subtext' },
+      ],
+    },
+
+    // 2. FEATURED PRODUCTS & COLLECTION HEADER
+    {
+      name: 'collectionSection',
+      type: 'group',
+      label: 'Collection Section Heading (Top Hair Care Picks)',
+      fields: [
+        { name: 'eyebrow', type: 'text', label: 'Eyebrow Tag', defaultValue: 'CURATED BOTANICAL COLLECTION' },
+        { name: 'heading', type: 'text', label: 'Section Title', defaultValue: 'Signature Botanical Formulations' },
+        {
+          name: 'subtitle',
+          type: 'textarea',
+          label: 'Section Subtitle',
+          defaultValue: 'Handcrafted Ayurvedic hair care rituals formulated for everyday scalp health and radiant hair',
+        },
+      ],
+    },
     {
       name: 'featuredProducts',
       type: 'relationship',
       relationTo: 'products',
       hasMany: true,
       label: 'Featured Products in "Top Hair Care Picks"',
+      admin: {
+        description: 'If populated, these products display in the homepage collection grid (falls back to latest published products when empty).',
+      },
     },
 
     // 3. WHY LOVIXA
@@ -104,7 +174,12 @@ export const Homepage: GlobalConfig = {
             { name: 'title', type: 'text', label: 'Concern Title (e.g. Hair Fall & Breakage)', required: true },
             { name: 'subtitle', type: 'text', label: 'Sub-badge (e.g. 2 products • Full Duo Routine)' },
             { name: 'image', type: 'upload', relationTo: 'media', label: 'Concern Image (Upload)' },
-            { name: 'imageUrl', type: 'text', label: 'Fallback Image Path (e.g. /images/concern-hairfall.jpg)' },
+            {
+              name: 'imageUrl',
+              type: 'text',
+              label: 'Fallback Image Path (e.g. /images/concern-hairfall.jpg)',
+              validate: (val: unknown) => validateCmsUrl(val),
+            },
             { name: 'routineTitle', type: 'text', label: 'Routine Modal Title' },
             { name: 'routineDesc', type: 'textarea', label: 'Routine Modal Description' },
             {
@@ -117,7 +192,12 @@ export const Homepage: GlobalConfig = {
             },
             { name: 'productTitle', type: 'text', label: 'Recommended Product Title' },
             { name: 'productImage', type: 'upload', relationTo: 'media', label: 'Recommended Product Image' },
-            { name: 'productImageUrl', type: 'text', label: 'Recommended Product Image Path' },
+            {
+              name: 'productImageUrl',
+              type: 'text',
+              label: 'Recommended Product Image Path',
+              validate: (val: unknown) => validateCmsUrl(val),
+            },
             { name: 'price', type: 'number', label: 'Price' },
             { name: 'compareAtPrice', type: 'number', label: 'Compare at Price' },
             { name: 'slug', type: 'text', label: 'Product Slug' },
@@ -151,10 +231,22 @@ export const Homepage: GlobalConfig = {
         { name: 'comparePrice', type: 'number', label: 'Original Price', defaultValue: 52.0 },
         { name: 'discountTag', type: 'text', label: 'Discount Tag', defaultValue: 'Save 15%' },
         { name: 'ctaText', type: 'text', label: 'Button CTA Text', defaultValue: 'ADD COMPLETE DUO TO BAG' },
-        { name: 'ctaLink', type: 'text', label: 'Button URL', defaultValue: '/products/lovixa-hair-care-duo' },
+        {
+          name: 'ctaLink',
+          type: 'text',
+          label: 'Button URL',
+          defaultValue: '/products/lovixa-hair-care-duo',
+          validate: (val: unknown) => validateCmsUrl(val),
+        },
         { name: 'image', type: 'upload', relationTo: 'media', label: 'Bundle Image (Upload)' },
-        { name: 'imageUrl', type: 'text', label: 'Fallback Image Path (e.g. /images/lovixa-duo.jpg)' },
-        { name: 'freeShippingText', type: 'text', label: 'Free Shipping Note', defaultValue: 'Free Shipping Included' },
+        {
+          name: 'imageUrl',
+          type: 'text',
+          label: 'Fallback Image Path (e.g. /images/lovixa-duo.jpg)',
+          validate: (val: unknown) => validateCmsUrl(val),
+        },
+        { name: 'shippingText', type: 'text', label: 'Shipping Note', defaultValue: 'Pan-India Express Dispatch' },
+        { name: 'freeShippingText', type: 'text', label: 'Free Shipping Note', defaultValue: 'Pan-India Express Dispatch' },
         { name: 'trustText', type: 'text', label: 'Trust Note', defaultValue: '100% Authentic Ayurvedic' },
       ],
     },
@@ -167,6 +259,14 @@ export const Homepage: GlobalConfig = {
       fields: [
         { name: 'heading', type: 'text', label: 'Section Heading', defaultValue: 'Real Experience' },
         { name: 'subtitle', type: 'text', label: 'Section Subtitle', defaultValue: 'Real customers sharing their unfiltered Ayurvedic hair transformations' },
+        { name: 'viewAllText', type: 'text', label: 'Bottom Button Label', defaultValue: 'VIEW ALL' },
+        {
+          name: 'viewAllLink',
+          type: 'text',
+          label: 'Bottom Button URL',
+          defaultValue: '/products',
+          validate: (val: unknown) => validateCmsUrl(val),
+        },
         {
           name: 'reels',
           type: 'array',
@@ -175,11 +275,27 @@ export const Homepage: GlobalConfig = {
             { name: 'title', type: 'text', label: 'Reel Title', required: true },
             { name: 'customerName', type: 'text', label: 'Customer Name & City', required: true },
             { name: 'views', type: 'text', label: 'View Count (e.g. 2.5k)', defaultValue: '2.5k' },
+            {
+              name: 'reelUrl',
+              type: 'text',
+              label: 'External Reel / Instagram Link (Optional)',
+              validate: (val: unknown) => validateCmsUrl(val),
+            },
             { name: 'thumbnail', type: 'upload', relationTo: 'media', label: 'Thumbnail Image (Upload)' },
-            { name: 'thumbnailUrl', type: 'text', label: 'Fallback Thumbnail Path' },
+            {
+              name: 'thumbnailUrl',
+              type: 'text',
+              label: 'Fallback Thumbnail Path',
+              validate: (val: unknown) => validateCmsUrl(val),
+            },
             { name: 'productTitle', type: 'text', label: 'Featured Product Title', required: true },
             { name: 'productImage', type: 'upload', relationTo: 'media', label: 'Product Image (Upload)' },
-            { name: 'productImageUrl', type: 'text', label: 'Fallback Product Image Path' },
+            {
+              name: 'productImageUrl',
+              type: 'text',
+              label: 'Fallback Product Image Path',
+              validate: (val: unknown) => validateCmsUrl(val),
+            },
             { name: 'productSlug', type: 'text', label: 'Product Slug', required: true },
             { name: 'price', type: 'number', label: 'Price', required: true },
             { name: 'compareAtPrice', type: 'number', label: 'Compare at Price' },
@@ -206,8 +322,19 @@ export const Homepage: GlobalConfig = {
             { name: 'title', type: 'text', label: 'Title (e.g. HAIR CARE)', required: true },
             { name: 'subtitle', type: 'text', label: 'Subtitle', required: true },
             { name: 'image', type: 'upload', relationTo: 'media', label: 'Card Image (Upload)' },
-            { name: 'imageUrl', type: 'text', label: 'Fallback Image Path' },
-            { name: 'href', type: 'text', label: 'Link URL (e.g. /products)', required: true },
+            {
+              name: 'imageUrl',
+              type: 'text',
+              label: 'Fallback Image Path',
+              validate: (val: unknown) => validateCmsUrl(val),
+            },
+            {
+              name: 'href',
+              type: 'text',
+              label: 'Link URL (e.g. /products)',
+              required: true,
+              validate: (val: unknown) => validateCmsUrl(val, { required: true }),
+            },
           ],
         },
       ],
@@ -273,6 +400,13 @@ export const Homepage: GlobalConfig = {
       fields: [
         { name: 'heading', type: 'text', label: 'Instagram Section Heading', defaultValue: 'Follow @lovixa_cosmetic' },
         { name: 'subtitle', type: 'text', label: 'Instagram Subtitle', defaultValue: 'Tag us in your daily hair rituals for a chance to be featured on our official feed' },
+        {
+          name: 'instagramProfileUrl',
+          type: 'text',
+          label: 'Instagram Profile URL',
+          defaultValue: 'https://www.instagram.com/lovixa_cosmetic',
+          validate: (val: unknown) => validateCmsUrl(val),
+        },
         { name: 'vipBadge', type: 'text', label: 'VIP Club Badge', defaultValue: 'LOVIXA VIP RITUAL CLUB' },
         { name: 'vipTitle', type: 'text', label: 'VIP Club Title', defaultValue: 'Get 15% Off Your First Order' },
         { name: 'vipSubtitle', type: 'textarea', label: 'VIP Club Subtitle', defaultValue: 'Sign up for Ayurvedic hair guides, new botanical launches, and get an instant voucher code: LOVIXA15.' },
@@ -283,8 +417,19 @@ export const Homepage: GlobalConfig = {
           label: 'Instagram Lookbook Images',
           fields: [
             { name: 'image', type: 'upload', relationTo: 'media', label: 'Image (Upload)' },
-            { name: 'imageUrl', type: 'text', label: 'Fallback Image Path' },
+            {
+              name: 'imageUrl',
+              type: 'text',
+              label: 'Fallback Image Path',
+              validate: (val: unknown) => validateCmsUrl(val),
+            },
             { name: 'caption', type: 'text', label: 'Caption' },
+            {
+              name: 'postUrl',
+              type: 'text',
+              label: 'Instagram Post URL (Optional)',
+              validate: (val: unknown) => validateCmsUrl(val),
+            },
           ],
         },
       ],

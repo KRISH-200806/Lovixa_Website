@@ -2,7 +2,10 @@
 
 import { ProductCard } from '@/components/products/ProductCard'
 import { SectionHeader } from '@/components/ui/SectionHeader'
-import type { StorefrontProduct } from '@/lib/cms/products'
+import type {
+  StorefrontCollectionSectionData,
+  StorefrontProduct,
+} from '@/lib/cms/products'
 
 const DEFAULT_TOP_PICKS: StorefrontProduct[] = [
   {
@@ -43,17 +46,24 @@ const DEFAULT_TOP_PICKS: StorefrontProduct[] = [
   },
 ]
 
-export function LovixaCollection({ products }: { products?: StorefrontProduct[] }) {
+export function LovixaCollection({
+  products,
+  section,
+}: {
+  products?: StorefrontProduct[]
+  section?: StorefrontCollectionSectionData
+}) {
   const displayProducts = products && products.length > 0 ? products : DEFAULT_TOP_PICKS
+  const eyebrow = section?.eyebrow || 'CURATED BOTANICAL COLLECTION'
+  const heading = section?.heading || 'Signature Botanical Formulations'
+  const subtitle =
+    section?.subtitle ||
+    'Handcrafted Ayurvedic hair care rituals formulated for everyday scalp health and radiant hair'
 
   return (
     <section id="collection" className="py-12 sm:py-16 bg-[#FBF6F8] relative border-b border-[#E8C4D4]/40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeader
-          eyebrow="CURATED BOTANICAL COLLECTION"
-          title="Signature Botanical Formulations"
-          subtitle="Handcrafted Ayurvedic hair care rituals formulated for everyday scalp health and radiant hair"
-        />
+        <SectionHeader eyebrow={eyebrow} title={heading} subtitle={subtitle} />
 
         {/* Reusable Product Cards Grid (Centered when items don't fill 4 columns) */}
         <div

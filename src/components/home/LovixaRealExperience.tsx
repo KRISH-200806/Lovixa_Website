@@ -7,6 +7,8 @@ import { useState, useRef } from 'react'
 import { useCartStore } from '@/lib/cart/cart-store'
 import { useCurrency } from '@/components/providers/StoreSettingsProvider'
 import { SectionHeader } from '@/components/ui/SectionHeader'
+import type { StorefrontRealExperienceData } from '@/lib/cms/products'
+import { isValidCmsHref } from '@/lib/cms/validate-link'
 
 interface ExperienceReel {
   id: string
@@ -96,8 +98,6 @@ const REELS: ExperienceReel[] = [
   },
 ]
 
-import type { StorefrontRealExperienceData } from '@/lib/cms/products'
-
 interface Props {
   data?: StorefrontRealExperienceData
 }
@@ -112,6 +112,9 @@ export function LovixaRealExperience({ data }: Props) {
   const subtitle =
     data?.subtitle ||
     'Authentic hair journeys, daily rituals, and unfiltered results shared by our loyal community'
+  const viewAllText = data?.viewAllText || 'VIEW ALL'
+  const viewAllLink =
+    data?.viewAllLink && isValidCmsHref(data.viewAllLink) ? data.viewAllLink : '/products'
   const reels: any[] = data?.reels && data.reels.length > 0 ? data.reels : REELS
 
   const handleAddToCart = (item: any) => {
@@ -157,6 +160,46 @@ export function LovixaRealExperience({ data }: Props) {
           >
             {reels.map((reel) => {
               const isAdded = addedSlug === reel.id
+              const reelHref =
+                reel.reelUrl && isValidCmsHref(reel.reelUrl) ? reel.reelUrl : undefined
+
+              const thumbnailContent = (
+                <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#F9EFF4]">
+                  <Image
+                    src={reel.videoThumbnail}
+                    alt={reel.title}
+                    fill
+                    className="object-cover object-top group-hover:scale-103 transition-transform duration-500"
+                    sizes="250px"
+                  />
+
+                  {/* Gradient Overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+
+                  {/* Top Views Badge */}
+                  <div className="absolute top-2.5 right-2.5 flex items-center gap-1 bg-black/50 backdrop-blur-xs text-white text-[11px] px-2 py-0.5 rounded-full font-medium">
+                    <Eye className="w-3 h-3" />
+                    <span>{reel.views}</span>
+                  </div>
+
+                  {/* Play Button Icon */}
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="w-11 h-11 rounded-full bg-white/85 text-[#2B1822] flex items-center justify-center shadow-md group-hover:scale-110 group-hover:bg-white transition-transform">
+                      <Play className="w-5 h-5 fill-[#2B1822] ml-0.5" />
+                    </div>
+                  </div>
+
+                  {/* Customer Caption */}
+                  <div className="absolute bottom-2.5 left-2.5 right-2.5 text-white">
+                    <p className="text-xs font-bold leading-tight drop-shadow-xs line-clamp-2">
+                      {reel.title}
+                    </p>
+                    <span className="text-[10px] text-white/80 block mt-0.5 font-medium">
+                      {reel.customerName}
+                    </span>
+                  </div>
+                </div>
+              )
 
               return (
                 <div
@@ -164,41 +207,19 @@ export function LovixaRealExperience({ data }: Props) {
                   className="w-[230px] sm:w-[250px] shrink-0 bg-white border border-[#E8C4D4]/60 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
                 >
                   {/* Portrait Video Thumbnail */}
-                  <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#F9EFF4]">
-                    <Image
-                      src={reel.videoThumbnail}
-                      alt={reel.title}
-                      fill
-                      className="object-cover object-top group-hover:scale-103 transition-transform duration-500"
-                      sizes="250px"
-                    />
-
-                    {/* Gradient Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
-
-                    {/* Top Views Badge */}
-                    <div className="absolute top-2.5 right-2.5 flex items-center gap-1 bg-black/50 backdrop-blur-xs text-white text-[11px] px-2 py-0.5 rounded-full font-medium">
-                      <Eye className="w-3 h-3" />
-                      <span>{reel.views}</span>
-                    </div>
-
-                    {/* Play Button Icon */}
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-11 h-11 rounded-full bg-white/85 text-[#2B1822] flex items-center justify-center shadow-md group-hover:scale-110 group-hover:bg-white transition-transform">
-                        <Play className="w-5 h-5 fill-[#2B1822] ml-0.5" />
-                      </div>
-                    </div>
-
-                    {/* Customer Caption */}
-                    <div className="absolute bottom-2.5 left-2.5 right-2.5 text-white">
-                      <p className="text-xs font-bold leading-tight drop-shadow-xs line-clamp-2">
-                        {reel.title}
-                      </p>
-                      <span className="text-[10px] text-white/80 block mt-0.5 font-medium">
-                        {reel.customerName}
-                      </span>
-                    </div>
-                  </div>
+                  {reelHref ? (
+                    <a
+                      href={reelHref}
+                      target={reelHref.startsWith('https://') ? '_blank' : undefined}
+                      rel={reelHref.startsWith('https://') ? 'noopener noreferrer' : undefined}
+                      className="block"
+                      aria-label={reel.title}
+                    >
+                      {thumbnailContent}
+                    </a>
+                  ) : (
+                    thumbnailContent
+                  )}
 
                   {/* Bottom Product Card Tag */}
                   <div className="p-3 bg-white space-y-2 border-t border-[#E8C4D4]/30">
@@ -259,10 +280,10 @@ export function LovixaRealExperience({ data }: Props) {
         {/* Centered VIEW ALL Button */}
         <div className="text-center mt-10">
           <Link
-            href="/products"
+            href={viewAllLink}
             className="inline-block px-10 py-3.5 bg-[#6B2D5C] hover:bg-[#562349] text-white text-xs font-bold tracking-widest uppercase rounded-full transition-all duration-200 shadow-sm"
           >
-            VIEW ALL
+            {viewAllText}
           </Link>
         </div>
 

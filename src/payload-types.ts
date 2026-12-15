@@ -211,6 +211,20 @@ export interface Product {
   tags?: ('featured' | 'best-seller' | 'new-arrival' | 'on-sale')[] | null;
   size?: string | null;
   /**
+   * Concise product summary highlighted above variants/CTAs.
+   */
+  takeaway?: string | null;
+  bestFor?: string | null;
+  cadence?: string | null;
+  showTrustIcons?: boolean | null;
+  trustIcons?:
+    | {
+        iconType?: ('truck' | 'rotate' | 'shield' | 'leaf' | 'sparkles' | 'heart') | null;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * Highlight key botanical extracts and active compounds (e.g. Botanical Cleansing Complex, Provitamin B5)
    */
   actives?:
@@ -232,6 +246,30 @@ export interface Product {
     | {
         claim: string;
         highlight?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  batchResultsHeading?: string | null;
+  batchResultsSource?: string | null;
+  batchResults?:
+    | {
+        label: string;
+        value?: string | null;
+        note: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Comparison table rows shown inside "Which LOVIXA Formula Fits Your Hair Goal?"
+   */
+  formulaComparison?:
+    | {
+        product?: (string | null) | Product;
+        formulaName: string;
+        slug?: string | null;
+        bestFor: string;
+        cadence: string;
+        isHighlighted?: boolean | null;
         id?: string | null;
       }[]
     | null;
@@ -343,6 +381,10 @@ export interface Media {
 export interface Category {
   id: string;
   name: string;
+  /**
+   * Italic highlight subtitle rendered below the category name on /collections/[slug].
+   */
+  highlightTitle?: string | null;
   slug: string;
   description?: string | null;
   badge?: string | null;
@@ -1487,6 +1529,17 @@ export interface ProductsSelect<T extends boolean = true> {
   stock?: T;
   tags?: T;
   size?: T;
+  takeaway?: T;
+  bestFor?: T;
+  cadence?: T;
+  showTrustIcons?: T;
+  trustIcons?:
+    | T
+    | {
+        iconType?: T;
+        label?: T;
+        id?: T;
+      };
   actives?:
     | T
     | {
@@ -1507,6 +1560,27 @@ export interface ProductsSelect<T extends boolean = true> {
     | {
         claim?: T;
         highlight?: T;
+        id?: T;
+      };
+  batchResultsHeading?: T;
+  batchResultsSource?: T;
+  batchResults?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        note?: T;
+        id?: T;
+      };
+  formulaComparison?:
+    | T
+    | {
+        product?: T;
+        formulaName?: T;
+        slug?: T;
+        bestFor?: T;
+        cadence?: T;
+        isHighlighted?: T;
         id?: T;
       };
   ingredients?: T;
@@ -1569,6 +1643,7 @@ export interface ProductVariantsSelect<T extends boolean = true> {
  */
 export interface CategoriesSelect<T extends boolean = true> {
   name?: T;
+  highlightTitle?: T;
   slug?: T;
   description?: T;
   badge?: T;
@@ -2395,6 +2470,25 @@ export interface Homepage {
         id?: string | null;
       }[]
     | null;
+  /**
+   * 5 proof badges displayed directly beneath the hero banner.
+   */
+  heroTrustPillars?:
+    | {
+        iconType?: ('leaf' | 'shield' | 'droplets' | 'truck' | 'rotate' | 'sparkles') | null;
+        title: string;
+        desc: string;
+        id?: string | null;
+      }[]
+    | null;
+  collectionSection?: {
+    eyebrow?: string | null;
+    heading?: string | null;
+    subtitle?: string | null;
+  };
+  /**
+   * If populated, these products display in the homepage collection grid (falls back to latest published products when empty).
+   */
   featuredProducts?: (string | Product)[] | null;
   whyChooseUs?: {
     heading?: string | null;
@@ -2458,17 +2552,21 @@ export interface Homepage {
     ctaLink?: string | null;
     image?: (string | null) | Media;
     imageUrl?: string | null;
+    shippingText?: string | null;
     freeShippingText?: string | null;
     trustText?: string | null;
   };
   realExperience?: {
     heading?: string | null;
     subtitle?: string | null;
+    viewAllText?: string | null;
+    viewAllLink?: string | null;
     reels?:
       | {
           title: string;
           customerName: string;
           views?: string | null;
+          reelUrl?: string | null;
           thumbnail?: (string | null) | Media;
           thumbnailUrl?: string | null;
           productTitle: string;
@@ -2524,6 +2622,7 @@ export interface Homepage {
   community?: {
     heading?: string | null;
     subtitle?: string | null;
+    instagramProfileUrl?: string | null;
     vipBadge?: string | null;
     vipTitle?: string | null;
     vipSubtitle?: string | null;
@@ -2533,6 +2632,7 @@ export interface Homepage {
           image?: (string | null) | Media;
           imageUrl?: string | null;
           caption?: string | null;
+          postUrl?: string | null;
           id?: string | null;
         }[]
       | null;
@@ -2910,6 +3010,21 @@ export interface HomepageSelect<T extends boolean = true> {
         imageUrl?: T;
         id?: T;
       };
+  heroTrustPillars?:
+    | T
+    | {
+        iconType?: T;
+        title?: T;
+        desc?: T;
+        id?: T;
+      };
+  collectionSection?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        subtitle?: T;
+      };
   featuredProducts?: T;
   whyChooseUs?:
     | T
@@ -2979,6 +3094,7 @@ export interface HomepageSelect<T extends boolean = true> {
         ctaLink?: T;
         image?: T;
         imageUrl?: T;
+        shippingText?: T;
         freeShippingText?: T;
         trustText?: T;
       };
@@ -2987,12 +3103,15 @@ export interface HomepageSelect<T extends boolean = true> {
     | {
         heading?: T;
         subtitle?: T;
+        viewAllText?: T;
+        viewAllLink?: T;
         reels?:
           | T
           | {
               title?: T;
               customerName?: T;
               views?: T;
+              reelUrl?: T;
               thumbnail?: T;
               thumbnailUrl?: T;
               productTitle?: T;
@@ -3055,6 +3174,7 @@ export interface HomepageSelect<T extends boolean = true> {
     | {
         heading?: T;
         subtitle?: T;
+        instagramProfileUrl?: T;
         vipBadge?: T;
         vipTitle?: T;
         vipSubtitle?: T;
@@ -3065,6 +3185,7 @@ export interface HomepageSelect<T extends boolean = true> {
               image?: T;
               imageUrl?: T;
               caption?: T;
+              postUrl?: T;
               id?: T;
             };
       };

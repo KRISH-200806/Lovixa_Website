@@ -111,7 +111,7 @@ export default async function ProductsPage() {
       )}
 
       <Suspense fallback={<ProductsCatalogSkeleton showBanner={false} />}>
-        <ProductsCatalog initialProducts={products} />
+        <ProductsCatalog initialProducts={products} categories={categories} />
       </Suspense>
     </div>
   )

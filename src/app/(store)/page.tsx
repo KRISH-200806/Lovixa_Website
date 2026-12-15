@@ -14,6 +14,7 @@ import {
   getStorefrontProducts,
   getStorefrontSEOSettings,
 } from '@/lib/cms/products'
+import { resolveHomepageCollectionProducts } from '@/lib/cms/catalog-facets'
 import { getStoreSettings } from '@/lib/cms/queries'
 import {
   generateOrganizationJsonLd,
@@ -171,9 +172,14 @@ export default async function HomePage() {
     wordCount: 1450,
   })
 
+  const collectionProducts = resolveHomepageCollectionProducts(
+    homepageData.featuredProducts,
+    products,
+  )
+
   const schemaProducts =
-    products && products.length > 0
-      ? products.slice(0, 3)
+    collectionProducts && collectionProducts.length > 0
+      ? collectionProducts.slice(0, 3)
       : [
           {
             title: 'LOVIXA Rosemary & Methi Dana Shampoo – 200ml',
@@ -252,10 +258,10 @@ export default async function HomePage() {
       )}
 
       {/* 01. HERO BANNER — Dynamic CMS hero carousel */}
-      <LovixaHero slides={homepageData.heroSlides} />
+      <LovixaHero slides={homepageData.heroSlides} trustPillars={homepageData.heroTrustPillars} />
 
       {/* 02. TOP HAIRCARE PICKS — Dynamic top picks from CMS */}
-      <LovixaCollection products={products} />
+      <LovixaCollection products={collectionProducts} section={homepageData.collectionSection} />
 
       {/* 03. WHY LOVIXA? — Botanical Science & Conscious Formulation */}
       <LovixaWhyChoose data={homepageData.whyChooseUs} />

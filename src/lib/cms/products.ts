@@ -56,6 +56,7 @@ export interface StorefrontProduct {
   stock?: number
   isPublished?: boolean
   size?: string
+  categoryAttributes?: Array<{ attributeKey: string; attributeName?: string; value: string }>
   updatedAt?: string
 }
 
@@ -79,10 +80,38 @@ export interface StorefrontApprovedReview {
   createdAt: string
 }
 
+export interface StorefrontProductTrustIcon {
+  iconType?: 'truck' | 'rotate' | 'shield' | 'leaf' | 'sparkles' | 'heart'
+  label: string
+}
+
+export interface StorefrontBatchResultItem {
+  label: string
+  value?: string
+  note: string
+}
+
+export interface StorefrontFormulaComparisonRow {
+  formulaName: string
+  slug?: string
+  bestFor: string
+  cadence: string
+  isHighlighted?: boolean
+}
+
 export interface StorefrontProductDetail extends StorefrontProduct {
   description?: any
   images: Array<{ url: string; alt?: string }>
   variants: StorefrontVariant[]
+  takeaway?: string
+  bestFor?: string
+  cadence?: string
+  batchResultsHeading?: string
+  batchResultsSource?: string
+  batchResults?: StorefrontBatchResultItem[]
+  showTrustIcons?: boolean
+  trustIcons?: StorefrontProductTrustIcon[]
+  formulaComparison?: StorefrontFormulaComparisonRow[]
   ingredients?: string
   actives?: Array<{ name: string; desc: string }>
   ritualSteps?: Array<{ stepNumber?: number; title?: string; instruction: string }>
@@ -104,6 +133,7 @@ export interface StorefrontProductDetail extends StorefrontProduct {
 export interface StorefrontCategory {
   id: string
   name: string
+  highlightTitle?: string
   slug: string
   description?: string
   badge?: string
@@ -122,6 +152,18 @@ export interface StorefrontCategory {
     ogImage?: string
     noIndex?: boolean
   }
+}
+
+export interface StorefrontHeroTrustPillar {
+  iconType?: 'leaf' | 'shield' | 'droplets' | 'truck' | 'rotate' | 'sparkles'
+  title: string
+  desc: string
+}
+
+export interface StorefrontCollectionSectionData {
+  eyebrow?: string
+  heading?: string
+  subtitle?: string
 }
 
 export interface StorefrontHeroSlide {
@@ -186,6 +228,7 @@ export interface StorefrontPromoBannerData {
   ctaText?: string
   ctaLink?: string
   image?: string
+  shippingText?: string
   freeShippingText?: string
   trustText?: string
 }
@@ -195,6 +238,7 @@ export interface StorefrontExperienceReel {
   title: string
   customerName: string
   views: string
+  reelUrl?: string
   videoThumbnail: string
   productTitle: string
   productImage: string
@@ -207,6 +251,8 @@ export interface StorefrontExperienceReel {
 export interface StorefrontRealExperienceData {
   heading?: string
   subtitle?: string
+  viewAllText?: string
+  viewAllLink?: string
   reels: StorefrontExperienceReel[]
 }
 
@@ -251,11 +297,13 @@ export interface StorefrontFAQsData {
 export interface StorefrontCommunityLookbookImage {
   image: string
   caption?: string
+  postUrl?: string
 }
 
 export interface StorefrontCommunityData {
   heading?: string
   subtitle?: string
+  instagramProfileUrl?: string
   vipBadge?: string
   vipTitle?: string
   vipSubtitle?: string
@@ -265,6 +313,8 @@ export interface StorefrontCommunityData {
 
 export interface StorefrontHomepageData {
   heroSlides: StorefrontHeroSlide[]
+  heroTrustPillars: StorefrontHeroTrustPillar[]
+  collectionSection: StorefrontCollectionSectionData
   featuredProducts?: StorefrontProduct[]
   whyChooseUs: StorefrontWhyChooseData
   concernsSection: StorefrontConcernsSectionData
@@ -402,6 +452,64 @@ function summarizeReviews(reviews: StorefrontApprovedReview[]): { rating: number
   }
 }
 
+const DEFAULT_PRODUCT_IMAGES: Record<string, string> = {
+  'lovixa-shampoo': '/images/lovixa-shampoo.jpg',
+  'lovixa-hair-oil': '/images/lovixa-hairoil.jpg',
+  'lovixa-hair-care-duo': '/images/lovixa-duo.jpg',
+}
+
+function mapProductDocToSummary(
+  doc: any,
+  reviewsMap: Map<string, StorefrontApprovedReview[]>,
+): StorefrontProduct {
+  const brandName =
+    typeof doc.brand === 'object' && doc.brand !== null
+      ? doc.brand.name || doc.brand.title
+      : undefined
+
+  const primaryImage =
+    (doc.images && doc.images.length > 0 ? extractMediaUrl(doc.images[0].image) : undefined) ||
+    DEFAULT_PRODUCT_IMAGES[doc.slug] ||
+    '/images/lovixa-hero-banner-products.jpg'
+
+  const categoryNames = Array.isArray(doc.categories)
+    ? doc.categories
+        .map((c: any) => (typeof c === 'object' && c !== null ? c.slug || c.name : String(c)))
+        .filter(Boolean)
+    : []
+
+  let badge: string | undefined
+  if (doc.tags?.includes('best-seller')) badge = 'BEST SELLER'
+  else if (doc.tags?.includes('featured')) badge = 'FEATURED'
+  else if (doc.tags?.includes('new-arrival')) badge = 'NEW'
+  else if (doc.tags?.includes('on-sale')) badge = 'SAVE 18%'
+
+  const productReviews = reviewsMap.get(String(doc.id)) || []
+  const { rating, reviewCount } = summarizeReviews(productReviews)
+
+  return {
+    id: String(doc.id),
+    title: doc.title || 'Untitled Product',
+    slug: doc.slug || String(doc.id),
+    sku: doc.sku || undefined,
+    price: typeof doc.basePrice === 'number' ? doc.basePrice : 0,
+    compareAtPrice: typeof doc.compareAtPrice === 'number' ? doc.compareAtPrice : undefined,
+    image: primaryImage,
+    brand: brandName || 'LOVIXA COSMETIC',
+    rating,
+    reviewCount,
+    badge,
+    category: categoryNames[0],
+    categories: categoryNames,
+    shortDescription: doc.shortDescription,
+    stock: typeof doc.stock === 'number' ? doc.stock : 100,
+    isPublished: Boolean(doc.isPublished),
+    size: doc.size,
+    categoryAttributes: Array.isArray(doc.categoryAttributes) ? doc.categoryAttributes : undefined,
+    updatedAt: doc.updatedAt,
+  }
+}
+
 export const getStorefrontProducts = cache(async function getStorefrontProducts(options?: {
   category?: string
   featuredOnly?: boolean
@@ -452,62 +560,7 @@ export const getStorefrontProducts = cache(async function getStorefrontProducts(
       if (result.docs && result.docs.length > 0) {
         const productIds = result.docs.map((d: any) => String(d.id))
         const reviewsMap = await fetchApprovedReviewsMap(payload, productIds)
-
-        return result.docs.map((doc: any) => {
-          const brandName =
-            typeof doc.brand === 'object' && doc.brand !== null
-              ? doc.brand.name || doc.brand.title
-              : undefined
-
-          const defaultImages: Record<string, string> = {
-            'lovixa-shampoo': '/images/lovixa-shampoo.jpg',
-            'lovixa-hair-oil': '/images/lovixa-hairoil.jpg',
-            'lovixa-hair-care-duo': '/images/lovixa-duo.jpg',
-          }
-
-          const primaryImage =
-            (doc.images && doc.images.length > 0
-              ? extractMediaUrl(doc.images[0].image)
-              : undefined) ||
-            defaultImages[doc.slug] ||
-            '/images/lovixa-hero-banner-products.jpg'
-
-          const categoryNames = Array.isArray(doc.categories)
-            ? doc.categories
-                .map((c: any) => (typeof c === 'object' && c !== null ? c.slug || c.name : String(c)))
-                .filter(Boolean)
-            : []
-
-          let badge: string | undefined
-          if (doc.tags?.includes('best-seller')) badge = 'BEST SELLER'
-          else if (doc.tags?.includes('featured')) badge = 'FEATURED'
-          else if (doc.tags?.includes('new-arrival')) badge = 'NEW'
-          else if (doc.tags?.includes('on-sale')) badge = 'SAVE 18%'
-
-          const productReviews = reviewsMap.get(String(doc.id)) || []
-          const { rating, reviewCount } = summarizeReviews(productReviews)
-
-          return {
-            id: String(doc.id),
-            title: doc.title || 'Untitled Product',
-            slug: doc.slug || String(doc.id),
-            sku: doc.sku || undefined,
-            price: typeof doc.basePrice === 'number' ? doc.basePrice : 0,
-            compareAtPrice: typeof doc.compareAtPrice === 'number' ? doc.compareAtPrice : undefined,
-            image: primaryImage,
-            brand: brandName || 'LOVIXA COSMETIC',
-            rating,
-            reviewCount,
-            badge,
-            category: categoryNames[0],
-            categories: categoryNames,
-            shortDescription: doc.shortDescription,
-            stock: typeof doc.stock === 'number' ? doc.stock : 100,
-            isPublished: Boolean(doc.isPublished),
-            size: doc.size,
-            updatedAt: doc.updatedAt,
-          }
-        })
+        return result.docs.map((doc: any) => mapProductDocToSummary(doc, reviewsMap))
       }
 
       // If DB has products (e.g. category has 0 items or all are unpublished), do NOT leak static fallback
@@ -657,6 +710,22 @@ export const getStorefrontProductBySlug = cache(async function getStorefrontProd
           noIndex: Boolean(doc.seo?.noIndex),
         }
 
+        const formulaComparison: StorefrontFormulaComparisonRow[] = Array.isArray(doc.formulaComparison)
+          ? doc.formulaComparison
+              .map((row: any) => {
+                const linkedProd =
+                  typeof row?.product === 'object' && row.product !== null ? row.product : null
+                return {
+                  formulaName: row.formulaName || linkedProd?.title || '',
+                  slug: row.slug || linkedProd?.slug || undefined,
+                  bestFor: row.bestFor || linkedProd?.bestFor || '',
+                  cadence: row.cadence || linkedProd?.cadence || '',
+                  isHighlighted: Boolean(row.isHighlighted),
+                }
+              })
+              .filter((r: StorefrontFormulaComparisonRow) => Boolean(r.formulaName))
+          : []
+
         return {
           id: String(doc.id),
           title: doc.title || 'Untitled Product',
@@ -677,6 +746,30 @@ export const getStorefrontProductBySlug = cache(async function getStorefrontProd
           updatedAt: doc.updatedAt,
           images,
           variants,
+          takeaway: doc.takeaway || undefined,
+          bestFor: doc.bestFor || undefined,
+          cadence: doc.cadence || undefined,
+          batchResultsHeading: doc.batchResultsHeading || undefined,
+          batchResultsSource: doc.batchResultsSource || undefined,
+          batchResults: Array.isArray(doc.batchResults)
+            ? doc.batchResults
+                .map((b: any) => ({
+                  label: b?.label || '',
+                  value: b?.value || undefined,
+                  note: b?.note || '',
+                }))
+                .filter((b: StorefrontBatchResultItem) => Boolean(b.label && b.note))
+            : undefined,
+          showTrustIcons: doc.showTrustIcons !== false,
+          trustIcons: Array.isArray(doc.trustIcons)
+            ? doc.trustIcons
+                .map((t: any) => ({
+                  iconType: t?.iconType || 'shield',
+                  label: t?.label || '',
+                }))
+                .filter((t: StorefrontProductTrustIcon) => Boolean(t.label))
+            : undefined,
+          formulaComparison: formulaComparison.length > 0 ? formulaComparison : undefined,
           actives: doc.actives,
           ritualSteps: doc.ritualSteps,
           benefits: doc.benefits,
@@ -719,6 +812,7 @@ export const getStorefrontCategories = cache(async function getStorefrontCategor
         return result.docs.map((doc: any) => ({
           id: String(doc.id),
           name: doc.name,
+          highlightTitle: doc.highlightTitle || undefined,
           slug: doc.slug,
           description: doc.description,
           badge: doc.badge,
@@ -829,6 +923,44 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
             imageUrl: '/images/lovixa-hero-banner-model.jpg',
           },
         ]
+
+  // 1B. Hero Trust Pillars & Collection Section & Featured Products
+  const heroTrustPillars: StorefrontHeroTrustPillar[] =
+    Array.isArray(globalDoc?.heroTrustPillars) && globalDoc.heroTrustPillars.length > 0
+      ? globalDoc.heroTrustPillars
+          .map((p: any) => ({
+            iconType: p?.iconType || 'leaf',
+            title: p?.title || '',
+            desc: p?.desc || '',
+          }))
+          .filter((p: StorefrontHeroTrustPillar) => Boolean(p.title))
+      : []
+
+  const collectionSection: StorefrontCollectionSectionData = {
+    eyebrow: globalDoc?.collectionSection?.eyebrow || 'CURATED BOTANICAL COLLECTION',
+    heading: globalDoc?.collectionSection?.heading || 'Signature Botanical Formulations',
+    subtitle:
+      globalDoc?.collectionSection?.subtitle ||
+      'Handcrafted Ayurvedic hair care rituals formulated for everyday scalp health and radiant hair',
+  }
+
+  let featuredProducts: StorefrontProduct[] | undefined
+  if (Array.isArray(globalDoc?.featuredProducts) && globalDoc.featuredProducts.length > 0) {
+    const publishedDocs = globalDoc.featuredProducts.filter(
+      (p: any) => typeof p === 'object' && p !== null && p.isPublished === true,
+    )
+    if (publishedDocs.length > 0) {
+      let reviewsMap = new Map<string, StorefrontApprovedReview[]>()
+      try {
+        const payload = await getPayloadCached()
+        reviewsMap = await fetchApprovedReviewsMap(
+          payload,
+          publishedDocs.map((d: any) => String(d.id)),
+        )
+      } catch {}
+      featuredProducts = publishedDocs.map((doc: any) => mapProductDocToSummary(doc, reviewsMap))
+    }
+  }
 
   // 2. Why Choose Us -> Why Choose LOVIXA Botanical Hair Care?
   const whyChooseUs: StorefrontWhyChooseData = {
@@ -1003,7 +1135,14 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
     ctaText: globalDoc?.promoBanner?.ctaText || 'ADD COMPLETE DUO TO BAG',
     ctaLink: globalDoc?.promoBanner?.ctaLink || '/products/lovixa-hair-care-duo',
     image: extractMediaUrl(globalDoc?.promoBanner?.image) || globalDoc?.promoBanner?.imageUrl || '/images/lovixa-duo.jpg',
-    freeShippingText: '',
+    shippingText:
+      globalDoc?.promoBanner?.shippingText ||
+      globalDoc?.promoBanner?.freeShippingText ||
+      'Pan-India Express Dispatch',
+    freeShippingText:
+      globalDoc?.promoBanner?.freeShippingText ||
+      globalDoc?.promoBanner?.shippingText ||
+      'Pan-India Express Dispatch',
     trustText: globalDoc?.promoBanner?.trustText || '100% Authentic Ayurvedic',
   }
 
@@ -1015,6 +1154,8 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
       ['Real customers sharing their unfiltered Ayurvedic hair transformations'],
       'Authentic hair journeys, daily rituals, and unfiltered results shared by our loyal community'
     ),
+    viewAllText: globalDoc?.realExperience?.viewAllText || 'VIEW ALL',
+    viewAllLink: globalDoc?.realExperience?.viewAllLink || '/products',
     reels:
       globalDoc?.realExperience?.reels && Array.isArray(globalDoc.realExperience.reels) && globalDoc.realExperience.reels.length > 0
         ? globalDoc.realExperience.reels.map((r: any, idx: number) => ({
@@ -1022,6 +1163,7 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
             title: r.title,
             customerName: r.customerName,
             views: r.views || '2.5k',
+            reelUrl: r.reelUrl || undefined,
             videoThumbnail: extractMediaUrl(r.thumbnail) || r.thumbnailUrl || '/images/reel-1.jpg',
             productTitle: r.productTitle,
             productImage: extractMediaUrl(r.productImage) || r.productImageUrl || '/images/lovixa-shampoo.jpg',
@@ -1247,6 +1389,8 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
   }
 
   // 9. Community -> Moments of Botanical Self-Care
+  const defaultIgProfile =
+    globalDoc?.community?.instagramProfileUrl || 'https://www.instagram.com/lovixa_cosmetic'
   const community: StorefrontCommunityData = {
     heading: cleanTitle(globalDoc?.community?.heading, ['Follow @lovixa_cosmetic'], 'Moments of Botanical Self-Care'),
     subtitle: cleanTitle(
@@ -1254,6 +1398,7 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
       ['Tag us in your daily hair rituals for a chance to be featured on our official feed'],
       'Share your daily hair ceremonies and tag @lovixa_cosmetic to be featured in our botanical gallery'
     ),
+    instagramProfileUrl: defaultIgProfile,
     vipBadge: cleanTitle(globalDoc?.community?.vipBadge, ['LOVIXA VIP RITUAL CLUB'], 'THE LOVIXA PRIVILEGE CIRCLE'),
     vipTitle: cleanTitle(globalDoc?.community?.vipTitle, ['Get 15% Off Your First Order'], 'Join Our Community for Exclusive Offers'),
     vipSubtitle: globalDoc?.community?.vipSubtitle || 'Connect with our official WhatsApp community to receive your personal welcome discount voucher directly on your phone.',
@@ -1263,17 +1408,21 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
         ? globalDoc.community.galleryImages.map((g: any) => ({
             image: extractMediaUrl(g.image) || g.imageUrl || '/images/lovixa-insta-1.jpg',
             caption: g.caption || '@lovixa_cosmetic ritual',
+            postUrl: g.postUrl || defaultIgProfile,
           }))
         : [
-            { image: '/images/lovixa-insta-1.jpg', caption: 'Ayurvedic Sunday scalp oiling ritual 🌿' },
-            { image: '/images/lovixa-insta-2.jpg', caption: 'Clean, glossy bounce without heavy residue ✨' },
-            { image: '/images/lovixa-insta-3.jpg', caption: 'Bathroom shelf essentials for healthy roots 🧴' },
-            { image: '/images/lovixa-insta-4.jpg', caption: 'Gentle plant lather that respects scalp pH 🫧' },
+            { image: '/images/lovixa-insta-1.jpg', caption: 'Ayurvedic Sunday scalp oiling ritual 🌿', postUrl: defaultIgProfile },
+            { image: '/images/lovixa-insta-2.jpg', caption: 'Clean, glossy bounce without heavy residue ✨', postUrl: defaultIgProfile },
+            { image: '/images/lovixa-insta-3.jpg', caption: 'Bathroom shelf essentials for healthy roots 🧴', postUrl: defaultIgProfile },
+            { image: '/images/lovixa-insta-4.jpg', caption: 'Gentle plant lather that respects scalp pH 🫧', postUrl: defaultIgProfile },
           ],
   }
 
     return {
       heroSlides,
+      heroTrustPillars,
+      collectionSection,
+      featuredProducts,
       whyChooseUs,
       concernsSection,
       promoBanner,

@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import type { StorefrontCommunityData } from '@/lib/cms/products'
 import { useStoreSettings } from '@/components/providers/StoreSettingsProvider'
+import { isValidCmsHref } from '@/lib/cms/validate-link'
 
 function InstagramIcon({ className = 'w-6 h-6' }: { className?: string }) {
   return (
@@ -70,14 +71,20 @@ export function LovixaCommunity({ data }: Props) {
     data?.vipSubtitle ||
     'Connect with our official WhatsApp community to receive your personal welcome discount voucher directly on your phone.'
   const vipCode = data?.vipCode || ''
+  const defaultInstagramUrl =
+    data?.instagramProfileUrl && isValidCmsHref(data.instagramProfileUrl)
+      ? data.instagramProfileUrl
+      : 'https://www.instagram.com/lovixa_cosmetic'
   const posts =
     data?.galleryImages && data.galleryImages.length > 0
       ? data.galleryImages.map((g) => ({
           image: g.image,
           handle: '@lovixa_cosmetic',
           caption: g.caption || '@lovixa_cosmetic ritual',
+          postUrl:
+            g.postUrl && isValidCmsHref(g.postUrl) ? g.postUrl : defaultInstagramUrl,
         }))
-      : DEFAULT_POSTS
+      : DEFAULT_POSTS.map((p) => ({ ...p, postUrl: defaultInstagramUrl }))
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -120,7 +127,7 @@ export function LovixaCommunity({ data }: Props) {
           {posts.map((post, idx) => (
             <a
               key={idx}
-              href="https://www.instagram.com/lovixa_cosmetic"
+              href={post.postUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="group relative aspect-square rounded-xl overflow-hidden bg-stone-100 shadow-xs block"

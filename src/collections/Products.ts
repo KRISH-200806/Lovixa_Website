@@ -1,4 +1,6 @@
 import type { CollectionConfig } from 'payload'
+import { docTag, listTag } from '@/lib/cms/cache-tags'
+import { stripSystemFieldsBeforeOperation } from '@/hooks/stripSystemFields'
 
 export const Products: CollectionConfig = {
   slug: 'products',
@@ -14,6 +16,7 @@ export const Products: CollectionConfig = {
     delete: ({ req: { user } }) => Boolean(user && user.role === 'admin'),
   },
   hooks: {
+    beforeOperation: [stripSystemFieldsBeforeOperation],
     afterChange: [
       async ({ doc, previousDoc, req }) => {
         try {
@@ -22,23 +25,27 @@ export const Products: CollectionConfig = {
         } catch {}
 
         // Sync variant price with basePrice for single or default variants
-        try {
-          if (Array.isArray(doc.variants) && doc.variants.length > 0 && typeof doc.basePrice === 'number' && !doc.hasVariants) {
-            for (const v of doc.variants) {
-              const variantId = typeof v === 'object' && v !== null ? v.id : v
-              if (variantId) {
-                await req.payload.update({
-                  collection: 'product-variants',
-                  id: variantId,
-                  data: {
-                    price: doc.basePrice,
-                    compareAtPrice: doc.compareAtPrice,
-                  },
-                })
+        if (!req?.context?.skipVariantSync) {
+          try {
+            if (Array.isArray(doc.variants) && doc.variants.length > 0 && typeof doc.basePrice === 'number' && !doc.hasVariants) {
+              for (const v of doc.variants) {
+                const variantId = typeof v === 'object' && v !== null ? v.id : v
+                if (variantId) {
+                  await req.payload.update({
+                    collection: 'product-variants',
+                    id: variantId,
+                    data: {
+                      price: doc.basePrice,
+                      compareAtPrice: doc.compareAtPrice,
+                    },
+                  })
+                }
               }
             }
-          }
-        } catch {}
+          } catch {}
+        }
+
+        if (req?.context?.skipRevalidate) return doc
 
         try {
           const { revalidatePath, revalidateTag } = await import('next/cache')
@@ -47,12 +54,21 @@ export const Products: CollectionConfig = {
           revalidatePath('/products')
           revalidatePath('/collections')
           revalidatePath('/sitemap.xml')
-          if (doc?.slug) revalidatePath(`/products/${doc.slug}`)
-          if (previousDoc?.slug && previousDoc.slug !== doc.slug) {
+          revalidatePath('/llms.txt')
+          if (doc?.slug) {
+            revalidatePath(`/products/${doc.slug}`)
+            revalidateTag(docTag('products', String(doc.slug)))
+          }
+          if (previousDoc?.slug && previousDoc.slug !== doc?.slug) {
             revalidatePath(`/products/${previousDoc.slug}`)
+            revalidateTag(docTag('products', String(previousDoc.slug)))
           }
           revalidateTag('products')
+          revalidateTag(listTag('products'))
+          revalidateTag('homepage')
+          revalidateTag('cms-storefront')
         } catch {}
+        return doc
       },
     ],
     afterDelete: [
@@ -65,9 +81,19 @@ export const Products: CollectionConfig = {
           const { revalidatePath, revalidateTag } = await import('next/cache')
           revalidatePath('/')
           revalidatePath('/products')
-          if (doc?.slug) revalidatePath(`/products/${doc.slug}`)
+          revalidatePath('/collections')
+          revalidatePath('/sitemap.xml')
+          revalidatePath('/llms.txt')
+          if (doc?.slug) {
+            revalidatePath(`/products/${doc.slug}`)
+            revalidateTag(docTag('products', String(doc.slug)))
+          }
           revalidateTag('products')
+          revalidateTag(listTag('products'))
+          revalidateTag('homepage')
+          revalidateTag('cms-storefront')
         } catch {}
+        return doc
       },
     ],
   },
@@ -209,6 +235,58 @@ export const Products: CollectionConfig = {
       },
     },
     {
+      name: 'takeaway',
+      type: 'textarea',
+      label: 'Key Takeaway Summary',
+      admin: {
+        description: 'Concise product summary highlighted above variants/CTAs.',
+      },
+    },
+    {
+      name: 'bestFor',
+      type: 'text',
+      label: 'Best For (Hair Goal / Suitability)',
+      admin: {
+        placeholder: 'e.g. Oily scalp buildup, dandruff flakes & gentle alternate-day cleansing',
+      },
+    },
+    {
+      name: 'cadence',
+      type: 'text',
+      label: 'Recommended Usage Cadence',
+      admin: {
+        placeholder: 'e.g. Alternate days (3–4x weekly)',
+      },
+    },
+    {
+      name: 'showTrustIcons',
+      type: 'checkbox',
+      label: 'Show Trust Icons Strip',
+      defaultValue: true,
+    },
+    {
+      name: 'trustIcons',
+      type: 'array',
+      label: 'Product Trust Icons (Below Add to Bag)',
+      fields: [
+        {
+          name: 'iconType',
+          type: 'select',
+          label: 'Icon',
+          defaultValue: 'shield',
+          options: [
+            { label: 'Delivery Truck', value: 'truck' },
+            { label: 'Rotate / Support', value: 'rotate' },
+            { label: 'Shield Check', value: 'shield' },
+            { label: 'Botanical Leaf', value: 'leaf' },
+            { label: 'Sparkles', value: 'sparkles' },
+            { label: 'Heart', value: 'heart' },
+          ],
+        },
+        { name: 'label', type: 'text', required: true, label: 'Badge Label' },
+      ],
+    },
+    {
       name: 'actives',
       type: 'array',
       label: 'Key Botanical Actives',
@@ -237,6 +315,53 @@ export const Products: CollectionConfig = {
       fields: [
         { name: 'claim', type: 'text', required: true, label: 'Verified Benefit Claim' },
         { name: 'highlight', type: 'checkbox', label: 'Feature on Product Card', defaultValue: false },
+      ],
+    },
+    {
+      name: 'batchResultsHeading',
+      type: 'text',
+      label: 'Batch / Routine Testing Section Heading',
+      admin: {
+        placeholder: 'e.g. 21-Day Routine & Batch Testing Notes',
+      },
+    },
+    {
+      name: 'batchResultsSource',
+      type: 'text',
+      label: 'Batch / Routine Testing Source Attribution',
+      admin: {
+        placeholder: 'e.g. Source: LOVIXA Surat Formulation Lab Notes (2026)',
+      },
+    },
+    {
+      name: 'batchResults',
+      type: 'array',
+      label: 'Batch / Routine Testing Notes',
+      fields: [
+        { name: 'label', type: 'text', required: true, label: 'Phase / Metric Label' },
+        { name: 'value', type: 'text', label: 'Value / Short Metric (Optional)' },
+        { name: 'note', type: 'textarea', required: true, label: 'Observation / Note' },
+      ],
+    },
+    {
+      name: 'formulaComparison',
+      type: 'array',
+      label: 'Formula Comparison Rows',
+      admin: {
+        description: 'Comparison table rows shown inside "Which LOVIXA Formula Fits Your Hair Goal?"',
+      },
+      fields: [
+        {
+          name: 'product',
+          type: 'relationship',
+          relationTo: 'products',
+          label: 'Linked Product (Optional)',
+        },
+        { name: 'formulaName', type: 'text', required: true, label: 'Formula Label (e.g. Shampoo (200ml))' },
+        { name: 'slug', type: 'text', label: 'Product Slug (Used when Linked Product not set)' },
+        { name: 'bestFor', type: 'text', required: true, label: 'Best For' },
+        { name: 'cadence', type: 'text', required: true, label: 'Cadence' },
+        { name: 'isHighlighted', type: 'checkbox', label: 'Highlight Row', defaultValue: false },
       ],
     },
     {

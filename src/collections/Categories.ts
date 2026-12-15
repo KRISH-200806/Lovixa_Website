@@ -1,4 +1,6 @@
 import type { CollectionConfig } from 'payload'
+import { docTag, listTag } from '@/lib/cms/cache-tags'
+import { stripSystemFieldsBeforeOperation } from '@/hooks/stripSystemFields'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
@@ -13,24 +15,38 @@ export const Categories: CollectionConfig = {
     delete: ({ req: { user } }) => Boolean(user && user.role === 'admin'),
   },
   hooks: {
+    beforeOperation: [stripSystemFieldsBeforeOperation],
     afterChange: [
-      async () => {
+      async ({ doc, previousDoc, req }) => {
         try {
           const { clearStorefrontCache } = await import('@/lib/cms/products')
           clearStorefrontCache()
         } catch {}
+        if (req?.context?.skipRevalidate) return doc
         try {
           const { revalidatePath, revalidateTag } = await import('next/cache')
           revalidatePath('/')
           revalidatePath('/products')
           revalidatePath('/collections')
           revalidatePath('/sitemap.xml')
+          revalidatePath('/llms.txt')
+          if (doc?.slug) {
+            revalidatePath(`/collections/${doc.slug}`)
+            revalidateTag(docTag('categories', String(doc.slug)))
+          }
+          if (previousDoc?.slug && previousDoc.slug !== doc?.slug) {
+            revalidatePath(`/collections/${previousDoc.slug}`)
+            revalidateTag(docTag('categories', String(previousDoc.slug)))
+          }
           revalidateTag('categories')
+          revalidateTag(listTag('categories'))
+          revalidateTag('cms-storefront')
         } catch {}
+        return doc
       },
     ],
     afterDelete: [
-      async () => {
+      async ({ doc }) => {
         try {
           const { clearStorefrontCache } = await import('@/lib/cms/products')
           clearStorefrontCache()
@@ -41,8 +57,16 @@ export const Categories: CollectionConfig = {
           revalidatePath('/products')
           revalidatePath('/collections')
           revalidatePath('/sitemap.xml')
+          revalidatePath('/llms.txt')
+          if (doc?.slug) {
+            revalidatePath(`/collections/${doc.slug}`)
+            revalidateTag(docTag('categories', String(doc.slug)))
+          }
           revalidateTag('categories')
+          revalidateTag(listTag('categories'))
+          revalidateTag('cms-storefront')
         } catch {}
+        return doc
       },
     ],
   },
@@ -51,6 +75,16 @@ export const Categories: CollectionConfig = {
       name: 'name',
       type: 'text',
       required: true,
+    },
+    {
+      name: 'highlightTitle',
+      type: 'text',
+      label: 'Hero Highlight Subtitle',
+      defaultValue: 'Thoughtfully Formulated Rituals',
+      admin: {
+        placeholder: 'e.g. Thoughtfully Formulated Rituals',
+        description: 'Italic highlight subtitle rendered below the category name on /collections/[slug].',
+      },
     },
     {
       name: 'slug',

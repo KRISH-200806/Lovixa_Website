@@ -100,9 +100,28 @@ const TRUST_PILLARS = [
   },
 ]
 
-import type { StorefrontHeroSlide } from '@/lib/cms/products'
+import type {
+  StorefrontHeroSlide,
+  StorefrontHeroTrustPillar,
+} from '@/lib/cms/products'
+import { isValidCmsHref } from '@/lib/cms/validate-link'
 
-export function LovixaHero({ slides }: { slides?: StorefrontHeroSlide[] }) {
+const TRUST_PILLAR_ICON_MAP = {
+  leaf: Leaf,
+  shield: ShieldCheck,
+  droplets: Droplets,
+  truck: Truck,
+  rotate: RotateCcw,
+  sparkles: Sparkles,
+} as const
+
+export function LovixaHero({
+  slides,
+  trustPillars,
+}: {
+  slides?: StorefrontHeroSlide[]
+  trustPillars?: StorefrontHeroTrustPillar[]
+}) {
   const activeSlides: BannerSlide[] =
     slides && slides.length > 0
       ? slides.map((s, idx) => ({
@@ -112,13 +131,23 @@ export function LovixaHero({ slides }: { slides?: StorefrontHeroSlide[] }) {
           highlight: s.highlightHeading || 'THOUGHTFUL CARE.',
           subtitle: s.subheading || 'Enriched with Rosemary, Eucalyptus & Cold-Pressed Botanical Oils.',
           primaryCtaText: s.ctaText || 'SHOP COLLECTION',
-          primaryCtaLink: s.ctaLink || '/products',
+          primaryCtaLink: s.ctaLink && isValidCmsHref(s.ctaLink) ? s.ctaLink : '/products',
           secondaryCtaText: s.secondaryCtaText || 'EXPLORE RITUAL',
-          secondaryCtaLink: s.secondaryCtaLink || '/about',
+          secondaryCtaLink:
+            s.secondaryCtaLink && isValidCmsHref(s.secondaryCtaLink) ? s.secondaryCtaLink : '/about',
           image: s.image || s.imageUrl || '/images/lovixa-hero-banner-products.jpg',
           badgeText: s.badge || '100% AYURVEDIC • SULFATE & PARABEN FREE',
         }))
       : HERO_SLIDES
+
+  const activeTrustPillars =
+    trustPillars && trustPillars.length > 0
+      ? trustPillars.map((pillar) => ({
+          icon: TRUST_PILLAR_ICON_MAP[pillar.iconType || 'leaf'] || Leaf,
+          title: pillar.title,
+          desc: pillar.desc,
+        }))
+      : TRUST_PILLARS
 
   const [current, setCurrent] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
@@ -265,7 +294,7 @@ export function LovixaHero({ slides }: { slides?: StorefrontHeroSlide[] }) {
       <div className="bg-[#FBF6F8] text-[#2B1822] border-y border-[#E8C4D4]/50 py-4 sm:py-5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6 items-center">
-            {TRUST_PILLARS.map((pillar, idx) => {
+            {activeTrustPillars.map((pillar, idx) => {
               const Icon = pillar.icon
               return (
                 <div key={idx} className="flex items-center gap-3">

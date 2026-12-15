@@ -13,7 +13,8 @@ import {
   Grid2X2,
   Grid3X3,
 } from 'lucide-react'
-import type { StorefrontProduct } from '@/lib/cms/products'
+import type { StorefrontCategory, StorefrontProduct } from '@/lib/cms/products'
+import { extractCategoryFilterFacets } from '@/lib/cms/catalog-facets'
 
 interface FilterState {
   searchQuery: string
@@ -24,32 +25,14 @@ interface FilterState {
   maxPrice: number
 }
 
-const CONCERN_OPTIONS = [
-  'Hair Fall Control',
-  'Dandruff & Flake Relief',
-  'Dry & Frizzy Hair',
-  'Daily Gentle Cleansing',
-  'Root Nourishment',
-]
-
-const HAIR_TYPE_OPTIONS = [
-  'All Hair Types',
-  'Dry & Damaged Hair',
-  'Thinning & Weak Roots',
-  'Color & Chemically Treated',
-]
-
-const FORMAT_OPTIONS = [
-  'Botanical Shampoo',
-  'Nourishing Hair Oil',
-  'Hair Care Combo Set',
-]
-
 export function ProductsCatalog({
   initialProducts,
+  categories,
 }: {
   initialProducts: StorefrontProduct[]
+  categories?: StorefrontCategory[]
 }) {
+  const facets = useMemo(() => extractCategoryFilterFacets(categories), [categories])
   const searchParams = useSearchParams()
   const initialCategory = searchParams?.get('category')
   const initialConcern = searchParams?.get('concern')
@@ -147,8 +130,16 @@ export function ProductsCatalog({
 
         // Concern filter
         if (filters.concerns.length > 0) {
+          const productConcerns = Array.isArray(p.categoryAttributes)
+            ? p.categoryAttributes
+                .filter((a) => a.attributeKey === 'concern')
+                .map((a) => a.value.toLowerCase())
+            : []
           const matchesAnyConcern = filters.concerns.some((c) => {
             const lc = c.toLowerCase()
+            if (productConcerns.length > 0) {
+              return productConcerns.includes(lc)
+            }
             const title = p.title.toLowerCase()
             const desc = (p.shortDescription || '').toLowerCase()
             const slug = p.slug.toLowerCase()
@@ -175,7 +166,15 @@ export function ProductsCatalog({
 
         // Format filter
         if (filters.formats.length > 0) {
+          const productFormats = Array.isArray(p.categoryAttributes)
+            ? p.categoryAttributes
+                .filter((a) => a.attributeKey === 'product-type' || a.attributeKey === 'format')
+                .map((a) => a.value.toLowerCase())
+            : []
           const matchesAnyFormat = filters.formats.some((f) => {
+            if (productFormats.length > 0) {
+              return productFormats.includes(f.toLowerCase())
+            }
             const title = p.title.toLowerCase()
             const slug = p.slug.toLowerCase()
             if (f === 'Botanical Shampoo') return title.includes('shampoo') || slug.includes('shampoo')
@@ -188,8 +187,16 @@ export function ProductsCatalog({
 
         // Hair Type filter
         if (filters.hairTypes.length > 0) {
+          const productHairTypes = Array.isArray(p.categoryAttributes)
+            ? p.categoryAttributes
+                .filter((a) => a.attributeKey === 'hair-type')
+                .map((a) => a.value.toLowerCase())
+            : []
           // All LOVIXA formulations are universally suited for all hair types and specifically enriched for damaged/thinning hair
           const matchesHairType = filters.hairTypes.some((ht) => {
+            if (productHairTypes.length > 0) {
+              return productHairTypes.includes(ht.toLowerCase())
+            }
             if (ht === 'All Hair Types') return true
             if (ht === 'Dry & Damaged Hair') return true
             if (ht === 'Thinning & Weak Roots') return true
@@ -372,7 +379,7 @@ export function ProductsCatalog({
                     Reset
                   </button>
                 </div>
-                {CONCERN_OPTIONS.map((c) => (
+                {facets.concernOptions.map((c) => (
                   <label key={c} className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
@@ -411,7 +418,7 @@ export function ProductsCatalog({
                     Reset
                   </button>
                 </div>
-                {HAIR_TYPE_OPTIONS.map((ht) => (
+                {facets.hairTypeOptions.map((ht) => (
                   <label key={ht} className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
@@ -450,7 +457,7 @@ export function ProductsCatalog({
                     Reset
                   </button>
                 </div>
-                {FORMAT_OPTIONS.map((f) => (
+                {facets.formatOptions.map((f) => (
                   <label key={f} className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
@@ -635,7 +642,7 @@ export function ProductsCatalog({
                 <span className="text-xs font-bold uppercase text-[#2B1822] block">
                   Product Type
                 </span>
-                {FORMAT_OPTIONS.map((f) => (
+                {facets.formatOptions.map((f) => (
                   <label key={f} className="flex items-center gap-2 text-xs cursor-pointer">
                     <input
                       type="checkbox"
@@ -653,7 +660,7 @@ export function ProductsCatalog({
                 <span className="text-xs font-bold uppercase text-[#2B1822] block">
                   Hair Concern
                 </span>
-                {CONCERN_OPTIONS.map((c) => (
+                {facets.concernOptions.map((c) => (
                   <label key={c} className="flex items-center gap-2 text-xs cursor-pointer">
                     <input
                       type="checkbox"

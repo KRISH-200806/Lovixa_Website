@@ -120,7 +120,7 @@ export default async function CategoryPage({
         breadcrumbs={breadcrumbs}
         badge={category.badge || 'LOVIXA BOTANICAL'}
         title={category.name}
-        highlightTitle="Thoughtfully Formulated Rituals"
+        highlightTitle={category.highlightTitle || 'Thoughtfully Formulated Rituals'}
         subtitle={category.description || 'Gentle botanical formulations inspired by nature and backed by wellness science.'}
         imageSrc={category.image || '/images/lovixa-hero-banner-products.jpg'}
         imageAlt={`LOVIXA ${category.name}`}
@@ -158,7 +158,7 @@ export default async function CategoryPage({
 
       {/* Dynamic Products Catalog */}
       <Suspense fallback={<ProductsCatalogSkeleton showBanner={false} />}>
-        <ProductsCatalog initialProducts={products} />
+        <ProductsCatalog initialProducts={products} categories={allCategories} />
       </Suspense>
     </div>
   )

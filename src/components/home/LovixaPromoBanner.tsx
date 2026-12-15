@@ -40,7 +40,8 @@ export function LovixaPromoBanner({ data }: Props) {
   const discountTag = data?.discountTag || 'Save 21%'
   const ctaText = data?.ctaText || 'ADD COMPLETE DUO TO BAG'
   const image = data?.image || '/images/lovixa-duo.jpg'
-  const shippingText = 'Pan-India Express Dispatch'
+  const shippingText =
+    data?.freeShippingText || data?.shippingText || 'Pan-India Express Dispatch'
   const trustText = data?.trustText || '100% Authentic Ayurvedic'
 
   const duoProduct = {
