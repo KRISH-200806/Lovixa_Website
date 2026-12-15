@@ -1,7 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { BlockRenderer } from '@/components/blocks/BlockRenderer'
-import { LivePreviewBlocks } from '@/components/blocks/LivePreviewBlocks'
+import { CmsPageShell } from '@/components/blocks/CmsPageShell'
 import { buildAboutLayoutFromLegacy } from '@/lib/cms/about-migration'
 import { getPageBySlug } from '@/lib/cms/pages'
 import { isVerifiedAdminDraftPreview } from '@/lib/cms/preview'
@@ -64,33 +62,13 @@ export default async function AboutPage() {
   ])
 
   return (
-    <div className="bg-[#FBF6F8] min-h-screen text-[#2B1822]">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutPageJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }}
-      />
-      {isDraftPreview && (
-        <div className="bg-[#6B2D5C] text-white text-xs py-2 px-4 flex items-center justify-center gap-4 font-sans">
-          <span>
-            Draft Preview Mode ({page?._status === 'draft' ? 'Unpublished Draft' : 'Live View'})
-          </span>
-          <Link
-            href="/api/exit-preview?redirect=/about"
-            className="underline font-bold hover:text-[#E8C4D4]"
-          >
-            Exit Preview
-          </Link>
-        </div>
-      )}
-      {isDraftPreview ? (
-        <LivePreviewBlocks initialBlocks={blocks} pageTitle={page?.title} />
-      ) : (
-        <BlockRenderer blocks={blocks} pageTitle={page?.title} />
-      )}
-    </div>
+    <CmsPageShell
+      blocks={blocks}
+      pageTitle={page?.title}
+      pageStatus={page?._status}
+      isDraftPreview={isDraftPreview}
+      previewRedirectPath="/about"
+      jsonLdScripts={[aboutPageJsonLd, breadcrumbsJsonLd]}
+    />
   )
 }

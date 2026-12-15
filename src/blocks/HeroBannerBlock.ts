@@ -64,6 +64,20 @@ export const HeroBannerBlock: Block = {
       },
     },
     {
+      name: 'parentBreadcrumbLabel',
+      type: 'text',
+      localized: true,
+      label: 'Parent Breadcrumb Label (Optional)',
+      admin: {
+        placeholder: 'e.g. Help & Support',
+      },
+    },
+    cmsLinkField({
+      name: 'parentBreadcrumbLink',
+      label: 'Parent Breadcrumb Link (Optional)',
+      placeholder: '/contact',
+    }),
+    {
       name: 'image',
       type: 'upload',
       relationTo: 'media',

@@ -1,13 +1,13 @@
 import React from 'react'
 import Link from 'next/link'
 import { CompatImage as Image } from '@/components/common/CompatImage'
-import { ArrowRight, Award, Heart, Leaf, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowRight, Award, Heart, Leaf, Mail, ShieldCheck, Sparkles } from 'lucide-react'
 import { RichText } from '@payloadcms/richtext-lexical/react'
-import { PageHeaderBanner } from '@/components/common/PageHeaderBanner'
+import { PageHeaderBanner, type BreadcrumbItem } from '@/components/common/PageHeaderBanner'
 import { PolicyNavigation } from '@/components/common/PolicyNavigation'
 import { JoinLovixaFamily } from '@/components/common/JoinLovixaFamily'
 import { ContactFormClient } from '@/components/forms/ContactFormClient'
-import { FaqAccordionBlockView } from '@/components/blocks/FaqAccordionBlockView'
+import { FaqAccordionBlockView, type FaqCategoryTab } from '@/components/blocks/FaqAccordionBlockView'
 import { hasRichTextContent, type PageBlockData, type PageDocument } from '@/lib/cms/pages-utils'
 import { isValidCmsHref } from '@/lib/cms/validate-link'
 
@@ -58,6 +58,17 @@ function renderSingleBlock(block: PageBlockData, idx: number, pageTitle?: string
     case 'heroBanner': {
       const title = asString(block.title) || pageTitle || 'LOVIXA COSMETIC'
       const breadcrumbLabel = asString(block.breadcrumbLabel) || title
+      const parentBreadcrumbLabel = asString(block.parentBreadcrumbLabel)
+      const parentBreadcrumbLink = asString(block.parentBreadcrumbLink)
+      const breadcrumbs: BreadcrumbItem[] = parentBreadcrumbLabel
+        ? [
+            {
+              label: parentBreadcrumbLabel,
+              ...(parentBreadcrumbLink ? { href: safeHref(parentBreadcrumbLink, '/') } : {}),
+            },
+            { label: breadcrumbLabel },
+          ]
+        : [{ label: breadcrumbLabel }]
       const imageSrc = resolveMediaSrc(block.image, block.imageUrl, '/images/lovixa-story.jpg')
       const imageAlt = asString(block.imageAlt) || title
       const primaryBtnText = asString(block.primaryButtonText)
@@ -66,7 +77,7 @@ function renderSingleBlock(block: PageBlockData, idx: number, pageTitle?: string
       return (
         <div key={key} id={anchorId} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
           <PageHeaderBanner
-            breadcrumbs={[{ label: breadcrumbLabel }]}
+            breadcrumbs={breadcrumbs}
             badge={asString(block.badge)}
             title={title}
             highlightTitle={asString(block.highlightTitle)}
@@ -404,37 +415,91 @@ function renderSingleBlock(block: PageBlockData, idx: number, pageTitle?: string
 
     case 'policySections': {
       const sections = Array.isArray(block.sections) ? block.sections : []
-      if (sections.length === 0) return null
       const heading = asString(block.heading)
       const lastUpdated = asString(block.lastUpdated)
+      const showPolicyNav = block.showPolicyNavigation === true
+      const variant =
+        block.variant === 'cards' ? 'cards' : block.variant === 'accent' ? 'accent' : 'clean'
+
+      if (sections.length === 0 && !lastUpdated && !heading && !showPolicyNav) {
+        return null
+      }
+
+      if (variant === 'cards') {
+        return (
+          <section key={key} id={anchorId} className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+            {lastUpdated && (
+              <div className="border-b border-[#E8C4D4]/60 pb-4">
+                <p className="text-xs text-[#2B1822]/60 font-sans">Last Updated: {lastUpdated}</p>
+              </div>
+            )}
+            {heading && (
+              <h2 className="text-2xl font-sans font-bold text-[#2B1822]">{heading}</h2>
+            )}
+            {sections.map((sec, sIdx) => {
+              const record = (sec || {}) as Record<string, unknown>
+              const secHeading = asString(record.heading) || ''
+              const secContent = asString(record.content) || ''
+              return (
+                <div
+                  key={asString(record.id) || secHeading || sIdx}
+                  className="bg-white rounded-2xl border border-[#E8C4D4]/60 p-6 sm:p-8 space-y-3 shadow-2xs"
+                >
+                  <h3 className="text-xl font-sans font-bold text-[#2B1822]">{secHeading}</h3>
+                  <div className="text-sm sm:text-base text-[#2B1822]/75 whitespace-pre-line leading-relaxed font-sans">
+                    {secContent}
+                  </div>
+                </div>
+              )
+            })}
+            {showPolicyNav && <PolicyNavigation />}
+          </section>
+        )
+      }
 
       return (
-        <section key={key} id={anchorId} className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <section key={key} id={anchorId} className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 pt-2 pb-10">
           {lastUpdated && (
-            <div className="border-b border-[#E8C4D4]/60 pb-4">
-              <p className="text-xs text-[#2B1822]/60 font-sans">Last Updated: {lastUpdated}</p>
+            <div className="space-y-1 border-b border-[#E8C4D4]/60 pb-6">
+              <p className="text-xs text-[#2B1822]/60 font-sans">
+                Last Updated: {lastUpdated}
+              </p>
             </div>
           )}
           {heading && (
             <h2 className="text-2xl font-sans font-bold text-[#2B1822]">{heading}</h2>
           )}
-          {sections.map((sec, sIdx) => {
-            const record = (sec || {}) as Record<string, unknown>
-            const secHeading = asString(record.heading) || ''
-            const secContent = asString(record.content) || ''
-            return (
-              <div
-                key={asString(record.id) || secHeading || sIdx}
-                className="bg-white rounded-2xl border border-[#E8C4D4]/60 p-6 sm:p-8 space-y-3 shadow-2xs"
-              >
-                <h3 className="text-xl font-sans font-bold text-[#2B1822]">{secHeading}</h3>
-                <div className="text-sm sm:text-base text-[#2B1822]/75 whitespace-pre-line leading-relaxed font-sans">
-                  {secContent}
-                </div>
-              </div>
-            )
-          })}
-          {block.showPolicyNavigation === true && <PolicyNavigation />}
+          {sections.length > 0 && (
+            <div className="space-y-8 text-sm sm:text-base text-[#2B1822]/80 leading-relaxed font-sans">
+              {sections.map((sec, sIdx) => {
+                const record = (sec || {}) as Record<string, unknown>
+                const secHeading = asString(record.heading) || ''
+                const secContent = asString(record.content) || ''
+                if (variant === 'accent') {
+                  return (
+                    <section key={asString(record.id) || secHeading || sIdx} className="space-y-3">
+                      <h2 className="text-lg sm:text-xl font-sans font-bold text-[#2B1822] flex items-baseline gap-2">
+                        <span className="w-2 h-2 rounded-full bg-[#6B2D5C] shrink-0" />
+                        <span>{secHeading}</span>
+                      </h2>
+                      <p className="whitespace-pre-line leading-relaxed text-[#2B1822]/75 pl-4 sm:pl-5 border-l-2 border-[#E8C4D4]/40 font-sans">
+                        {secContent}
+                      </p>
+                    </section>
+                  )
+                }
+                return (
+                  <section key={asString(record.id) || secHeading || sIdx} className="space-y-3">
+                    <h2 className="text-xl font-sans font-bold text-[#2B1822]">{secHeading}</h2>
+                    <div className="space-y-2 text-[#2B1822]/75 whitespace-pre-line">
+                      {secContent}
+                    </div>
+                  </section>
+                )
+              })}
+            </div>
+          )}
+          {showPolicyNav && <PolicyNavigation />}
         </section>
       )
     }
@@ -451,6 +516,16 @@ function renderSingleBlock(block: PageBlockData, idx: number, pageTitle?: string
           category: asString(record.category) || 'all',
         }
       })
+      const categories: FaqCategoryTab[] | undefined = Array.isArray(block.categories)
+        ? block.categories
+            .map((c) => {
+              const rec = (c || {}) as Record<string, unknown>
+              const value = asString(rec.value)
+              const label = asString(rec.label)
+              return value && label ? { value, label } : null
+            })
+            .filter((x): x is FaqCategoryTab => Boolean(x))
+        : undefined
 
       return (
         <FaqAccordionBlockView
@@ -460,6 +535,7 @@ function renderSingleBlock(block: PageBlockData, idx: number, pageTitle?: string
           heading={asString(block.heading)}
           subtitle={asString(block.subtitle)}
           enableCategoryFilter={block.enableCategoryFilter !== false}
+          categories={categories}
           items={normalizedItems}
         />
       )
@@ -479,17 +555,38 @@ function renderSingleBlock(block: PageBlockData, idx: number, pageTitle?: string
           whatsappNumber: asString(block.whatsappNumber),
           introSubtitle: asString(block.introSubtitle),
           socialLinks: Array.isArray(block.socialLinks)
-            ? (block.socialLinks as PageDocument['contactInfo'] extends infer T
-                ? T extends { socialLinks?: infer S }
-                  ? S
-                  : never
-                : never)
+            ? (block.socialLinks as NonNullable<PageDocument['contactInfo']>['socialLinks'])
             : undefined,
         },
       }
       return (
         <div key={key} id={anchorId}>
-          <ContactFormClient page={syntheticPage} />
+          <ContactFormClient
+            page={syntheticPage}
+            showHeaderBanner={false}
+            showNewsletter={false}
+            sectionConfig={{
+              heading: asString(block.heading),
+              submitButtonLabel: asString(block.submitButtonLabel),
+              introSubtitle: asString(block.introSubtitle),
+              phone: asString(block.phone),
+              supportHours: asString(block.supportHours),
+              email: asString(block.email),
+              emailNote: asString(block.emailNote),
+              address: asString(block.address),
+              whatsappNumber: asString(block.whatsappNumber),
+              whatsappCardHeading: asString(block.whatsappCardHeading),
+              whatsappCardSubtitle: asString(block.whatsappCardSubtitle),
+              whatsappButtonLabel: asString(block.whatsappButtonLabel),
+              mapEyebrow: asString(block.mapEyebrow),
+              mapHeading: asString(block.mapHeading),
+              mapButtonLabel: asString(block.mapButtonLabel),
+              showcaseImage: block.showcaseImage,
+              showcaseImageUrl: asString(block.showcaseImageUrl),
+              showcaseImageAlt: asString(block.showcaseImageAlt),
+              socialLinks: syntheticPage.contactInfo?.socialLinks,
+            }}
+          />
         </div>
       )
     }
@@ -557,7 +654,58 @@ function renderSingleBlock(block: PageBlockData, idx: number, pageTitle?: string
       const heading = asString(block.heading)
       const subtitle = asString(block.subtitle)
       const buttonText = asString(block.buttonText) || 'Contact Concierge'
+      const buttonLink = safeHref(block.buttonLink, '/contact')
       const secondaryButtonText = asString(block.secondaryButtonText)
+      const isCompact = block.variant === 'compact'
+      const showPolicyNav = block.showPolicyNavigation === true
+
+      if (isCompact) {
+        const isMailLink = buttonLink.startsWith('mailto:')
+        return (
+          <section key={key} id={anchorId} className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-10 space-y-10">
+            <div className="p-8 sm:p-10 rounded-3xl bg-[#E8C4D4]/25 border border-[#E8C4D4]/70 text-center space-y-4">
+              {badge && (
+                <span className="text-xs uppercase tracking-widest text-[#6B2D5C] font-bold font-sans">
+                  {badge}
+                </span>
+              )}
+              {heading && (
+                <h3 className="font-sans font-bold text-xl sm:text-2xl text-[#2B1822]">
+                  {heading}
+                </h3>
+              )}
+              {subtitle && (
+                <p className="text-xs sm:text-sm text-[#2B1822]/75 font-sans max-w-md mx-auto">
+                  {subtitle}
+                </p>
+              )}
+              <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+                {isMailLink ? (
+                  <a href={buttonLink} className="btn-primary !py-2.5 !px-6">
+                    <Mail className="w-4 h-4 text-[#E8C4D4]" />
+                    <span>{buttonText}</span>
+                  </a>
+                ) : (
+                  <Link href={buttonLink} prefetch={true} scroll={true} className="btn-primary !py-2.5 !px-6">
+                    <span>{buttonText}</span>
+                  </Link>
+                )}
+                {secondaryButtonText && (
+                  <Link
+                    href={safeHref(block.secondaryButtonLink, '/contact')}
+                    prefetch={true}
+                    scroll={true}
+                    className="btn-secondary !py-2.5 !px-6"
+                  >
+                    <span>{secondaryButtonText}</span>
+                  </Link>
+                )}
+              </div>
+            </div>
+            {showPolicyNav && <PolicyNavigation />}
+          </section>
+        )
+      }
 
       return (
         <section key={key} id={anchorId} className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 sm:pb-28 text-center">
@@ -579,7 +727,7 @@ function renderSingleBlock(block: PageBlockData, idx: number, pageTitle?: string
             )}
             <div className="flex flex-wrap items-center justify-center gap-4">
               <Link
-                href={safeHref(block.buttonLink, '/contact')}
+                href={buttonLink}
                 prefetch={true}
                 scroll={true}
                 className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#6B2D5C] hover:bg-[#562349] text-white text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors shadow-sm font-sans"
@@ -599,6 +747,11 @@ function renderSingleBlock(block: PageBlockData, idx: number, pageTitle?: string
               )}
             </div>
           </div>
+          {showPolicyNav && (
+            <div className="text-left mt-10">
+              <PolicyNavigation />
+            </div>
+          )}
         </section>
       )
     }

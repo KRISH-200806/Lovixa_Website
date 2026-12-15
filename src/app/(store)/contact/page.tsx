@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
+import { CmsPageShell } from '@/components/blocks/CmsPageShell'
+import { buildContactLayoutFromLegacy } from '@/lib/cms/pages-migration'
 import { getPageBySlug } from '@/lib/cms/pages'
+import { isVerifiedAdminDraftPreview } from '@/lib/cms/preview'
 import { getStorefrontSEOSettings } from '@/lib/cms/products'
-import { ContactFormClient } from '@/components/forms/ContactFormClient'
 import { buildPageMetadata } from '@/lib/seo-meta'
 import { generateBreadcrumbJsonLd, generateWebPageJsonLd } from '@/lib/seo/schema'
 
@@ -9,7 +11,7 @@ export const revalidate = 300
 
 export async function generateMetadata(): Promise<Metadata> {
   const [page, seoSettings] = await Promise.all([
-    getPageBySlug('contact'),
+    getPageBySlug('contact', { draft: false }),
     getStorefrontSEOSettings(),
   ])
 
@@ -36,7 +38,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const page = await getPageBySlug('contact')
+  const isDraftPreview = await isVerifiedAdminDraftPreview()
+  const page = await getPageBySlug('contact', { draft: isDraftPreview })
+
+  const blocks =
+    Array.isArray(page?.layout) && page.layout.length > 0
+      ? page.layout
+      : buildContactLayoutFromLegacy(page)
 
   const contactJsonLd = generateWebPageJsonLd({
     name: page?.title || 'Contact Us — LOVIXA COSMETIC',
@@ -54,16 +62,13 @@ export default async function ContactPage() {
   ])
 
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(contactJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }}
-      />
-      <ContactFormClient page={page} />
-    </>
+    <CmsPageShell
+      blocks={blocks}
+      pageTitle={page?.title}
+      pageStatus={page?._status}
+      isDraftPreview={isDraftPreview}
+      previewRedirectPath="/contact"
+      jsonLdScripts={[contactJsonLd, breadcrumbsJsonLd]}
+    />
   )
 }

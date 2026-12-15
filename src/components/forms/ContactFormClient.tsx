@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import Image from 'next/image'
+import React, { useState } from 'react'
+import { CompatImage as Image } from '@/components/common/CompatImage'
 import {
   PhoneCall,
   Mail,
@@ -50,11 +50,41 @@ function LinkedInIcon({ className = 'w-5 h-5' }: { className?: string }) {
 
 import { useStoreSettings } from '@/components/providers/StoreSettingsProvider'
 
-interface ContactFormClientProps {
-  page: PageDocument | null
+export interface ContactSectionConfig {
+  heading?: string
+  submitButtonLabel?: string
+  introSubtitle?: string
+  phone?: string
+  supportHours?: string
+  email?: string
+  emailNote?: string
+  address?: string
+  whatsappNumber?: string
+  whatsappCardHeading?: string
+  whatsappCardSubtitle?: string
+  whatsappButtonLabel?: string
+  mapEyebrow?: string
+  mapHeading?: string
+  mapButtonLabel?: string
+  showcaseImage?: any
+  showcaseImageUrl?: string
+  showcaseImageAlt?: string
+  socialLinks?: NonNullable<PageDocument['contactInfo']>['socialLinks']
 }
 
-export function ContactFormClient({ page }: ContactFormClientProps) {
+interface ContactFormClientProps {
+  page: PageDocument | null
+  showHeaderBanner?: boolean
+  showNewsletter?: boolean
+  sectionConfig?: ContactSectionConfig
+}
+
+export function ContactFormClient({
+  page,
+  showHeaderBanner = true,
+  showNewsletter = true,
+  sectionConfig,
+}: ContactFormClientProps) {
   const storeSettings = useStoreSettings()
   const [formData, setFormData] = useState({
     name: '',
@@ -68,13 +98,27 @@ export function ContactFormClient({ page }: ContactFormClientProps) {
 
   const info = page?.contactInfo
 
-  const phone = info?.phone || storeSettings?.contact?.phone || '+91 97124 60509'
-  const supportHours = info?.supportHours || storeSettings?.contact?.supportHours || 'Mon - Sat: 10:00 AM – 6:00 PM'
-  const email = info?.email || storeSettings?.contact?.email || 'lovixacosmetic@gmail.com'
-  const emailNote = info?.emailNote || 'Dedicated support within 24 business hours'
-  const address = info?.address || storeSettings?.contact?.address || 'Yogi Chowk Rd, Jai Bhawani Society, Punagam, Varachha, Surat, Gujarat 395011'
-  const whatsappNumber = info?.whatsappNumber || storeSettings?.contact?.whatsappNumber || storeSettings?.whatsappCheckout?.businessNumber || '919712460509'
-  const introSubtitle = info?.introSubtitle || 'Fill the form below and one of our concierge team members will respond within 24 business hours to assist you with your routine or order inquiries.'
+  const phone = sectionConfig?.phone || info?.phone || storeSettings?.contact?.phone || '+91 97124 60509'
+  const supportHours = sectionConfig?.supportHours || info?.supportHours || storeSettings?.contact?.supportHours || 'Mon - Sat: 10:00 AM – 6:00 PM'
+  const email = sectionConfig?.email || info?.email || storeSettings?.contact?.email || 'lovixacosmetic@gmail.com'
+  const emailNote = sectionConfig?.emailNote || info?.emailNote || 'Dedicated support within 24 business hours'
+  const address = sectionConfig?.address || info?.address || storeSettings?.contact?.address || 'Yogi Chowk Rd, Jai Bhawani Society, Punagam, Varachha, Surat, Gujarat 395011'
+  const whatsappNumber = sectionConfig?.whatsappNumber || info?.whatsappNumber || storeSettings?.contact?.whatsappNumber || storeSettings?.whatsappCheckout?.businessNumber || '919712460509'
+  const introSubtitle = sectionConfig?.introSubtitle || info?.introSubtitle || 'Fill the form below and one of our concierge team members will respond within 24 business hours to assist you with your routine or order inquiries.'
+  const formHeading = sectionConfig?.heading || 'Send Us A Message'
+  const submitButtonLabel = sectionConfig?.submitButtonLabel || 'Submit Message'
+  const whatsappCardHeading = sectionConfig?.whatsappCardHeading || 'Direct WhatsApp Concierge'
+  const whatsappCardSubtitle = sectionConfig?.whatsappCardSubtitle || 'Quick assistance with order status, product routines, or dispatch inquiries.'
+  const whatsappButtonLabel = sectionConfig?.whatsappButtonLabel || 'Chat Now'
+  const mapEyebrow = sectionConfig?.mapEyebrow || 'OUR REGISTERED LOCATION'
+  const mapHeading = sectionConfig?.mapHeading || 'Find LOVIXA in Surat, Gujarat'
+  const mapButtonLabel = sectionConfig?.mapButtonLabel || 'Get Directions'
+  const showcaseImg =
+    (typeof sectionConfig?.showcaseImage === 'object' && sectionConfig?.showcaseImage?.url) ||
+    sectionConfig?.showcaseImageUrl ||
+    '/images/contact-us-image.webp'
+  const showcaseImgAlt = sectionConfig?.showcaseImageAlt || 'LOVIXA Customer Concierge & Assistance'
+  const socialLinks = sectionConfig?.socialLinks || info?.socialLinks
   const mapEmbedUrl = storeSettings?.contact?.googleMapsEmbedUrl || 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3719.8665389657434!2d72.8722421!3d21.2064114!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be04f4a33190899%3A0xe54911ba8e3cf344!2sYogi%20Chowk%20Rd%2C%20Surat%2C%20Gujarat!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin'
   const mapShareLink = storeSettings?.contact?.googleMapsShareLink || 'https://maps.google.com/?q=Yogi+Chowk+Surat+Gujarat'
 
@@ -111,25 +155,27 @@ export function ContactFormClient({ page }: ContactFormClientProps) {
   }
 
   return (
-    <div className="bg-[#FBF6F8] min-h-screen text-[#2B1822]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
-        <PageHeaderBanner
-          breadcrumbs={[
-            { label: 'Help & Support', href: '/faq' },
-            { label: 'Contact Us' },
-          ]}
-          badge={page?.badge || 'GET IN TOUCH'}
-          title={page?.title || "We're Here For You,"}
-          highlightTitle={page?.highlightTitle || 'Connect with LOVIXA Concierge'}
-          subtitle={
-            page?.subtitle ||
-            'Have questions regarding your order, formulations, or rituals? Our dedicated beauty team is ready to assist.'
-          }
-          imageSrc={headerImg}
-          imageAlt={page?.title || 'Contact LOVIXA Support'}
-          priority
-        />
-      </div>
+    <div className={showHeaderBanner ? 'bg-[#FBF6F8] min-h-screen text-[#2B1822]' : 'bg-[#FBF6F8] text-[#2B1822]'}>
+      {showHeaderBanner && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+          <PageHeaderBanner
+            breadcrumbs={[
+              { label: 'Help & Support', href: '/faq' },
+              { label: 'Contact Us' },
+            ]}
+            badge={page?.badge || 'GET IN TOUCH'}
+            title={page?.title || "We're Here For You,"}
+            highlightTitle={page?.highlightTitle || 'Connect with LOVIXA Concierge'}
+            subtitle={
+              page?.subtitle ||
+              'Have questions regarding your order, formulations, or rituals? Our dedicated beauty team is ready to assist.'
+            }
+            imageSrc={headerImg}
+            imageAlt={page?.title || 'Contact LOVIXA Support'}
+            priority
+          />
+        </div>
+      )}
 
       {/* SUBHEADING & 3 CONTACT INFO CARDS */}
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-12">
@@ -200,8 +246,8 @@ export function ContactFormClient({ page }: ContactFormClientProps) {
 
         {/* Social Bar */}
         <div className="flex items-center justify-center gap-4 pt-2">
-          {info?.socialLinks && info.socialLinks.length > 0 ? (
-            info.socialLinks.map((s) => {
+          {socialLinks && socialLinks.length > 0 ? (
+            socialLinks.map((s) => {
               let Icon = InstagramIcon
               if (s.platform === 'facebook') Icon = FacebookIcon
               if (s.platform === 'youtube') Icon = YouTubeIcon
@@ -248,7 +294,7 @@ export function ContactFormClient({ page }: ContactFormClientProps) {
           {/* Form Box (6 cols) */}
           <div className="lg:col-span-6 bg-white rounded-2xl sm:rounded-3xl border border-[#E8C4D4]/60 p-6 sm:p-8 lg:p-10 shadow-xs">
             <h2 className="font-sans font-bold text-2xl sm:text-3xl text-[#2B1822] mb-6">
-              Send Us A Message
+              {formHeading}
             </h2>
 
             {submitted ? (
@@ -350,7 +396,7 @@ export function ContactFormClient({ page }: ContactFormClientProps) {
                   className="w-full py-3.5 rounded-full bg-[#6B2D5C] hover:bg-[#562349] text-white font-sans font-bold text-sm tracking-wide transition-all cursor-pointer shadow-sm active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-75"
                 >
                   {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                  <span>Submit Message</span>
+                  <span>{submitButtonLabel}</span>
                 </button>
               </form>
             )}
@@ -360,8 +406,8 @@ export function ContactFormClient({ page }: ContactFormClientProps) {
           <div className="lg:col-span-6 space-y-6">
             <div className="relative aspect-[1.1/1] sm:aspect-[1.2/1] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm border border-[#E8C4D4]/60">
               <Image
-                src="/images/contact-us-image.webp"
-                alt="LOVIXA Customer Concierge & Assistance"
+                src={showcaseImg}
+                alt={showcaseImgAlt}
                 fill
                 priority
                 className="object-cover"
@@ -374,10 +420,10 @@ export function ContactFormClient({ page }: ContactFormClientProps) {
               <div className="min-w-0">
                 <h4 className="font-sans font-bold text-xs uppercase tracking-wider text-[#6B2D5C] flex items-center gap-1.5">
                   <MessageCircle className="w-4 h-4 text-[#25D366]" />
-                  <span>Direct WhatsApp Concierge</span>
+                  <span>{whatsappCardHeading}</span>
                 </h4>
                 <p className="text-xs text-[#2B1822]/70 mt-1 font-sans">
-                  Quick assistance with order status, product routines, or dispatch inquiries.
+                  {whatsappCardSubtitle}
                 </p>
               </div>
               <a
@@ -386,7 +432,7 @@ export function ContactFormClient({ page }: ContactFormClientProps) {
                 rel="noopener noreferrer"
                 className="px-5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-bold tracking-wide transition-colors shrink-0 shadow-xs font-sans"
               >
-                Chat Now
+                {whatsappButtonLabel}
               </a>
             </div>
           </div>
@@ -399,10 +445,10 @@ export function ContactFormClient({ page }: ContactFormClientProps) {
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                   <span className="text-[11px] font-bold tracking-[0.2em] text-[#6B2D5C] uppercase font-sans">
-                    OUR REGISTERED LOCATION
+                    {mapEyebrow}
                   </span>
                   <h3 className="text-xl sm:text-2xl font-bold font-serif text-[#2B1822] mt-0.5">
-                    Find LOVIXA in Surat, Gujarat
+                    {mapHeading}
                   </h3>
                   <p className="text-xs sm:text-sm text-[#2B1822]/70 font-sans mt-1">
                     {address}
@@ -416,7 +462,7 @@ export function ContactFormClient({ page }: ContactFormClientProps) {
                     className="px-5 py-2.5 rounded-full bg-[#6B2D5C] hover:bg-[#562349] text-white text-xs font-bold tracking-wide transition-all shadow-xs shrink-0 font-sans flex items-center gap-1.5"
                   >
                     <MapPin className="w-3.5 h-3.5 text-[#E8C4D4]" />
-                    <span>Get Directions</span>
+                    <span>{mapButtonLabel}</span>
                   </a>
                 )}
               </div>
@@ -440,7 +486,7 @@ export function ContactFormClient({ page }: ContactFormClientProps) {
       </div>
 
       {/* JOIN THE LOVIXA FAMILY NEWSLETTER BANNER */}
-      <JoinLovixaFamily />
+      {showNewsletter && <JoinLovixaFamily />}
     </div>
   )
 }

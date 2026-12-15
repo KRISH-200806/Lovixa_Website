@@ -1,7 +1,10 @@
 import type { Metadata } from 'next'
-import { getPageBySlug } from '@/lib/cms/pages'
+import { CmsPageShell } from '@/components/blocks/CmsPageShell'
+import { DEFAULT_FAQS } from '@/lib/cms/faq-defaults'
+import { buildFaqLayoutFromLegacy } from '@/lib/cms/pages-migration'
+import { getPageBySlug, type FAQItem } from '@/lib/cms/pages'
+import { isVerifiedAdminDraftPreview } from '@/lib/cms/preview'
 import { getStorefrontSEOSettings } from '@/lib/cms/products'
-import { FAQClient, DEFAULT_FAQS } from '@/components/faq/FAQClient'
 import { buildPageMetadata } from '@/lib/seo-meta'
 import { generateBreadcrumbJsonLd, generateFaqJsonLd } from '@/lib/seo/schema'
 
@@ -9,7 +12,7 @@ export const revalidate = 300
 
 export async function generateMetadata(): Promise<Metadata> {
   const [page, seoSettings] = await Promise.all([
-    getPageBySlug('faq'),
+    getPageBySlug('faq', { draft: false }),
     getStorefrontSEOSettings(),
   ])
 
@@ -36,10 +39,21 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function FAQPage() {
-  const page = await getPageBySlug('faq')
+  const isDraftPreview = await isVerifiedAdminDraftPreview()
+  const page = await getPageBySlug('faq', { draft: isDraftPreview })
 
-  const faqItems =
-    page?.faqItems && page.faqItems.length > 0 ? page.faqItems : DEFAULT_FAQS
+  const blocks =
+    Array.isArray(page?.layout) && page.layout.length > 0
+      ? page.layout
+      : buildFaqLayoutFromLegacy(page)
+
+  const faqBlock = blocks.find((b) => b.blockType === 'faqAccordion')
+  const faqItems: FAQItem[] =
+    faqBlock && Array.isArray(faqBlock.items) && faqBlock.items.length > 0
+      ? (faqBlock.items as FAQItem[])
+      : page?.faqItems && page.faqItems.length > 0
+        ? page.faqItems
+        : DEFAULT_FAQS
 
   const faqSchema = generateFaqJsonLd(faqItems)
   const breadcrumbsJsonLd = generateBreadcrumbJsonLd([
@@ -48,16 +62,14 @@ export default async function FAQPage() {
   ])
 
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }}
-      />
-      <FAQClient page={page} />
-    </>
+    <CmsPageShell
+      blocks={blocks}
+      pageTitle={page?.title}
+      pageStatus={page?._status}
+      isDraftPreview={isDraftPreview}
+      previewRedirectPath="/faq"
+      jsonLdScripts={[faqSchema, breadcrumbsJsonLd]}
+      wrapperClassName="bg-[#FBF6F8] min-h-[75vh] py-6 sm:py-10 text-[#2B1822]"
+    />
   )
 }

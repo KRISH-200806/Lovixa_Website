@@ -16,6 +16,16 @@ export const CtaBannerBlock: Block = {
   fields: [
     anchorIdField(),
     {
+      name: 'variant',
+      type: 'select',
+      label: 'Banner Style',
+      defaultValue: 'default',
+      options: [
+        { label: 'Full Editorial CTA (About / Landing)', value: 'default' },
+        { label: 'Compact Support CTA (FAQ)', value: 'compact' },
+      ],
+    },
+    {
       name: 'badge',
       type: 'text',
       localized: true,
@@ -76,5 +86,11 @@ export const CtaBannerBlock: Block = {
       label: 'Secondary Button Link',
       placeholder: '/products',
     }),
+    {
+      name: 'showPolicyNavigation',
+      type: 'checkbox',
+      label: 'Show Policy Cross-Links Below CTA',
+      defaultValue: false,
+    },
   ],
 }

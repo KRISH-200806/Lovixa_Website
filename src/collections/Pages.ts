@@ -1,4 +1,4 @@
-import type { CollectionBeforeValidateHook, CollectionConfig } from 'payload'
+import type { CollectionBeforeValidateHook, CollectionConfig, TextFieldSingleValidation } from 'payload'
 import { isAdmin, isAdminOrEditor, publicReadPublishedPages } from '@/access/cms'
 import { PAGE_BLOCKS } from '@/blocks'
 import { stripSystemFieldsBeforeOperation } from '@/hooks/stripSystemFields'
@@ -537,11 +537,36 @@ export const Pages: CollectionConfig = {
               required: true,
               unique: true,
               label: 'Page Slug (URL Path)',
-              validate: validatePageSlug,
+              validate: (async (value, options) => {
+                const trimmed = typeof value === 'string' ? value.trim() : ''
+                let existingDocSlug: string | null = null
+                if (options?.id && options?.req?.payload && options?.operation === 'update') {
+                  try {
+                    const existing = await options.req.payload.findByID({
+                      collection: 'pages',
+                      id: options.id,
+                      depth: 0,
+                      overrideAccess: true,
+                    })
+                    existingDocSlug =
+                      existing && typeof (existing as { slug?: unknown }).slug === 'string'
+                        ? ((existing as { slug: string }).slug || '').trim()
+                        : null
+                  } catch {
+                    existingDocSlug = null
+                  }
+                }
+                return validatePageSlug(trimmed, {
+                  id: options?.id,
+                  operation: options?.operation,
+                  previousValue: options?.previousValue,
+                  existingDocSlug,
+                })
+              }) as TextFieldSingleValidation,
               admin: {
-                placeholder: 'e.g. about, contact, faq, privacy-policy',
+                placeholder: 'e.g. botanical-ritual-guide',
                 description:
-                  'URL-safe unique path. Auto-generated from title when blank on create. Keep core slugs (about, contact, faq, policies) unchanged.',
+                  'URL-safe unique path. Auto-generated from title when blank on create. Reserved slugs (about, contact, faq, products, blog, cart, checkout, account, login, register, admin, api) cannot be used for new pages.',
               },
             },
             {

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { DEFAULT_FAQ_CATEGORIES } from '@/lib/cms/faq-defaults'
 
 export interface FaqAccordionItem {
   id?: string | null
@@ -10,12 +11,18 @@ export interface FaqAccordionItem {
   category?: string | null
 }
 
+export interface FaqCategoryTab {
+  value: string
+  label: string
+}
+
 export function FaqAccordionBlockView({
   anchorId,
   eyebrow,
   heading,
   subtitle,
   enableCategoryFilter = true,
+  categories,
   items,
 }: {
   anchorId?: string
@@ -23,10 +30,19 @@ export function FaqAccordionBlockView({
   heading?: string
   subtitle?: string
   enableCategoryFilter?: boolean
+  categories?: FaqCategoryTab[]
   items: FaqAccordionItem[]
 }) {
-  const [activeTab, setActiveTab] = useState<'all' | 'products' | 'usage' | 'orders' | 'shipping'>('all')
-  const [openIds, setOpenIds] = useState<Record<string, boolean>>({ '0': true })
+  const resolvedCategories: readonly FaqCategoryTab[] =
+    categories && categories.length > 0 ? categories : DEFAULT_FAQ_CATEGORIES
+
+  const [activeTab, setActiveTab] = useState<string>(resolvedCategories[0]?.value || 'all')
+  const [openIds, setOpenIds] = useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = {}
+    if (items[0]) initial[items[0].id || '0'] = true
+    if (items[1]) initial[items[1].id || '1'] = true
+    return initial
+  })
 
   const filteredFaqs =
     !enableCategoryFilter || activeTab === 'all'
@@ -38,7 +54,7 @@ export function FaqAccordionBlockView({
   }
 
   return (
-    <section id={anchorId} className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <section id={anchorId} className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 pt-8">
       {(eyebrow || heading || subtitle) && (
         <div className="text-center max-w-2xl mx-auto space-y-3">
           {eyebrow && (
@@ -57,21 +73,15 @@ export function FaqAccordionBlockView({
         </div>
       )}
 
-      {enableCategoryFilter && (
-        <div className="flex items-center justify-center flex-wrap gap-2">
-          {[
-            { id: 'all', label: 'All Questions' },
-            { id: 'products', label: 'Formulations & Products' },
-            { id: 'usage', label: 'Rituals & Usage' },
-            { id: 'orders', label: 'Orders & Payments' },
-            { id: 'shipping', label: 'Shipping & Delivery' },
-          ].map((tab) => (
+      {enableCategoryFilter && resolvedCategories.length > 0 && (
+        <div className="flex items-center justify-center flex-wrap gap-2 pt-2">
+          {resolvedCategories.map((tab) => (
             <button
-              key={tab.id}
+              key={tab.value}
               type="button"
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.value)}
               className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer font-sans ${
-                activeTab === tab.id
+                activeTab === tab.value
                   ? 'bg-[#6B2D5C] text-white shadow-sm'
                   : 'bg-white text-[#2B1822] hover:bg-[#E8C4D4]/30 hover:text-[#6B2D5C] border border-[#E8C4D4]/50'
               }`}
@@ -82,7 +92,7 @@ export function FaqAccordionBlockView({
         </div>
       )}
 
-      <div className="space-y-4">
+      <div className="space-y-4 pt-4">
         {filteredFaqs.map((faq, idx) => {
           const faqKey = faq.id || String(idx)
           const isOpen = Boolean(openIds[faqKey])

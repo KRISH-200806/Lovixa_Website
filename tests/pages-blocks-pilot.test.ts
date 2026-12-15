@@ -245,10 +245,12 @@ describe('Step 2C Pages Blocks & About Page Pilot', () => {
       assert.equal(resolvePagePreviewAccess({ draftModeEnabled: true, user: adminReq.req.user }), true)
     })
 
-    it('wires /about and /our-story to BlockRenderer and registers afterChange/afterDelete revalidation', () => {
+    it('wires /about and /our-story to CmsPageShell/BlockRenderer and registers afterChange/afterDelete revalidation', () => {
       const aboutSrc = readFileSync(path.join(process.cwd(), 'src/app/(store)/about/page.tsx'), 'utf8')
+      const shellSrc = readFileSync(path.join(process.cwd(), 'src/components/blocks/CmsPageShell.tsx'), 'utf8')
       const ourStorySrc = readFileSync(path.join(process.cwd(), 'src/app/(store)/our-story/page.tsx'), 'utf8')
-      assert.equal(aboutSrc.includes('BlockRenderer'), true)
+      assert.equal(aboutSrc.includes('CmsPageShell'), true)
+      assert.equal(shellSrc.includes('BlockRenderer'), true)
       assert.equal(aboutSrc.includes('isVerifiedAdminDraftPreview'), true)
       assert.equal(ourStorySrc.includes("from '../about/page'"), true)
 
@@ -271,7 +273,14 @@ describe('Step 2C Pages Blocks & About Page Pilot', () => {
         'return-refund-policy',
       ]) {
         assert.equal(formatSlug(coreSlug), coreSlug)
-        assert.equal(validatePageSlug(coreSlug), true)
+        assert.equal(
+          validatePageSlug(coreSlug, {
+            id: `doc-${coreSlug}`,
+            operation: 'update',
+            existingDocSlug: coreSlug,
+          }),
+          true,
+        )
       }
 
       assert.notEqual(validatePageSlug(''), true)

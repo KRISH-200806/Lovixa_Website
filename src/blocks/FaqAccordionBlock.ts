@@ -49,6 +49,43 @@ export const FaqAccordionBlock: Block = {
       defaultValue: true,
     },
     {
+      name: 'categories',
+      type: 'array',
+      label: 'Category Filter Tabs (Optional — defaults to standard 5 tabs)',
+      admin: {
+        initCollapsed: true,
+        description: 'Customize filter pill labels and order. Value must match item categories.',
+        components: {
+          RowLabel: ROW_LABEL_COMPONENT,
+        },
+      },
+      fields: [
+        {
+          name: 'value',
+          type: 'select',
+          required: true,
+          defaultValue: 'all',
+          options: [
+            { label: 'All (all)', value: 'all' },
+            { label: 'Products (products)', value: 'products' },
+            { label: 'Usage (usage)', value: 'usage' },
+            { label: 'Orders (orders)', value: 'orders' },
+            { label: 'Shipping (shipping)', value: 'shipping' },
+          ],
+        },
+        {
+          name: 'label',
+          type: 'text',
+          required: true,
+          localized: true,
+          label: 'Tab Label',
+          admin: {
+            placeholder: 'e.g. Formulations & Products',
+          },
+        },
+      ],
+    },
+    {
       name: 'items',
       type: 'array',
       required: true,

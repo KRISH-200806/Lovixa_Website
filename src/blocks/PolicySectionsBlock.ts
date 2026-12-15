@@ -16,6 +16,17 @@ export const PolicySectionsBlock: Block = {
   fields: [
     anchorIdField(),
     {
+      name: 'variant',
+      type: 'select',
+      label: 'Section Layout Style',
+      defaultValue: 'clean',
+      options: [
+        { label: 'Policy Clean Typography (Standard Policy Pages)', value: 'clean' },
+        { label: 'White Section Cards', value: 'cards' },
+        { label: 'Accent Left-Border List', value: 'accent' },
+      ],
+    },
+    {
       name: 'heading',
       type: 'text',
       localized: true,

@@ -1,5 +1,6 @@
 'use client'
 
+import React from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Truck, RotateCcw, FileText, ShieldCheck, HelpCircle, Mail } from 'lucide-react'
@@ -52,11 +53,10 @@ export function PolicyNavigation({
               href={item.link}
               prefetch={true}
               scroll={true}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-full border text-xs font-semibold transition-all duration-150 ${
-                isActive
-                  ? 'bg-[#6B2D5C] text-white border-[#6B2D5C] shadow-xs'
-                  : 'bg-white text-[#2B1822] border-[#E8C4D4]/70 hover:border-[#6B2D5C] hover:text-[#6B2D5C] hover:bg-[#FBF6F8]'
-              }`}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-full border text-xs font-semibold transition-all duration-150 ${isActive
+                ? 'bg-[#6B2D5C] text-white border-[#6B2D5C] shadow-xs'
+                : 'bg-white text-[#2B1822] border-[#E8C4D4]/70 hover:border-[#6B2D5C] hover:text-[#6B2D5C] hover:bg-[#FBF6F8]'
+                }`}
             >
               <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-[#6B2D5C]'}`} />
               <span className="truncate">{item.label}</span>

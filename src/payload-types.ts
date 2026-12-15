@@ -763,7 +763,7 @@ export interface Page {
       }[]
     | null;
   /**
-   * URL-safe unique path. Auto-generated from title when blank on create. Keep core slugs (about, contact, faq, policies) unchanged.
+   * URL-safe unique path. Auto-generated from title when blank on create. Reserved slugs (about, contact, faq, products, blog, cart, checkout, account, login, register, admin, api) cannot be used for new pages.
    */
   slug: string;
   /**
@@ -810,6 +810,11 @@ export interface HeroBannerBlockType {
   highlightTitle?: string | null;
   subtitle?: string | null;
   breadcrumbLabel?: string | null;
+  parentBreadcrumbLabel?: string | null;
+  /**
+   * Internal path starting with "/" (e.g. /products) or external "https://" URL.
+   */
+  parentBreadcrumbLink?: string | null;
   image?: (string | null) | Media;
   /**
    * Used when no uploaded media is selected.
@@ -949,6 +954,7 @@ export interface PolicySectionsBlockType {
    * URL-safe anchor for deep links (e.g. #our-purpose). Auto-generated if left blank; must be unique on this page.
    */
   anchorId?: string | null;
+  variant?: ('clean' | 'cards' | 'accent') | null;
   heading?: string | null;
   lastUpdated?: string | null;
   sections: {
@@ -974,6 +980,16 @@ export interface FaqAccordionBlockType {
   heading?: string | null;
   subtitle?: string | null;
   enableCategoryFilter?: boolean | null;
+  /**
+   * Customize filter pill labels and order. Value must match item categories.
+   */
+  categories?:
+    | {
+        value: 'all' | 'products' | 'usage' | 'orders' | 'shipping';
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
   items: {
     question: string;
     answer: string;
@@ -1002,6 +1018,12 @@ export interface ContactSectionBlockType {
   address?: string | null;
   whatsappNumber?: string | null;
   submitButtonLabel?: string | null;
+  whatsappCardHeading?: string | null;
+  whatsappCardSubtitle?: string | null;
+  whatsappButtonLabel?: string | null;
+  mapEyebrow?: string | null;
+  mapHeading?: string | null;
+  mapButtonLabel?: string | null;
   showcaseImage?: (string | null) | Media;
   /**
    * Internal path starting with "/" (e.g. /products) or external "https://" URL.
@@ -1074,6 +1096,7 @@ export interface CtaBannerBlockType {
    * URL-safe anchor for deep links (e.g. #our-purpose). Auto-generated if left blank; must be unique on this page.
    */
   anchorId?: string | null;
+  variant?: ('default' | 'compact') | null;
   badge?: string | null;
   heading: string;
   subtitle?: string | null;
@@ -1087,6 +1110,7 @@ export interface CtaBannerBlockType {
    * Internal path starting with "/" (e.g. /products) or external "https://" URL.
    */
   secondaryButtonLink?: string | null;
+  showPolicyNavigation?: boolean | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'ctaBanner';
@@ -1963,6 +1987,8 @@ export interface HeroBannerBlockTypeSelect<T extends boolean = true> {
   highlightTitle?: T;
   subtitle?: T;
   breadcrumbLabel?: T;
+  parentBreadcrumbLabel?: T;
+  parentBreadcrumbLink?: T;
   image?: T;
   imageUrl?: T;
   imageAlt?: T;
@@ -2043,6 +2069,7 @@ export interface FeatureGridBlockTypeSelect<T extends boolean = true> {
  */
 export interface PolicySectionsBlockTypeSelect<T extends boolean = true> {
   anchorId?: T;
+  variant?: T;
   heading?: T;
   lastUpdated?: T;
   sections?:
@@ -2066,6 +2093,13 @@ export interface FaqAccordionBlockTypeSelect<T extends boolean = true> {
   heading?: T;
   subtitle?: T;
   enableCategoryFilter?: T;
+  categories?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
   items?:
     | T
     | {
@@ -2092,6 +2126,12 @@ export interface ContactSectionBlockTypeSelect<T extends boolean = true> {
   address?: T;
   whatsappNumber?: T;
   submitButtonLabel?: T;
+  whatsappCardHeading?: T;
+  whatsappCardSubtitle?: T;
+  whatsappButtonLabel?: T;
+  mapEyebrow?: T;
+  mapHeading?: T;
+  mapButtonLabel?: T;
   showcaseImage?: T;
   showcaseImageUrl?: T;
   showcaseImageAlt?: T;
@@ -2140,6 +2180,7 @@ export interface ShowcaseBannerBlockTypeSelect<T extends boolean = true> {
  */
 export interface CtaBannerBlockTypeSelect<T extends boolean = true> {
   anchorId?: T;
+  variant?: T;
   badge?: T;
   heading?: T;
   subtitle?: T;
@@ -2147,6 +2188,7 @@ export interface CtaBannerBlockTypeSelect<T extends boolean = true> {
   buttonLink?: T;
   secondaryButtonText?: T;
   secondaryButtonLink?: T;
+  showPolicyNavigation?: T;
   id?: T;
   blockName?: T;
 }
