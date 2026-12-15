@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import React from 'react'
+import { CompatImage as Image } from '@/components/common/CompatImage'
 
 export interface BreadcrumbItem {
   label: string

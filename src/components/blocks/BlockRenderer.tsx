@@ -1,0 +1,625 @@
+import React from 'react'
+import Link from 'next/link'
+import { CompatImage as Image } from '@/components/common/CompatImage'
+import { ArrowRight, Award, Heart, Leaf, ShieldCheck, Sparkles } from 'lucide-react'
+import { RichText } from '@payloadcms/richtext-lexical/react'
+import { PageHeaderBanner } from '@/components/common/PageHeaderBanner'
+import { PolicyNavigation } from '@/components/common/PolicyNavigation'
+import { JoinLovixaFamily } from '@/components/common/JoinLovixaFamily'
+import { ContactFormClient } from '@/components/forms/ContactFormClient'
+import { FaqAccordionBlockView } from '@/components/blocks/FaqAccordionBlockView'
+import { hasRichTextContent, type PageBlockData, type PageDocument } from '@/lib/cms/pages-utils'
+import { isValidCmsHref } from '@/lib/cms/validate-link'
+
+const ICON_MAP = {
+  leaf: Leaf,
+  shield: ShieldCheck,
+  sparkles: Sparkles,
+  heart: Heart,
+  award: Award,
+} as const
+
+function resolveMediaSrc(upload: unknown, fallbackUrl: unknown, defaultUrl: string): string {
+  if (
+    upload &&
+    typeof upload === 'object' &&
+    'url' in upload &&
+    typeof (upload as { url?: unknown }).url === 'string' &&
+    (upload as { url: string }).url.trim()
+  ) {
+    return (upload as { url: string }).url.trim()
+  }
+  if (typeof fallbackUrl === 'string' && isValidCmsHref(fallbackUrl)) {
+    return fallbackUrl.trim()
+  }
+  return defaultUrl
+}
+
+function safeHref(link: unknown, fallback = '/products'): string {
+  if (typeof link === 'string' && isValidCmsHref(link)) {
+    return link.trim()
+  }
+  return fallback
+}
+
+function asString(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim().length > 0 ? value : undefined
+}
+
+function renderSingleBlock(block: PageBlockData, idx: number, pageTitle?: string) {
+  if (!block || typeof block !== 'object' || typeof block.blockType !== 'string') {
+    return null
+  }
+
+  const anchorId = asString(block.anchorId)
+  const key = asString(block.id) || `${block.blockType}-${anchorId || idx}`
+
+  switch (block.blockType) {
+    case 'heroBanner': {
+      const title = asString(block.title) || pageTitle || 'LOVIXA COSMETIC'
+      const breadcrumbLabel = asString(block.breadcrumbLabel) || title
+      const imageSrc = resolveMediaSrc(block.image, block.imageUrl, '/images/lovixa-story.jpg')
+      const imageAlt = asString(block.imageAlt) || title
+      const primaryBtnText = asString(block.primaryButtonText)
+      const secondaryBtnText = asString(block.secondaryButtonText)
+
+      return (
+        <div key={key} id={anchorId} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+          <PageHeaderBanner
+            breadcrumbs={[{ label: breadcrumbLabel }]}
+            badge={asString(block.badge)}
+            title={title}
+            highlightTitle={asString(block.highlightTitle)}
+            subtitle={asString(block.subtitle)}
+            imageSrc={imageSrc}
+            imageAlt={imageAlt}
+            priority={idx === 0}
+          />
+          {(primaryBtnText || secondaryBtnText) && (
+            <div className="flex flex-wrap gap-3 -mt-2 mb-4">
+              {primaryBtnText && (
+                <Link
+                  href={safeHref(block.primaryButtonLink, '/products')}
+                  className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#6B2D5C] hover:bg-[#562349] text-white text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors shadow-sm font-sans"
+                >
+                  <span>{primaryBtnText}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              )}
+              {secondaryBtnText && (
+                <Link
+                  href={safeHref(block.secondaryButtonLink, '/contact')}
+                  className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-white hover:bg-[#FBF6F8] text-[#2B1822] border border-[#E8C4D4]/60 text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors font-sans"
+                >
+                  <span>{secondaryBtnText}</span>
+                </Link>
+              )}
+            </div>
+          )}
+        </div>
+      )
+    }
+
+    case 'richText': {
+      const variant = block.variant === 'editorial' ? 'editorial' : 'card'
+      const eyebrow = asString(block.eyebrow)
+      const heading = asString(block.heading)
+      const subheading = asString(block.subheading)
+      const buttonText = asString(block.buttonText)
+      const hasRich = hasRichTextContent(block.content)
+
+      if (variant === 'editorial') {
+        return (
+          <section key={key} id={anchorId} className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+            <div className="text-center space-y-6">
+              {eyebrow && (
+                <span className="text-xs uppercase tracking-widest text-[#6B2D5C] font-medium font-sans">
+                  {eyebrow}
+                </span>
+              )}
+              {heading && (
+                <h2 className="font-sans font-bold text-3xl sm:text-4xl lg:text-5xl text-[#2B1822] tracking-tight leading-tight max-w-3xl mx-auto">
+                  {heading}
+                </h2>
+              )}
+              <div className="w-16 h-px bg-[#6B2D5C] mx-auto" />
+              {subheading && (
+                <p className="text-base sm:text-lg text-[#2B1822]/75 leading-relaxed max-w-2xl mx-auto font-sans">
+                  {subheading}
+                </p>
+              )}
+              {hasRich && (
+                <div className="prose prose-stone max-w-2xl mx-auto text-left font-sans">
+                  <RichText data={block.content as any} />
+                </div>
+              )}
+              {buttonText && (
+                <div className="pt-2">
+                  <Link
+                    href={safeHref(block.buttonLink, '/products')}
+                    className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#6B2D5C] hover:bg-[#562349] text-white text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors shadow-sm font-sans"
+                  >
+                    <span>{buttonText}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              )}
+            </div>
+          </section>
+        )
+      }
+
+      if (!eyebrow && !heading && !subheading && !hasRich && !buttonText) {
+        return null
+      }
+
+      return (
+        <section key={key} id={anchorId} className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="bg-white rounded-2xl border border-[#E8C4D4]/60 p-8 sm:p-12 shadow-xs prose prose-stone max-w-none font-sans">
+            {eyebrow && (
+              <span className="text-xs uppercase tracking-widest text-[#6B2D5C] font-bold block mb-2 not-prose">
+                {eyebrow}
+              </span>
+            )}
+            {heading && <h2 className="text-2xl font-bold text-[#2B1822] mb-4">{heading}</h2>}
+            {subheading && <p className="text-[#2B1822]/75 leading-relaxed">{subheading}</p>}
+            {hasRich && <RichText data={block.content as any} />}
+            {buttonText && (
+              <div className="pt-4 not-prose">
+                <Link
+                  href={safeHref(block.buttonLink, '/products')}
+                  className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#6B2D5C] hover:bg-[#562349] text-white text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors shadow-sm font-sans"
+                >
+                  <span>{buttonText}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            )}
+          </div>
+        </section>
+      )
+    }
+
+    case 'splitStory': {
+      const storyImg = resolveMediaSrc(block.image, block.imageUrl, '/images/about-follower.webp')
+      const imageAlt = asString(block.imageAlt) || asString(block.heading) || 'LOVIXA Lifestyle & Self-Care'
+      const imageRight = block.imagePosition === 'right'
+      const paragraphs = Array.isArray(block.paragraphs) ? block.paragraphs : []
+      const primaryBtn = asString(block.primaryButtonText)
+      const secondaryBtn = asString(block.secondaryButtonText)
+
+      return (
+        <section key={key} id={anchorId} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
+          <div className="bg-[#E8C4D4]/20 rounded-3xl p-8 sm:p-14 lg:p-16 border border-[#E8C4D4]/50">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+              <div
+                className={`lg:col-span-5 relative aspect-[4/5] rounded-2xl overflow-hidden shadow-sm border border-[#E8C4D4]/40 bg-white ${
+                  imageRight ? 'lg:order-2' : ''
+                }`}
+              >
+                <Image
+                  src={storyImg}
+                  alt={imageAlt}
+                  fill
+                  className="object-cover object-top"
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                />
+              </div>
+
+              <div className={`lg:col-span-7 space-y-6 ${imageRight ? 'lg:order-1' : ''}`}>
+                {asString(block.badge) && (
+                  <span className="text-xs font-bold uppercase tracking-widest text-[#6B2D5C] font-sans">
+                    {asString(block.badge)}
+                  </span>
+                )}
+                {asString(block.heading) && (
+                  <h3 className="font-sans font-bold text-2xl sm:text-3xl lg:text-4xl text-[#2B1822] tracking-tight leading-snug">
+                    {asString(block.heading)}
+                  </h3>
+                )}
+                {paragraphs.map((p, pIdx) => {
+                  const text =
+                    p && typeof p === 'object' && 'text' in p
+                      ? asString((p as { text?: unknown }).text)
+                      : undefined
+                  if (!text) return null
+                  return (
+                    <p
+                      key={
+                        (p && typeof p === 'object' && 'id' in p && asString((p as { id?: unknown }).id)) ||
+                        pIdx
+                      }
+                      className="text-sm sm:text-base text-[#2B1822]/75 leading-relaxed font-sans"
+                    >
+                      {text}
+                    </p>
+                  )
+                })}
+
+                {(primaryBtn || secondaryBtn) && (
+                  <div className="pt-4 flex flex-wrap gap-4">
+                    {primaryBtn && (
+                      <Link
+                        href={safeHref(block.primaryButtonLink, '/products')}
+                        prefetch={true}
+                        scroll={true}
+                        className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#6B2D5C] hover:bg-[#562349] text-white text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors shadow-sm font-sans"
+                      >
+                        <span>{primaryBtn}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </Link>
+                    )}
+                    {secondaryBtn && (
+                      <Link
+                        href={safeHref(block.secondaryButtonLink, '/contact')}
+                        prefetch={true}
+                        scroll={true}
+                        className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-white hover:bg-[#FBF6F8] text-[#2B1822] border border-[#E8C4D4]/60 text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors font-sans"
+                      >
+                        <span>{secondaryBtn}</span>
+                      </Link>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    case 'featureGrid': {
+      const items = Array.isArray(block.items) ? block.items : []
+      if (items.length === 0) return null
+
+      const variant = block.variant === 'compact' ? 'compact' : 'pillars'
+      const badge = asString(block.badge)
+      const heading = asString(block.heading)
+      const subtitle = asString(block.subtitle)
+
+      if (variant === 'compact') {
+        return (
+          <section key={key} id={anchorId} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+            {(badge || heading || subtitle) && (
+              <div className="text-center max-w-2xl mx-auto space-y-2">
+                {badge && (
+                  <span className="text-xs font-bold uppercase tracking-widest text-[#6B2D5C] font-sans">
+                    {badge}
+                  </span>
+                )}
+                {heading && (
+                  <h2 className="font-sans font-bold text-2xl sm:text-3xl text-[#2B1822] tracking-tight">
+                    {heading}
+                  </h2>
+                )}
+                {subtitle && (
+                  <p className="text-xs sm:text-sm text-[#2B1822]/70 font-sans">{subtitle}</p>
+                )}
+              </div>
+            )}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {items.map((item, itemIdx) => {
+                const record = (item || {}) as Record<string, unknown>
+                const title = asString(record.title) || ''
+                const desc = asString(record.description) || ''
+                const linkText = asString(record.linkText)
+                const iconKey = typeof record.iconType === 'string' ? record.iconType : 'none'
+                const Icon = iconKey !== 'none' ? ICON_MAP[iconKey as keyof typeof ICON_MAP] : undefined
+                return (
+                  <div
+                    key={asString(record.id) || title || itemIdx}
+                    className="bg-white rounded-2xl border border-[#E8C4D4]/60 p-6 space-y-2 shadow-2xs"
+                  >
+                    {Icon && (
+                      <div className="w-10 h-10 rounded-xl bg-[#FBF6F8] border border-[#E8C4D4]/50 flex items-center justify-center text-[#6B2D5C] mb-2">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                    )}
+                    <h4 className="font-sans font-bold text-base text-[#2B1822]">{title}</h4>
+                    <p className="text-xs sm:text-sm text-[#2B1822]/70 leading-relaxed font-sans">
+                      {desc}
+                    </p>
+                    {linkText && (
+                      <Link
+                        href={safeHref(record.linkUrl, '/products')}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#6B2D5C] hover:underline pt-1"
+                      >
+                        <span>{linkText}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+        )
+      }
+
+      return (
+        <section key={key} id={anchorId} className="bg-white border-y border-[#E8C4D4]/40 py-16 sm:py-24">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+            {(badge || heading || subtitle) && (
+              <div className="text-center max-w-2xl mx-auto space-y-3">
+                {badge && (
+                  <span className="text-xs font-bold uppercase tracking-widest text-[#6B2D5C] font-sans">
+                    {badge}
+                  </span>
+                )}
+                {heading && (
+                  <h2 className="font-sans font-bold text-2xl sm:text-3xl lg:text-4xl text-[#2B1822] tracking-tight">
+                    {heading}
+                  </h2>
+                )}
+                {subtitle && (
+                  <p className="text-xs sm:text-sm text-[#2B1822]/70 font-sans">{subtitle}</p>
+                )}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {items.map((item, itemIdx) => {
+                const record = (item || {}) as Record<string, unknown>
+                const title = asString(record.title) || ''
+                const desc = asString(record.description) || ''
+                const linkText = asString(record.linkText)
+                const iconKey = typeof record.iconType === 'string' ? record.iconType : 'leaf'
+                const Icon =
+                  iconKey === 'none'
+                    ? null
+                    : ICON_MAP[iconKey as keyof typeof ICON_MAP] || Leaf
+                return (
+                  <div
+                    key={asString(record.id) || title || itemIdx}
+                    className="bg-white rounded-2xl border border-[#E8C4D4]/60 p-7 flex flex-col space-y-4 hover:border-[#6B2D5C]/40 hover:shadow-sm transition-all"
+                  >
+                    {Icon && (
+                      <div className="w-12 h-12 rounded-xl bg-[#FBF6F8] border border-[#E8C4D4]/50 flex items-center justify-center text-[#6B2D5C] shadow-2xs">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                    )}
+                    <h3 className="font-sans font-bold text-base sm:text-lg text-[#2B1822]">
+                      {title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#2B1822]/70 leading-relaxed font-sans">
+                      {desc}
+                    </p>
+                    {linkText && (
+                      <Link
+                        href={safeHref(record.linkUrl, '/products')}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#6B2D5C] hover:underline mt-auto pt-1"
+                      >
+                        <span>{linkText}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    case 'policySections': {
+      const sections = Array.isArray(block.sections) ? block.sections : []
+      if (sections.length === 0) return null
+      const heading = asString(block.heading)
+      const lastUpdated = asString(block.lastUpdated)
+
+      return (
+        <section key={key} id={anchorId} className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+          {lastUpdated && (
+            <div className="border-b border-[#E8C4D4]/60 pb-4">
+              <p className="text-xs text-[#2B1822]/60 font-sans">Last Updated: {lastUpdated}</p>
+            </div>
+          )}
+          {heading && (
+            <h2 className="text-2xl font-sans font-bold text-[#2B1822]">{heading}</h2>
+          )}
+          {sections.map((sec, sIdx) => {
+            const record = (sec || {}) as Record<string, unknown>
+            const secHeading = asString(record.heading) || ''
+            const secContent = asString(record.content) || ''
+            return (
+              <div
+                key={asString(record.id) || secHeading || sIdx}
+                className="bg-white rounded-2xl border border-[#E8C4D4]/60 p-6 sm:p-8 space-y-3 shadow-2xs"
+              >
+                <h3 className="text-xl font-sans font-bold text-[#2B1822]">{secHeading}</h3>
+                <div className="text-sm sm:text-base text-[#2B1822]/75 whitespace-pre-line leading-relaxed font-sans">
+                  {secContent}
+                </div>
+              </div>
+            )
+          })}
+          {block.showPolicyNavigation === true && <PolicyNavigation />}
+        </section>
+      )
+    }
+
+    case 'faqAccordion': {
+      const items = Array.isArray(block.items) ? block.items : []
+      if (items.length === 0) return null
+      const normalizedItems = items.map((item) => {
+        const record = (item || {}) as Record<string, unknown>
+        return {
+          id: asString(record.id),
+          question: asString(record.question) || '',
+          answer: asString(record.answer) || '',
+          category: asString(record.category) || 'all',
+        }
+      })
+
+      return (
+        <FaqAccordionBlockView
+          key={key}
+          anchorId={anchorId}
+          eyebrow={asString(block.eyebrow)}
+          heading={asString(block.heading)}
+          subtitle={asString(block.subtitle)}
+          enableCategoryFilter={block.enableCategoryFilter !== false}
+          items={normalizedItems}
+        />
+      )
+    }
+
+    case 'contactSection': {
+      const syntheticPage: PageDocument = {
+        id: key,
+        title: pageTitle || 'Contact Us',
+        slug: 'contact',
+        contactInfo: {
+          phone: asString(block.phone),
+          supportHours: asString(block.supportHours),
+          email: asString(block.email),
+          emailNote: asString(block.emailNote),
+          address: asString(block.address),
+          whatsappNumber: asString(block.whatsappNumber),
+          introSubtitle: asString(block.introSubtitle),
+          socialLinks: Array.isArray(block.socialLinks)
+            ? (block.socialLinks as PageDocument['contactInfo'] extends infer T
+                ? T extends { socialLinks?: infer S }
+                  ? S
+                  : never
+                : never)
+            : undefined,
+        },
+      }
+      return (
+        <div key={key} id={anchorId}>
+          <ContactFormClient page={syntheticPage} />
+        </div>
+      )
+    }
+
+    case 'newsletter': {
+      return (
+        <div key={key} id={anchorId}>
+          <JoinLovixaFamily
+            heading={asString(block.heading)}
+            subheading={asString(block.subheading)}
+            emailPlaceholder={asString(block.emailPlaceholder)}
+            buttonText={asString(block.buttonText)}
+          />
+        </div>
+      )
+    }
+
+    case 'showcaseBanner': {
+      const showcaseImg = resolveMediaSrc(block.image, block.imageUrl, '/images/about-all-products.webp')
+      const imageAlt = asString(block.imageAlt) || 'LOVIXA Botanical Formulations Showcase'
+      const heading = asString(block.heading)
+      const subheading = asString(block.subheading)
+      const buttonText = asString(block.buttonText)
+
+      return (
+        <section key={key} id={anchorId} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+          {(heading || subheading) && (
+            <div className="text-center max-w-2xl mx-auto space-y-3 mb-10">
+              {heading && (
+                <h2 className="font-sans font-bold text-2xl sm:text-3xl text-[#2B1822] tracking-tight">
+                  {heading}
+                </h2>
+              )}
+              {subheading && (
+                <p className="text-xs sm:text-sm text-[#2B1822]/70 font-sans">{subheading}</p>
+              )}
+            </div>
+          )}
+          <div className="relative w-full max-w-5xl mx-auto aspect-[3/2] rounded-3xl overflow-hidden shadow-sm border border-[#E8C4D4]/50 bg-[#F9EFF4]">
+            <Image
+              src={showcaseImg}
+              alt={imageAlt}
+              fill
+              className="object-cover"
+              sizes="(max-width: 1280px) 100vw, 1024px"
+            />
+          </div>
+          {buttonText && (
+            <div className="text-center mt-8">
+              <Link
+                href={safeHref(block.buttonLink, '/products')}
+                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#6B2D5C] hover:bg-[#562349] text-white text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors shadow-sm font-sans"
+              >
+                <span>{buttonText}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          )}
+        </section>
+      )
+    }
+
+    case 'ctaBanner': {
+      const badge = asString(block.badge)
+      const heading = asString(block.heading)
+      const subtitle = asString(block.subtitle)
+      const buttonText = asString(block.buttonText) || 'Contact Concierge'
+      const secondaryButtonText = asString(block.secondaryButtonText)
+
+      return (
+        <section key={key} id={anchorId} className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 sm:pb-28 text-center">
+          <div className="bg-[#E8C4D4]/25 border border-[#E8C4D4]/60 rounded-3xl p-10 sm:p-14 space-y-6">
+            {badge && (
+              <span className="text-xs uppercase tracking-widest text-[#6B2D5C] font-bold font-sans">
+                {badge}
+              </span>
+            )}
+            {heading && (
+              <h2 className="font-sans font-bold text-2xl sm:text-3xl lg:text-4xl text-[#2B1822] tracking-tight">
+                {heading}
+              </h2>
+            )}
+            {subtitle && (
+              <p className="text-xs sm:text-sm text-[#2B1822]/70 max-w-xl mx-auto font-sans leading-relaxed">
+                {subtitle}
+              </p>
+            )}
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <Link
+                href={safeHref(block.buttonLink, '/contact')}
+                prefetch={true}
+                scroll={true}
+                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#6B2D5C] hover:bg-[#562349] text-white text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors shadow-sm font-sans"
+              >
+                <span>{buttonText}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              {secondaryButtonText && (
+                <Link
+                  href={safeHref(block.secondaryButtonLink, '/products')}
+                  prefetch={true}
+                  scroll={true}
+                  className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-[#FBF6F8] text-[#2B1822] border border-[#E8C4D4]/60 text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors font-sans"
+                >
+                  <span>{secondaryButtonText}</span>
+                </Link>
+              )}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    default:
+      if (process.env.NODE_ENV !== 'production') {
+        console.warn(`[BlockRenderer] Unknown blockType "${block.blockType}" skipped safely.`)
+      }
+      return null
+  }
+}
+
+export interface BlockRendererProps {
+  blocks?: PageBlockData[] | null
+  pageTitle?: string
+}
+
+export function BlockRenderer({ blocks, pageTitle }: BlockRendererProps) {
+  if (!Array.isArray(blocks) || blocks.length === 0) {
+    return null
+  }
+
+  return <>{blocks.map((block, idx) => renderSingleBlock(block, idx, pageTitle))}</>
+}

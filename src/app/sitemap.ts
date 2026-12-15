@@ -63,10 +63,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .find({
           collection: 'pages',
           where: {
-            isPublished: { not_equals: false },
+            and: [
+              { _status: { not_equals: 'draft' } },
+              { isPublished: { not_equals: false } },
+            ],
           },
           depth: 0,
           limit: 500,
+          draft: false,
           overrideAccess: true,
         })
         .catch(() => ({ docs: [] as SitemapCmsDoc[] })),

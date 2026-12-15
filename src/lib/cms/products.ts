@@ -1369,11 +1369,15 @@ export const getStorefrontPage = cache(async function getStorefrontPage(slug: st
       const result = await payload.find({
         collection: 'pages',
         where: {
-          slug: { equals: slug },
-          isPublished: { equals: true },
+          and: [
+            { slug: { equals: slug } },
+            { _status: { not_equals: 'draft' } },
+            { isPublished: { equals: true } },
+          ],
         },
         depth: 1,
         limit: 1,
+        draft: false,
         overrideAccess: true,
       })
 

@@ -3,7 +3,19 @@
 import { useState } from 'react'
 import { CheckCircle2, Loader2 } from 'lucide-react'
 
-export function JoinLovixaFamily() {
+export interface JoinLovixaFamilyProps {
+  heading?: string
+  subheading?: string
+  emailPlaceholder?: string
+  buttonText?: string
+}
+
+export function JoinLovixaFamily({
+  heading = 'JOIN THE LOVIXA FAMILY',
+  subheading = 'Get 10% off your first order + exclusive offers, beauty tips, and early access to new launches',
+  emailPlaceholder = 'Enter your email address',
+  buttonText = 'SUBSCRIBE',
+}: JoinLovixaFamilyProps = {}) {
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [message, setMessage] = useState('')
@@ -38,10 +50,10 @@ export function JoinLovixaFamily() {
     <section className="bg-gradient-to-b from-[#FBF6F8] to-[#E8C4D4]/30 py-14 sm:py-18 border-t border-[#E8C4D4]/40">
       <div className="max-w-2xl mx-auto px-4 text-center space-y-3.5">
         <h2 className="font-sans font-black text-xl sm:text-2xl tracking-wider uppercase text-[#6B2D5C]">
-          JOIN THE LOVIXA FAMILY
+          {heading}
         </h2>
         <p className="text-xs sm:text-sm text-[#2B1822]/70 font-sans max-w-lg mx-auto leading-relaxed">
-          Get 10% off your first order + exclusive offers, beauty tips, and early access to new launches
+          {subheading}
         </p>
 
         <form onSubmit={handleSubscribe} className="pt-3 max-w-md mx-auto">
@@ -51,7 +63,7 @@ export function JoinLovixaFamily() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email address"
+              placeholder={emailPlaceholder}
               className="w-full px-5 py-2.5 text-xs sm:text-sm text-[#2B1822] placeholder:text-[#2B1822]/40 focus:outline-none font-sans bg-transparent"
               disabled={status === 'loading'}
             />
@@ -61,7 +73,7 @@ export function JoinLovixaFamily() {
               className="btn-primary !py-2.5 !px-7 shrink-0 disabled:opacity-70"
             >
               {status === 'loading' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              <span>SUBSCRIBE</span>
+              <span>{buttonText}</span>
             </button>
           </div>
 

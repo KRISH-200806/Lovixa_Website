@@ -16,6 +16,7 @@
     "seed:catalog": "tsx scripts/seed-lovixa-catalog.ts",
     "seed:layout": "tsx scripts/seed-layout-globals.ts",
     "seed:pages": "tsx scripts/seed-pages.ts",
+    "migrate:about-blocks": "tsx scripts/migrate-about-to-blocks.ts",
     "sync:admin": "tsx scripts/sync-admin.ts",
     "payload:migrate": "payload migrate",
     "payload:migrate:create": "payload migrate:create",

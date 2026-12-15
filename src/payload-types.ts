@@ -642,27 +642,39 @@ export interface InventoryTransaction {
   createdAt: string;
 }
 /**
- * Edit content for About Us (Our Story), Privacy Policy, Terms & Conditions, Shipping Policy, Return & Refund Policy, FAQ, and Contact Us
+ * Edit page layouts with modular blocks, SEO metadata, and publication settings. Supports drafts & live preview.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
 export interface Page {
   id: string;
+  /**
+   * Internal and default display title for this page.
+   */
   title: string;
   /**
-   * Unique URL path (e.g. about, contact, terms-conditions, privacy-policy, shipping-policy, return-refund-policy, faq)
+   * Compose the page from reusable blocks. Drag rows to reorder; each block has a unique Anchor ID.
    */
-  slug: string;
-  isPublished?: boolean | null;
+  layout?:
+    | (
+        | HeroBannerBlockType
+        | RichTextBlockType
+        | SplitStoryBlockType
+        | FeatureGridBlockType
+        | PolicySectionsBlockType
+        | FaqAccordionBlockType
+        | ContactSectionBlockType
+        | NewsletterBlockType
+        | ShowcaseBannerBlockType
+        | CtaBannerBlockType
+      )[]
+    | null;
   badge?: string | null;
   highlightTitle?: string | null;
   subtitle?: string | null;
   headerImage?: (string | null) | Media;
   headerImageUrl?: string | null;
-  /**
-   * Displayed at the top of policy pages.
-   */
   lastUpdated?: string | null;
   aboutStory?: {
     editorialPurposeBadge?: string | null;
@@ -704,9 +716,6 @@ export interface Page {
     ctaButtonText?: string | null;
     ctaButtonLink?: string | null;
   };
-  /**
-   * Add or edit numbered sections for terms, privacy, shipping, returns, or generic pages.
-   */
   sections?:
     | {
         heading: string;
@@ -745,9 +754,6 @@ export interface Page {
         }[]
       | null;
   };
-  /**
-   * Manage Q&A items for this page (e.g. /faq or policy questions).
-   */
   faqItems?:
     | {
         question: string;
@@ -756,6 +762,14 @@ export interface Page {
         id?: string | null;
       }[]
     | null;
+  /**
+   * URL-safe unique path. Auto-generated from title when blank on create. Keep core slugs (about, contact, faq, policies) unchanged.
+   */
+  slug: string;
+  /**
+   * Must be enabled (along with Status: Published) for the page to appear on the public storefront.
+   */
+  isPublished?: boolean | null;
   seo?: {
     metaTitle?: string | null;
     metaDescription?: string | null;
@@ -774,6 +788,308 @@ export interface Page {
   };
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroBannerBlockType".
+ */
+export interface HeroBannerBlockType {
+  /**
+   * URL-safe anchor for deep links (e.g. #our-purpose). Auto-generated if left blank; must be unique on this page.
+   */
+  anchorId?: string | null;
+  /**
+   * Small uppercase eyebrow shown above the hero title.
+   */
+  badge?: string | null;
+  title: string;
+  /**
+   * Optional italic accent line rendered below the main heading.
+   */
+  highlightTitle?: string | null;
+  subtitle?: string | null;
+  breadcrumbLabel?: string | null;
+  image?: (string | null) | Media;
+  /**
+   * Used when no uploaded media is selected.
+   */
+  imageUrl?: string | null;
+  imageAlt?: string | null;
+  primaryButtonText?: string | null;
+  /**
+   * Internal path starting with "/" (e.g. /products) or external "https://" URL.
+   */
+  primaryButtonLink?: string | null;
+  secondaryButtonText?: string | null;
+  /**
+   * Internal path starting with "/" (e.g. /products) or external "https://" URL.
+   */
+  secondaryButtonLink?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'heroBanner';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RichTextBlockType".
+ */
+export interface RichTextBlockType {
+  /**
+   * URL-safe anchor for deep links (e.g. #our-purpose). Auto-generated if left blank; must be unique on this page.
+   */
+  anchorId?: string | null;
+  /**
+   * Use "Editorial Centered Intro" for About purpose intros; "Prose Card" for formatted body copy.
+   */
+  variant?: ('editorial' | 'card') | null;
+  eyebrow?: string | null;
+  heading?: string | null;
+  subheading?: string | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  buttonText?: string | null;
+  /**
+   * Internal path starting with "/" (e.g. /products) or external "https://" URL.
+   */
+  buttonLink?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'richText';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SplitStoryBlockType".
+ */
+export interface SplitStoryBlockType {
+  /**
+   * URL-safe anchor for deep links (e.g. #our-purpose). Auto-generated if left blank; must be unique on this page.
+   */
+  anchorId?: string | null;
+  badge?: string | null;
+  heading: string;
+  /**
+   * Ordered story paragraphs displayed beside the image.
+   */
+  paragraphs: {
+    text: string;
+    id?: string | null;
+  }[];
+  image?: (string | null) | Media;
+  /**
+   * Internal path starting with "/" (e.g. /products) or external "https://" URL.
+   */
+  imageUrl?: string | null;
+  imageAlt?: string | null;
+  imagePosition?: ('left' | 'right') | null;
+  primaryButtonText?: string | null;
+  /**
+   * Internal path starting with "/" (e.g. /products) or external "https://" URL.
+   */
+  primaryButtonLink?: string | null;
+  secondaryButtonText?: string | null;
+  /**
+   * Internal path starting with "/" (e.g. /products) or external "https://" URL.
+   */
+  secondaryButtonLink?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'splitStory';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeatureGridBlockType".
+ */
+export interface FeatureGridBlockType {
+  /**
+   * URL-safe anchor for deep links (e.g. #our-purpose). Auto-generated if left blank; must be unique on this page.
+   */
+  anchorId?: string | null;
+  /**
+   * "Pillars" renders the 4-column icon grid; "Compact" renders the 3-column commitment cards.
+   */
+  variant?: ('pillars' | 'compact') | null;
+  badge?: string | null;
+  heading?: string | null;
+  subtitle?: string | null;
+  items: {
+    iconType?: ('none' | 'leaf' | 'shield' | 'sparkles' | 'heart' | 'award') | null;
+    title: string;
+    description: string;
+    linkText?: string | null;
+    /**
+     * Internal path starting with "/" (e.g. /products) or external "https://" URL.
+     */
+    linkUrl?: string | null;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'featureGrid';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PolicySectionsBlockType".
+ */
+export interface PolicySectionsBlockType {
+  /**
+   * URL-safe anchor for deep links (e.g. #our-purpose). Auto-generated if left blank; must be unique on this page.
+   */
+  anchorId?: string | null;
+  heading?: string | null;
+  lastUpdated?: string | null;
+  sections: {
+    heading: string;
+    content: string;
+    id?: string | null;
+  }[];
+  showPolicyNavigation?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'policySections';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqAccordionBlockType".
+ */
+export interface FaqAccordionBlockType {
+  /**
+   * URL-safe anchor for deep links (e.g. #our-purpose). Auto-generated if left blank; must be unique on this page.
+   */
+  anchorId?: string | null;
+  eyebrow?: string | null;
+  heading?: string | null;
+  subtitle?: string | null;
+  enableCategoryFilter?: boolean | null;
+  items: {
+    question: string;
+    answer: string;
+    category?: ('all' | 'products' | 'usage' | 'orders' | 'shipping') | null;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'faqAccordion';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactSectionBlockType".
+ */
+export interface ContactSectionBlockType {
+  /**
+   * URL-safe anchor for deep links (e.g. #our-purpose). Auto-generated if left blank; must be unique on this page.
+   */
+  anchorId?: string | null;
+  heading?: string | null;
+  introSubtitle?: string | null;
+  phone?: string | null;
+  supportHours?: string | null;
+  email?: string | null;
+  emailNote?: string | null;
+  address?: string | null;
+  whatsappNumber?: string | null;
+  submitButtonLabel?: string | null;
+  showcaseImage?: (string | null) | Media;
+  /**
+   * Internal path starting with "/" (e.g. /products) or external "https://" URL.
+   */
+  showcaseImageUrl?: string | null;
+  showcaseImageAlt?: string | null;
+  socialLinks?:
+    | {
+        platform: 'facebook' | 'instagram' | 'youtube' | 'linkedin';
+        /**
+         * Internal path starting with "/" (e.g. /products) or external "https://" URL.
+         */
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'contactSection';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "NewsletterBlockType".
+ */
+export interface NewsletterBlockType {
+  /**
+   * URL-safe anchor for deep links (e.g. #our-purpose). Auto-generated if left blank; must be unique on this page.
+   */
+  anchorId?: string | null;
+  heading: string;
+  subheading?: string | null;
+  emailPlaceholder?: string | null;
+  buttonText: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'newsletter';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ShowcaseBannerBlockType".
+ */
+export interface ShowcaseBannerBlockType {
+  /**
+   * URL-safe anchor for deep links (e.g. #our-purpose). Auto-generated if left blank; must be unique on this page.
+   */
+  anchorId?: string | null;
+  heading?: string | null;
+  subheading?: string | null;
+  image?: (string | null) | Media;
+  /**
+   * Internal path starting with "/" (e.g. /products) or external "https://" URL.
+   */
+  imageUrl?: string | null;
+  imageAlt: string;
+  buttonText?: string | null;
+  /**
+   * Internal path starting with "/" (e.g. /products) or external "https://" URL.
+   */
+  buttonLink?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'showcaseBanner';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CtaBannerBlockType".
+ */
+export interface CtaBannerBlockType {
+  /**
+   * URL-safe anchor for deep links (e.g. #our-purpose). Auto-generated if left blank; must be unique on this page.
+   */
+  anchorId?: string | null;
+  badge?: string | null;
+  heading: string;
+  subtitle?: string | null;
+  buttonText: string;
+  /**
+   * Internal path starting with "/" (e.g. /products) or external "https://" URL.
+   */
+  buttonLink: string;
+  secondaryButtonText?: string | null;
+  /**
+   * Internal path starting with "/" (e.g. /products) or external "https://" URL.
+   */
+  secondaryButtonLink?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'ctaBanner';
 }
 /**
  * Manage hair wellness articles, scalp care guides, routine stories, and SEO metadata.
@@ -1517,8 +1833,20 @@ export interface InventoryTransactionsSelect<T extends boolean = true> {
  */
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
-  slug?: T;
-  isPublished?: T;
+  layout?:
+    | T
+    | {
+        heroBanner?: T | HeroBannerBlockTypeSelect<T>;
+        richText?: T | RichTextBlockTypeSelect<T>;
+        splitStory?: T | SplitStoryBlockTypeSelect<T>;
+        featureGrid?: T | FeatureGridBlockTypeSelect<T>;
+        policySections?: T | PolicySectionsBlockTypeSelect<T>;
+        faqAccordion?: T | FaqAccordionBlockTypeSelect<T>;
+        contactSection?: T | ContactSectionBlockTypeSelect<T>;
+        newsletter?: T | NewsletterBlockTypeSelect<T>;
+        showcaseBanner?: T | ShowcaseBannerBlockTypeSelect<T>;
+        ctaBanner?: T | CtaBannerBlockTypeSelect<T>;
+      };
   badge?: T;
   highlightTitle?: T;
   subtitle?: T;
@@ -1601,6 +1929,8 @@ export interface PagesSelect<T extends boolean = true> {
         category?: T;
         id?: T;
       };
+  slug?: T;
+  isPublished?: T;
   seo?:
     | T
     | {
@@ -1620,6 +1950,205 @@ export interface PagesSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroBannerBlockType_select".
+ */
+export interface HeroBannerBlockTypeSelect<T extends boolean = true> {
+  anchorId?: T;
+  badge?: T;
+  title?: T;
+  highlightTitle?: T;
+  subtitle?: T;
+  breadcrumbLabel?: T;
+  image?: T;
+  imageUrl?: T;
+  imageAlt?: T;
+  primaryButtonText?: T;
+  primaryButtonLink?: T;
+  secondaryButtonText?: T;
+  secondaryButtonLink?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RichTextBlockType_select".
+ */
+export interface RichTextBlockTypeSelect<T extends boolean = true> {
+  anchorId?: T;
+  variant?: T;
+  eyebrow?: T;
+  heading?: T;
+  subheading?: T;
+  content?: T;
+  buttonText?: T;
+  buttonLink?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SplitStoryBlockType_select".
+ */
+export interface SplitStoryBlockTypeSelect<T extends boolean = true> {
+  anchorId?: T;
+  badge?: T;
+  heading?: T;
+  paragraphs?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  image?: T;
+  imageUrl?: T;
+  imageAlt?: T;
+  imagePosition?: T;
+  primaryButtonText?: T;
+  primaryButtonLink?: T;
+  secondaryButtonText?: T;
+  secondaryButtonLink?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeatureGridBlockType_select".
+ */
+export interface FeatureGridBlockTypeSelect<T extends boolean = true> {
+  anchorId?: T;
+  variant?: T;
+  badge?: T;
+  heading?: T;
+  subtitle?: T;
+  items?:
+    | T
+    | {
+        iconType?: T;
+        title?: T;
+        description?: T;
+        linkText?: T;
+        linkUrl?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PolicySectionsBlockType_select".
+ */
+export interface PolicySectionsBlockTypeSelect<T extends boolean = true> {
+  anchorId?: T;
+  heading?: T;
+  lastUpdated?: T;
+  sections?:
+    | T
+    | {
+        heading?: T;
+        content?: T;
+        id?: T;
+      };
+  showPolicyNavigation?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqAccordionBlockType_select".
+ */
+export interface FaqAccordionBlockTypeSelect<T extends boolean = true> {
+  anchorId?: T;
+  eyebrow?: T;
+  heading?: T;
+  subtitle?: T;
+  enableCategoryFilter?: T;
+  items?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        category?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactSectionBlockType_select".
+ */
+export interface ContactSectionBlockTypeSelect<T extends boolean = true> {
+  anchorId?: T;
+  heading?: T;
+  introSubtitle?: T;
+  phone?: T;
+  supportHours?: T;
+  email?: T;
+  emailNote?: T;
+  address?: T;
+  whatsappNumber?: T;
+  submitButtonLabel?: T;
+  showcaseImage?: T;
+  showcaseImageUrl?: T;
+  showcaseImageAlt?: T;
+  socialLinks?:
+    | T
+    | {
+        platform?: T;
+        url?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "NewsletterBlockType_select".
+ */
+export interface NewsletterBlockTypeSelect<T extends boolean = true> {
+  anchorId?: T;
+  heading?: T;
+  subheading?: T;
+  emailPlaceholder?: T;
+  buttonText?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ShowcaseBannerBlockType_select".
+ */
+export interface ShowcaseBannerBlockTypeSelect<T extends boolean = true> {
+  anchorId?: T;
+  heading?: T;
+  subheading?: T;
+  image?: T;
+  imageUrl?: T;
+  imageAlt?: T;
+  buttonText?: T;
+  buttonLink?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CtaBannerBlockType_select".
+ */
+export interface CtaBannerBlockTypeSelect<T extends boolean = true> {
+  anchorId?: T;
+  badge?: T;
+  heading?: T;
+  subtitle?: T;
+  buttonText?: T;
+  buttonLink?: T;
+  secondaryButtonText?: T;
+  secondaryButtonLink?: T;
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

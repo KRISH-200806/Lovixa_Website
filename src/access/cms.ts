@@ -1,4 +1,4 @@
-import type { Access } from 'payload'
+import type { Access, Where } from 'payload'
 
 export type UserWithRole = {
   id?: string | number
@@ -97,6 +97,21 @@ export const publicCreate: Access = () => true
  * drafts for the frontend's own cached reads. See starter-kit/19-draft-publish-workflow.md.
  */
 export const publicReadPublished: Access = ({ req: { user } }) => {
-  if (user) return true
+  if (isUserAdminOrEditor(user as UserWithRole)) return true
   return { _status: { equals: 'published' } }
+}
+
+/**
+ * Public read for Pages collection supporting legacy pre-draft docs (`_status` unset)
+ * while strictly blocking `_status: 'draft'` and `isPublished: false` for non-staff users.
+ */
+export const publicReadPublishedPages: Access = ({ req: { user } }) => {
+  if (isUserAdminOrEditor(user as UserWithRole)) return true
+  const filter: Where = {
+    and: [
+      { _status: { not_equals: 'draft' } },
+      { isPublished: { not_equals: false } },
+    ],
+  }
+  return filter
 }
