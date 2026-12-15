@@ -21,30 +21,6 @@ function tagsForMappedGlobal(slug: string, sourceTable: string) {
   return [globalTag(slug), sourceTableTag(sourceTable), sectionSourceMapTag()]
 }
 
-export async function getHeaderFooterForLayout() {
-  return unstable_cache(
-    async () => {
-      try {
-        const payload = await getPayloadCached()
-        const [headerData, footerData, themeSettings, storeSettings] = await Promise.all([
-          payload.findGlobal({ slug: 'header' }).catch(() => null),
-          payload.findGlobal({ slug: 'footer' }).catch(() => null),
-          payload.findGlobal({ slug: 'theme-settings' }).catch(() => null),
-          payload.findGlobal({ slug: 'store-settings' }).catch(() => null),
-        ])
-        return { headerData, footerData, themeSettings, storeSettings }
-      } catch {
-        return { headerData: null, footerData: null, themeSettings: null, storeSettings: null }
-      }
-    },
-    ['cms-layout-header-footer'],
-    {
-      tags: [globalTag('header'), globalTag('footer'), globalTag('theme-settings'), globalTag('store-settings')],
-      revalidate: CMS_CACHE_REVALIDATE_SECONDS,
-    },
-  )()
-}
-
 export async function getStoreSettings() {
   return unstable_cache(
     async () => {
@@ -58,37 +34,6 @@ export async function getStoreSettings() {
     ['cms-store-settings'],
     {
       tags: [globalTag('store-settings')],
-      revalidate: CMS_CACHE_REVALIDATE_SECONDS,
-    },
-  )()
-}
-
-export async function getHomePageData() {
-  return unstable_cache(
-    async () => {
-      const payload = await getPayloadCached()
-      // draft: false is explicit here even though it's the Local API default —
-      // this fetcher must never surface an unpublished edit. See 19-draft-publish-workflow.md.
-      const homeData = (await payload.findGlobal({ slug: 'home' as never, depth: 0, draft: false, ...frontendFetch })) as {
-        id?: unknown
-        sections?: unknown
-        _status?: string
-      } | null
-      if (!homeData?.id || (homeData._status && homeData._status !== 'published')) return null
-
-      const sourceId = String(homeData.id)
-      ;(homeData as { sections?: unknown }).sections = await applySectionSourceMap({
-        payload: mapPayload(payload),
-        sourceTable: 'home',
-        sourceId,
-        sections: [],
-        mapOnly: true,
-      })
-      return homeData
-    },
-    ['cms-home-page-mapped'],
-    {
-      tags: tagsForMappedGlobal('home', 'home'),
       revalidate: CMS_CACHE_REVALIDATE_SECONDS,
     },
   )()

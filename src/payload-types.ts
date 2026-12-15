@@ -501,7 +501,7 @@ export interface Order {
 export interface User {
   id: string;
   name?: string | null;
-  role: 'admin' | 'staff' | 'customer';
+  role: 'admin' | 'staff' | 'editor' | 'customer';
   phone?: string | null;
   savedAddresses?:
     | {
@@ -2120,6 +2120,7 @@ export interface AnnouncementBar {
   enabled?: boolean | null;
   messages?:
     | {
+        iconType?: ('tag' | 'truck' | 'sparkles' | 'shield') | null;
         text: string;
         highlight?: string | null;
         link?: string | null;
@@ -2128,6 +2129,7 @@ export interface AnnouncementBar {
     | null;
   backgroundColor?: string | null;
   textColor?: string | null;
+  borderColor?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2179,6 +2181,9 @@ export interface SeoSetting {
  */
 export interface Header {
   id: string;
+  /**
+   * Legacy quick announcement field (top bar is managed under Website Content → Announcement Bar).
+   */
   announcement?: {
     enabled?: boolean | null;
     text?: string | null;
@@ -2187,26 +2192,95 @@ export interface Header {
   navItems?:
     | {
         label: string;
+        mobileLabel?: string | null;
         link: string;
         badge?: string | null;
+        showOnDesktop?: boolean | null;
+        showOnMobile?: boolean | null;
+        highlight?: boolean | null;
+        children?:
+          | {
+              label: string;
+              link: string;
+              badge?: string | null;
+              id?: string | null;
+            }[]
+          | null;
         id?: string | null;
       }[]
     | null;
+  ctaButton?: {
+    enabled?: boolean | null;
+    label?: string | null;
+    link?: string | null;
+  };
+  searchSettings?: {
+    searchPlaceholder?: string | null;
+    quickSearchChips?:
+      | {
+          label: string;
+          id?: string | null;
+        }[]
+      | null;
+    featuredSearchProducts?: (string | Product)[] | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
+ * Configure footer branding, links, trust badges, and policy navigation. Social links are shared from Store Settings → Contact & Social Details.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "footer".
  */
 export interface Footer {
   id: string;
+  logo?: (string | null) | Media;
+  logoUrl?: string | null;
+  logoAlt?: string | null;
   tagline?: string | null;
   copyright?: string | null;
-  socialLinks?:
+  usefulLinksHeading?: string | null;
+  usefulLinks?:
     | {
-        platform: string;
-        url: string;
+        label: string;
+        link: string;
+        id?: string | null;
+      }[]
+    | null;
+  categoriesHeading?: string | null;
+  featuredCategories?: (string | Category)[] | null;
+  topCategories?:
+    | {
+        label: string;
+        link: string;
+        id?: string | null;
+      }[]
+    | null;
+  accountHeading?: string | null;
+  accountLinks?:
+    | {
+        label: string;
+        action: 'route' | 'account' | 'orders' | 'addresses' | 'cart';
+        link?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  socialHeading?: string | null;
+  trustBadges?:
+    | {
+        iconType: 'shipping' | 'return' | 'whatsapp';
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  showPaymentBadges?: boolean | null;
+  policyNavHeading?: string | null;
+  policyLinks?:
+    | {
+        label: string;
+        link: string;
+        iconType: 'shipping' | 'return' | 'terms' | 'privacy' | 'faq' | 'contact';
         id?: string | null;
       }[]
     | null;
@@ -2535,6 +2609,7 @@ export interface AnnouncementBarSelect<T extends boolean = true> {
   messages?:
     | T
     | {
+        iconType?: T;
         text?: T;
         highlight?: T;
         link?: T;
@@ -2542,6 +2617,7 @@ export interface AnnouncementBarSelect<T extends boolean = true> {
       };
   backgroundColor?: T;
   textColor?: T;
+  borderColor?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -2597,9 +2673,40 @@ export interface HeaderSelect<T extends boolean = true> {
     | T
     | {
         label?: T;
+        mobileLabel?: T;
         link?: T;
         badge?: T;
+        showOnDesktop?: T;
+        showOnMobile?: T;
+        highlight?: T;
+        children?:
+          | T
+          | {
+              label?: T;
+              link?: T;
+              badge?: T;
+              id?: T;
+            };
         id?: T;
+      };
+  ctaButton?:
+    | T
+    | {
+        enabled?: T;
+        label?: T;
+        link?: T;
+      };
+  searchSettings?:
+    | T
+    | {
+        searchPlaceholder?: T;
+        quickSearchChips?:
+          | T
+          | {
+              label?: T;
+              id?: T;
+            };
+        featuredSearchProducts?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -2610,13 +2717,53 @@ export interface HeaderSelect<T extends boolean = true> {
  * via the `definition` "footer_select".
  */
 export interface FooterSelect<T extends boolean = true> {
+  logo?: T;
+  logoUrl?: T;
+  logoAlt?: T;
   tagline?: T;
   copyright?: T;
-  socialLinks?:
+  usefulLinksHeading?: T;
+  usefulLinks?:
     | T
     | {
-        platform?: T;
-        url?: T;
+        label?: T;
+        link?: T;
+        id?: T;
+      };
+  categoriesHeading?: T;
+  featuredCategories?: T;
+  topCategories?:
+    | T
+    | {
+        label?: T;
+        link?: T;
+        id?: T;
+      };
+  accountHeading?: T;
+  accountLinks?:
+    | T
+    | {
+        label?: T;
+        action?: T;
+        link?: T;
+        id?: T;
+      };
+  socialHeading?: T;
+  trustBadges?:
+    | T
+    | {
+        iconType?: T;
+        label?: T;
+        id?: T;
+      };
+  showPaymentBadges?: T;
+  policyNavHeading?: T;
+  policyLinks?:
+    | T
+    | {
+        label?: T;
+        link?: T;
+        iconType?: T;
         id?: T;
       };
   updatedAt?: T;

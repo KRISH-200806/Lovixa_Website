@@ -6,12 +6,14 @@ import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { CartDrawer } from '@/components/cart/CartDrawer'
 import { StoreSettingsProvider, type StoreSettingsData } from '@/components/providers/StoreSettingsProvider'
+import { LayoutChromeProvider } from '@/components/providers/LayoutChromeProvider'
 import { AuthProvider } from '@/components/providers/AuthProvider'
 import { AuthModal } from '@/components/auth/AuthModal'
 import { QuickViewModal } from '@/components/products/QuickViewModal'
 import { WhatsAppButton } from '@/components/ui/WhatsAppButton'
-import { getStorefrontSEOSettings } from '@/lib/cms/products'
+import { getStorefrontProducts, getStorefrontSEOSettings } from '@/lib/cms/products'
 import { getStoreSettings } from '@/lib/cms/queries'
+import { getAnnouncementBarData, getHeaderData, getFooterData, type LayoutSearchProduct } from '@/lib/cms/layout'
 import {
   DEFAULT_HOME_TITLE,
   SITE_DESCRIPTION,
@@ -69,10 +71,23 @@ export default async function StoreLayout({
 }: {
   children: React.ReactNode
 }) {
-  const [seo, storeSettings] = await Promise.all([
+  const [seo, storeSettings, announcementBar, headerData, footerData, catalogProducts] = await Promise.all([
     getStorefrontSEOSettings(),
     getStoreSettings(),
+    getAnnouncementBarData(),
+    getHeaderData(),
+    getFooterData(),
+    getStorefrontProducts({ limit: 50 }),
   ])
+
+  const searchCatalog: LayoutSearchProduct[] = catalogProducts.map((p) => ({
+    id: p.id,
+    title: p.title,
+    slug: p.slug,
+    price: p.price,
+    category: p.category || 'Hair Care',
+    image: p.image || '/images/lovixa-duo.jpg',
+  }))
 
   return (
     <html lang="en" className={outfit.variable} suppressHydrationWarning>
@@ -118,14 +133,19 @@ export default async function StoreLayout({
 
         <AuthProvider>
           <StoreSettingsProvider initialSettings={storeSettings as unknown as StoreSettingsData}>
-            <AnnouncementBar />
-            <Header />
-            <main className="flex-1">{children}</main>
-            <Footer />
-            <CartDrawer />
-            <AuthModal />
-            <QuickViewModal />
-            <WhatsAppButton />
+            <LayoutChromeProvider
+              policyNavHeading={footerData.policyNavHeading}
+              policyLinks={footerData.policyLinks}
+            >
+              <AnnouncementBar data={announcementBar} />
+              <Header data={headerData} catalogProducts={searchCatalog} />
+              <main className="flex-1">{children}</main>
+              <Footer data={footerData} />
+              <CartDrawer />
+              <AuthModal />
+              <QuickViewModal />
+              <WhatsAppButton />
+            </LayoutChromeProvider>
           </StoreSettingsProvider>
         </AuthProvider>
       </body>

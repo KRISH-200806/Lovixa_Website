@@ -8,6 +8,13 @@ import { ChevronDown } from 'lucide-react'
 import { useCartStore } from '@/lib/cart/cart-store'
 import { useAuth } from '@/components/providers/AuthProvider'
 import { useStoreSettings } from '@/components/providers/StoreSettingsProvider'
+import {
+  DEFAULT_FOOTER,
+  DEFAULT_SOCIAL_LINKS,
+  type FooterTrustIconType,
+  type LayoutAccountLink,
+  type LayoutFooterData,
+} from '@/lib/cms/layout-defaults'
 
 // Social Icons matching Tezvi
 function FacebookIcon({ className = 'w-5 h-5' }: { className?: string }) {
@@ -136,60 +143,74 @@ function UpiBadge() {
   )
 }
 
-export function Footer({ data }: { data?: any } = {}) {
+function getTrustIcon(iconType: FooterTrustIconType) {
+  switch (iconType) {
+    case 'return':
+      return EasyReturnIcon
+    case 'whatsapp':
+      return WhatsAppVerifiedIcon
+    case 'shipping':
+    default:
+      return FreeShippingIcon
+  }
+}
+
+function getSocialMeta(platform: string) {
+  switch (platform?.toLowerCase()) {
+    case 'facebook':
+      return { Icon: FacebookIcon, label: 'Facebook' }
+    case 'youtube':
+      return { Icon: YouTubeIcon, label: 'YouTube' }
+    case 'instagram':
+    default:
+      return { Icon: InstagramIcon, label: 'Instagram' }
+  }
+}
+
+export function Footer({ data }: { data?: LayoutFooterData } = {}) {
   const router = useRouter()
   const { openCart } = useCartStore()
   const { user, openAuthModal } = useAuth()
   const storeSettings = useStoreSettings()
+  const footerData = data || DEFAULT_FOOTER
 
   const phone = storeSettings?.contact?.phone || '+91 97124 60509'
   const email = storeSettings?.contact?.email || 'lovixacosmetic@gmail.com'
   const address = storeSettings?.contact?.address || 'Yogi Chowk Rd, Jai Bhawani Society, Punagam, Varachha, Surat, Gujarat 395011'
-  const copyrightText = storeSettings?.branding?.copyrightText || '© 2026 LOVIXA COSMETIC. All rights reserved.'
-  const footerTagline = storeSettings?.branding?.footerTagline || 'Get exclusive offers and updates from Lovixa'
-  const logoUrl = '/images/lovixa-logo-white.webp'
+  const copyrightText = storeSettings?.branding?.copyrightText || footerData.copyright
+  const footerTagline = footerData.tagline || storeSettings?.branding?.footerTagline || DEFAULT_FOOTER.tagline
+  const logoUrl = footerData.logoUrl
+  const logoAlt = footerData.logoAlt
 
-  const instagramUrl =
-    storeSettings?.socialLinks?.find((s) => s.platform === 'instagram')?.url ||
-    'https://www.instagram.com/lovixa_cosmetic'
-  const facebookUrl =
-    storeSettings?.socialLinks?.find((s) => s.platform === 'facebook')?.url ||
-    'https://www.facebook.com/p/Lovixa-Harbel-Care-61574511437687/'
-  const youtubeUrl =
-    storeSettings?.socialLinks?.find((s) => s.platform === 'youtube')?.url ||
-    'https://youtube.com/@lovixacosmetic'
+  // Single source of truth for social profiles: Store Settings (with safe defaults)
+  const socialLinks =
+    storeSettings?.socialLinks && storeSettings.socialLinks.length > 0
+      ? storeSettings.socialLinks
+      : DEFAULT_SOCIAL_LINKS
+  const desktopSocialLinks = socialLinks.filter((s) =>
+    ['facebook', 'instagram'].includes((s.platform || '').toLowerCase()),
+  )
+
   const [linksOpen, setLinksOpen] = useState(false)
   const [categoriesOpen, setCategoriesOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
 
-  const topCategories = [
-    { name: 'Everyday Hair Care', href: '/collections/hair-care' },
-    { name: 'Refreshing Shampoos', href: '/collections/shampoo' },
-    { name: 'Nourishing Hair Oils', href: '/collections/hair-oil' },
-    { name: 'Hair Care Ritual Combos', href: '/collections/bundles' },
-    { name: 'Hair Fall & Breakage', href: '/products?concern=hair-fall' },
-    { name: 'Dandruff & Scalp Flakes', href: '/products?concern=dandruff' },
-    { name: 'Dry & Frizzy Hair', href: '/products?concern=frizzy' },
-    { name: 'Damaged & Split Ends', href: '/products?concern=split-ends' },
-    { name: 'All Botanical Essentials', href: '/products' },
-  ]
+  const topCategories = footerData.topCategories
+  const usefulLinks = footerData.usefulLinks
+  const accountLinks = footerData.accountLinks
+  const trustBadges = footerData.trustBadges
 
-  const usefulLinks = [
-    { name: 'Our Story', href: '/about' },
-    { name: 'Hair Wellness Journal', href: '/blog' },
-    { name: 'Return & Refund Policy', href: '/return-refund-policy' },
-    { name: 'Terms & Conditions', href: '/terms-conditions' },
-    { name: 'Privacy Policy', href: '/privacy-policy' },
-    { name: 'Shipping Policy', href: '/shipping-policy' },
-    { name: 'Contact Us', href: '/contact' },
-    { name: 'FAQs & Guidance', href: '/faq' },
-  ]
-
-  const handleAccountClick = (action: 'account' | 'orders' | 'addresses') => {
-    if (!user) {
-      openAuthModal('login')
-    } else {
-      router.push(`/account?tab=${action}`)
+  const handleAccountAction = (item: LayoutAccountLink) => {
+    if (item.action === 'cart') {
+      openCart()
+      return
+    }
+    if (item.action === 'account' || item.action === 'orders' || item.action === 'addresses') {
+      if (!user) {
+        openAuthModal('login')
+      } else {
+        router.push(`/account?tab=${item.action}`)
+      }
     }
   }
 
@@ -209,7 +230,7 @@ export function Footer({ data }: { data?: any } = {}) {
                 <div className="relative h-8 sm:h-9 w-32 sm:w-36 transition-transform ">
                   <Image
                     src={logoUrl}
-                    alt="LOVIXA COSMETIC"
+                    alt={logoAlt}
                     fill
                     className="object-contain object-left"
                     sizes="144px"
@@ -239,154 +260,120 @@ export function Footer({ data }: { data?: any } = {}) {
             </div>
           </div>
 
-          {/* Column 2: Useful Links (2.2 cols) */}
+          {/* Column 2: Useful Links */}
           <div className="col-span-2 space-y-3.5">
             <p className="font-sans font-bold text-sm text-[#FBF6F8] tracking-tight">
-              Useful Links
+              {footerData.usefulLinksHeading}
             </p>
             <ul className="space-y-2.5 text-xs sm:text-[13px] text-[#FBF6F8]/80 font-sans">
-              {usefulLinks.map((link) => (
-                <li key={link.name}>
+              {usefulLinks.map((item) => (
+                <li key={`${item.label}-${item.link}`}>
                   <Link
-                    href={link.href}
+                    href={item.link}
                     prefetch={true}
                     scroll={true}
                     className="hover:text-[#E8C4D4] transition-colors block"
                   >
-                    {link.name}
+                    {item.label}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Column 3: Top Categories (2 cols) */}
+          {/* Column 3: Top Categories */}
           <div className="col-span-2 space-y-3.5">
             <p className="font-sans font-bold text-sm text-[#FBF6F8] tracking-tight">
-              Top Categories
+              {footerData.categoriesHeading}
             </p>
             <ul className="space-y-2 text-xs sm:text-[13px] text-[#FBF6F8]/80 font-sans">
               {topCategories.map((cat) => (
-                <li key={cat.name}>
+                <li key={`${cat.label}-${cat.link}`}>
                   <Link
-                    href={cat.href}
+                    href={cat.link}
                     prefetch={true}
                     scroll={true}
                     className="hover:text-[#E8C4D4] transition-colors block"
                   >
-                    {cat.name}
+                    {cat.label}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Column 4: My Account (2 cols) */}
+          {/* Column 4: My Account */}
           <div className="col-span-2 space-y-3.5">
             <p className="font-sans font-bold text-sm text-[#FBF6F8] tracking-tight">
-              My Account
+              {footerData.accountHeading}
             </p>
             <ul className="space-y-2.5 text-xs sm:text-[13px] text-[#FBF6F8]/80 font-sans">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => handleAccountClick('account')}
-                  className="hover:text-[#E8C4D4] transition-colors block text-left cursor-pointer"
-                >
-                  Account
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => handleAccountClick('orders')}
-                  className="hover:text-[#E8C4D4] transition-colors block text-left cursor-pointer"
-                >
-                  Orders
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => handleAccountClick('addresses')}
-                  className="hover:text-[#E8C4D4] transition-colors block text-left cursor-pointer"
-                >
-                  Addresses
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={openCart}
-                  className="hover:text-[#E8C4D4] transition-colors block text-left cursor-pointer"
-                >
-                  My Cart
-                </button>
-              </li>
-              <li>
-                <Link
-                  href="/wishlist"
-                  prefetch={true}
-                  scroll={true}
-                  className="hover:text-[#E8C4D4] transition-colors block text-left cursor-pointer"
-                >
-                  Wishlist
-                </Link>
-              </li>
+              {accountLinks.map((item) => (
+                <li key={item.label}>
+                  {item.action === 'route' ? (
+                    <Link
+                      href={item.link || '/wishlist'}
+                      prefetch={true}
+                      scroll={true}
+                      className="hover:text-[#E8C4D4] transition-colors block text-left cursor-pointer"
+                    >
+                      {item.label}
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleAccountAction(item)}
+                      className="hover:text-[#E8C4D4] transition-colors block text-left cursor-pointer"
+                    >
+                      {item.label}
+                    </button>
+                  )}
+                </li>
+              ))}
             </ul>
           </div>
 
           {/* Column 5: Follow Our Beauty Journey & Trust Badges (3 cols) */}
           <div className="col-span-3 space-y-4">
             <p className="font-sans font-bold text-sm text-[#FBF6F8] tracking-tight">
-              Follow Our Beauty Journey
+              {footerData.socialHeading}
             </p>
 
-            {/* Social Icons */}
+            {/* Social Icons (from Store Settings single source of truth) */}
             <div className="flex items-center gap-4 text-[#FBF6F8]">
-              <a
-                href="https://www.facebook.com/p/Lovixa-Harbel-Care-61574511437687/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook"
-                className="hover:text-[#E8C4D4] transition-colors"
-              >
-                <FacebookIcon className="w-5 h-5" />
-              </a>
-              <a
-                href="https://www.instagram.com/lovixa_cosmetic"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-                className="hover:text-[#E8C4D4] transition-colors"
-              >
-                <InstagramIcon className="w-5 h-5" />
-              </a>
+              {(desktopSocialLinks.length > 0 ? desktopSocialLinks : socialLinks).map((soc) => {
+                const { Icon, label } = getSocialMeta(soc.platform)
+                return (
+                  <a
+                    key={`${soc.platform}-${soc.url}`}
+                    href={soc.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={soc.label || label}
+                    className="hover:text-[#E8C4D4] transition-colors"
+                  >
+                    <Icon className="w-5 h-5" />
+                  </a>
+                )
+              })}
             </div>
 
             {/* Divider line */}
             <div className="w-full h-px bg-[#3D2633] my-4" />
 
-            {/* 3 Trust Badges in a single row */}
+            {/* Trust Badges in a single row */}
             <div className="grid grid-cols-3 gap-2.5 items-start pt-1">
-              <div className="flex flex-col items-center text-center">
-                <FreeShippingIcon className="w-6 h-6 sm:w-7 sm:h-7 text-[#E8C4D4] mb-1.5 shrink-0" />
-                <span className="text-[10px] sm:text-[11px] font-bold text-[#FBF6F8] leading-tight">
-                  Fast Delivery
-                </span>
-              </div>
-              <div className="flex flex-col items-center text-center">
-                <EasyReturnIcon className="w-6 h-6 sm:w-7 sm:h-7 text-[#E8C4D4] mb-1.5 shrink-0" />
-                <span className="text-[10px] sm:text-[11px] font-bold text-[#FBF6F8] leading-tight">
-                  Easy Return
-                </span>
-              </div>
-              <div className="flex flex-col items-center text-center">
-                <WhatsAppVerifiedIcon className="w-6 h-6 sm:w-7 sm:h-7 text-[#E8C4D4] mb-1.5 shrink-0" />
-                <span className="text-[10px] sm:text-[11px] font-bold text-[#FBF6F8] leading-tight">
-                  WhatsApp Verified
-                </span>
-              </div>
+              {trustBadges.map((badge) => {
+                const BadgeIcon = getTrustIcon(badge.iconType)
+                return (
+                  <div key={badge.label} className="flex flex-col items-center text-center">
+                    <BadgeIcon className="w-6 h-6 sm:w-7 sm:h-7 text-[#E8C4D4] mb-1.5 shrink-0" />
+                    <span className="text-[10px] sm:text-[11px] font-bold text-[#FBF6F8] leading-tight">
+                      {badge.label}
+                    </span>
+                  </div>
+                )
+              })}
             </div>
 
           </div>
@@ -400,12 +387,12 @@ export function Footer({ data }: { data?: any } = {}) {
 
           {/* Logo & Headline */}
           <div className="space-y-3 pt-2">
-            <Link href="/" className="inline-block group" aria-label="LOVIXA COSMETIC - Home">
+            <Link href="/" className="inline-block group" aria-label={`${logoAlt} - Home`}>
               <div className="flex flex-col">
                 <div className="relative h-7 w-28 transition-transform group-hover:scale-[1.02]">
                   <Image
-                    src="/images/lovixa-logo-white.webp"
-                    alt="LOVIXA COSMETIC"
+                    src={logoUrl}
+                    alt={logoAlt}
                     fill
                     className="object-contain object-left"
                     sizes="112px"
@@ -415,7 +402,7 @@ export function Footer({ data }: { data?: any } = {}) {
             </Link>
 
             <p className="text-xs font-bold text-[#FBF6F8]/80 font-sans">
-              Get exclusive offers and updates from Lovixa
+              {footerTagline}
             </p>
 
             <div className="pt-1 space-y-1 text-xs text-[#FBF6F8]/70 font-sans">
@@ -441,20 +428,20 @@ export function Footer({ data }: { data?: any } = {}) {
               onClick={() => setLinksOpen(!linksOpen)}
               className="w-full flex items-center justify-between py-2 text-sm font-bold text-[#FBF6F8] font-sans cursor-pointer"
             >
-              <span>Useful Links</span>
+              <span>{footerData.usefulLinksHeading}</span>
               <ChevronDown className={`w-4 h-4 text-[#E8C4D4] transition-transform duration-200 ${linksOpen ? 'rotate-180' : ''}`} />
             </button>
             {linksOpen && (
               <ul className="py-2 space-y-2 text-xs text-[#FBF6F8]/80 font-sans pl-1">
-                {usefulLinks.map((link) => (
-                  <li key={link.name}>
+                {usefulLinks.map((item) => (
+                  <li key={`${item.label}-${item.link}`}>
                     <Link
-                      href={link.href}
+                      href={item.link}
                       prefetch={true}
                       scroll={true}
                       className="hover:text-[#E8C4D4] transition-colors block py-1"
                     >
-                      {link.name}
+                      {item.label}
                     </Link>
                   </li>
                 ))}
@@ -469,20 +456,20 @@ export function Footer({ data }: { data?: any } = {}) {
               onClick={() => setCategoriesOpen(!categoriesOpen)}
               className="w-full flex items-center justify-between py-2 text-sm font-bold text-[#FBF6F8] font-sans cursor-pointer"
             >
-              <span>Top Categories</span>
+              <span>{footerData.categoriesHeading}</span>
               <ChevronDown className={`w-4 h-4 text-[#E8C4D4] transition-transform duration-200 ${categoriesOpen ? 'rotate-180' : ''}`} />
             </button>
             {categoriesOpen && (
               <ul className="py-2 space-y-2 text-xs text-[#FBF6F8]/80 font-sans pl-1">
                 {topCategories.map((cat) => (
-                  <li key={cat.name}>
+                  <li key={`${cat.label}-${cat.link}`}>
                     <Link
-                      href={cat.href}
+                      href={cat.link}
                       prefetch={true}
                       scroll={true}
                       className="hover:text-[#E8C4D4] transition-colors block py-1"
                     >
-                      {cat.name}
+                      {cat.label}
                     </Link>
                   </li>
                 ))}
@@ -497,57 +484,33 @@ export function Footer({ data }: { data?: any } = {}) {
               onClick={() => setAccountOpen(!accountOpen)}
               className="w-full flex items-center justify-between py-2 text-sm font-bold text-[#FBF6F8] font-sans cursor-pointer"
             >
-              <span>My Account</span>
+              <span>{footerData.accountHeading}</span>
               <ChevronDown className={`w-4 h-4 text-[#E8C4D4] transition-transform duration-200 ${accountOpen ? 'rotate-180' : ''}`} />
             </button>
             {accountOpen && (
               <ul className="py-2 space-y-2 text-xs text-[#FBF6F8]/80 font-sans pl-1">
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => handleAccountClick('account')}
-                    className="hover:text-[#E8C4D4] transition-colors block py-1 text-left w-full cursor-pointer"
-                  >
-                    Account
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => handleAccountClick('orders')}
-                    className="hover:text-[#E8C4D4] transition-colors block py-1 text-left w-full cursor-pointer"
-                  >
-                    Orders
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => handleAccountClick('addresses')}
-                    className="hover:text-[#E8C4D4] transition-colors block py-1 text-left w-full cursor-pointer"
-                  >
-                    Addresses
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={openCart}
-                    className="hover:text-[#E8C4D4] transition-colors block py-1 text-left w-full cursor-pointer"
-                  >
-                    My Cart
-                  </button>
-                </li>
-                <li>
-                  <Link
-                    href="/wishlist"
-                    prefetch={true}
-                    scroll={true}
-                    className="hover:text-[#E8C4D4] transition-colors block py-1 text-left w-full cursor-pointer"
-                  >
-                    Wishlist
-                  </Link>
-                </li>
+                {accountLinks.map((item) => (
+                  <li key={item.label}>
+                    {item.action === 'route' ? (
+                      <Link
+                        href={item.link || '/wishlist'}
+                        prefetch={true}
+                        scroll={true}
+                        className="hover:text-[#E8C4D4] transition-colors block py-1 text-left w-full cursor-pointer"
+                      >
+                        {item.label}
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleAccountAction(item)}
+                        className="hover:text-[#E8C4D4] transition-colors block py-1 text-left w-full cursor-pointer"
+                      >
+                        {item.label}
+                      </button>
+                    )}
+                  </li>
+                ))}
               </ul>
             )}
           </div>
@@ -555,41 +518,39 @@ export function Footer({ data }: { data?: any } = {}) {
           {/* Socials & Trust Pillars */}
           <div className="border-t border-[#3D2633] pt-5 space-y-5 text-center">
             <p className="font-sans font-bold text-xs uppercase tracking-wider text-[#FBF6F8]">
-              Follow Our Beauty Journey
+              {footerData.socialHeading}
             </p>
 
             <div className="flex items-center justify-center gap-5 text-[#FBF6F8]">
-              <a href={facebookUrl} target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-                <FacebookIcon className="w-5 h-5 hover:text-[#E8C4D4] transition-colors" />
-              </a>
-              <a href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-                <InstagramIcon className="w-5 h-5 hover:text-[#E8C4D4] transition-colors" />
-              </a>
-              <a href={youtubeUrl} target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-                <YouTubeIcon className="w-5 h-5 hover:text-[#E8C4D4] transition-colors" />
-              </a>
+              {socialLinks.map((soc) => {
+                const { Icon, label } = getSocialMeta(soc.platform)
+                return (
+                  <a
+                    key={`${soc.platform}-${soc.url}`}
+                    href={soc.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={soc.label || label}
+                  >
+                    <Icon className="w-5 h-5 hover:text-[#E8C4D4] transition-colors" />
+                  </a>
+                )
+              })}
             </div>
 
-            {/* 3 Trust Badges in a single row */}
+            {/* Trust Badges in a single row */}
             <div className="grid grid-cols-3 gap-2 max-w-sm mx-auto pt-2 items-start">
-              <div className="flex flex-col items-center text-center">
-                <FreeShippingIcon className="w-6 h-6 sm:w-7 sm:h-7 text-[#E8C4D4] mb-1.5 shrink-0" />
-                <span className="text-[10px] sm:text-[11px] font-bold text-[#FBF6F8] leading-tight">
-                  Fast Delivery
-                </span>
-              </div>
-              <div className="flex flex-col items-center text-center">
-                <EasyReturnIcon className="w-6 h-6 sm:w-7 sm:h-7 text-[#E8C4D4] mb-1.5 shrink-0" />
-                <span className="text-[10px] sm:text-[11px] font-bold text-[#FBF6F8] leading-tight">
-                  Easy Return
-                </span>
-              </div>
-              <div className="flex flex-col items-center text-center">
-                <WhatsAppVerifiedIcon className="w-6 h-6 sm:w-7 sm:h-7 text-[#E8C4D4] mb-1.5 shrink-0" />
-                <span className="text-[10px] sm:text-[11px] font-bold text-[#FBF6F8] leading-tight">
-                  WhatsApp Verified
-                </span>
-              </div>
+              {trustBadges.map((badge) => {
+                const BadgeIcon = getTrustIcon(badge.iconType)
+                return (
+                  <div key={badge.label} className="flex flex-col items-center text-center">
+                    <BadgeIcon className="w-6 h-6 sm:w-7 sm:h-7 text-[#E8C4D4] mb-1.5 shrink-0" />
+                    <span className="text-[10px] sm:text-[11px] font-bold text-[#FBF6F8] leading-tight">
+                      {badge.label}
+                    </span>
+                  </div>
+                )
+              })}
             </div>
           </div>
 
@@ -604,14 +565,16 @@ export function Footer({ data }: { data?: any } = {}) {
           </p>
 
           {/* Authentic Payment Badges for UPI & Bank Transfer */}
-          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 opacity-90">
-            <UpiBadge />
-            <GPayBadge />
-            <PhonePeBadge />
-            <PaytmBadge />
-            <RuPayBadge />
-            <BankTransferBadge />
-          </div>
+          {footerData.showPaymentBadges && (
+            <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 opacity-90">
+              <UpiBadge />
+              <GPayBadge />
+              <PhonePeBadge />
+              <PaytmBadge />
+              <RuPayBadge />
+              <BankTransferBadge />
+            </div>
+          )}
         </div>
 
       </div>

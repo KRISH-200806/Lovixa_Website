@@ -1287,37 +1287,18 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
 })
 
 export const getStorefrontAnnouncementBar = cache(async function getStorefrontAnnouncementBar(): Promise<StorefrontAnnouncementBarData> {
-  return withCmsCache('announcement_bar_global', async () => {
-    try {
-      const payload = await getPayloadCached()
-      const globalDoc = await payload.findGlobal({
-        slug: 'announcement-bar',
-        overrideAccess: true,
-      })
-
-      if (globalDoc) {
-        return {
-          enabled: globalDoc.enabled ?? true,
-          messages: Array.isArray(globalDoc.messages) ? globalDoc.messages : [],
-          backgroundColor: globalDoc.backgroundColor || '#1F141A',
-          textColor: globalDoc.textColor || '#FFFFFF',
-        }
-      }
-    } catch (error) {
-      console.error('Error fetching announcement-bar global from Payload:', error)
-    }
-
-    return {
-      enabled: true,
-      messages: [
-        { text: 'EXPRESS PAN-INDIA DELIVERY WITH REAL-TIME TRACKING', highlight: 'PAN-INDIA DELIVERY', link: '/products' },
-        { text: 'CONNECT WITH US ON WHATSAPP FOR EXCLUSIVE VIP OFFERS & PERSONAL VOUCHERS', highlight: 'VIP OFFERS', link: 'https://wa.me/919712460509?text=Hello%20Lovixa%2C%20I%20would%20like%20to%20receive%20an%20exclusive%20VIP%20discount%20code' },
-        { text: '100% PURE BOTANICAL EXTRACTS • CRUELTY-FREE • AYURVEDIC FORMULATION', highlight: '100% BOTANICAL' },
-      ],
-      backgroundColor: '#1F141A',
-      textColor: '#FFFFFF',
-    }
-  })
+  const { getAnnouncementBarData } = await import('./layout')
+  const data = await getAnnouncementBarData()
+  return {
+    enabled: data.enabled,
+    messages: data.messages.map((m) => ({
+      text: m.text,
+      highlight: m.highlight,
+      link: m.link,
+    })),
+    backgroundColor: data.backgroundColor,
+    textColor: data.textColor,
+  }
 })
 
 export const getStorefrontSEOSettings = cache(async function getStorefrontSEOSettings(): Promise<StorefrontSEOSettingsData> {
