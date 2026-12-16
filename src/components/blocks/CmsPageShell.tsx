@@ -1,7 +1,11 @@
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import { BlockRenderer } from '@/components/blocks/BlockRenderer'
-import { LivePreviewBlocks } from '@/components/blocks/LivePreviewBlocks'
 import { LastUpdatedStamp } from '@/components/common/LastUpdatedStamp'
+
+const LivePreviewBlocks = dynamic(() =>
+  import('@/components/blocks/LivePreviewBlocks').then((m) => m.LivePreviewBlocks),
+)
 import { JsonLd, type JsonLdNode } from '@/lib/seo/jsonld'
 import type { PageBlockData } from '@/lib/cms/pages-utils'
 

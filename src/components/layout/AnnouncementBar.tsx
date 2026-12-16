@@ -1,5 +1,3 @@
-'use client'
-
 import Link from 'next/link'
 import { Sparkles, Truck, Tag, ShieldCheck } from 'lucide-react'
 import {

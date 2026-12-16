@@ -1,10 +1,6 @@
-'use client'
+import type { StoreSettingsData } from '@/components/providers/StoreSettingsProvider'
 
-import { useStoreSettings } from '@/components/providers/StoreSettingsProvider'
-
-export function WhatsAppButton() {
-  const settings = useStoreSettings()
-
+export function WhatsAppButton({ settings }: { settings?: StoreSettingsData }) {
   // Allow admin to toggle floating WhatsApp icon on/off
   const isEnabled = settings?.whatsappCheckout?.floatingIconEnabled !== false
   if (!isEnabled) {

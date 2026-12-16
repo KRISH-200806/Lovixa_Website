@@ -1,5 +1,3 @@
-'use client'
-
 import { ProductCard } from '@/components/products/ProductCard'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import type {

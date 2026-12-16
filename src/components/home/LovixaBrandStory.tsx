@@ -1,5 +1,3 @@
-'use client'
-
 import { ShieldCheck, Heart, Leaf, Award } from 'lucide-react'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import type { StorefrontBrandStoryData } from '@/lib/cms/products'

@@ -1,11 +1,16 @@
 'use client'
 
 import React, { useState } from 'react'
+import dynamic from 'next/dynamic'
 import { CompatImage as Image } from '@/components/common/CompatImage'
 import { useRouter } from 'next/navigation'
 import { ProductGallery } from '@/components/products/ProductGallery'
 import { VariantSelector, Variant } from '@/components/products/VariantSelector'
-import { ReviewList } from '@/components/products/ReviewList'
+
+const ReviewList = dynamic(
+  () => import('@/components/products/ReviewList').then((m) => m.ReviewList),
+  { ssr: true },
+)
 import { useCartStore } from '@/lib/cart/cart-store'
 import { useWishlistStore } from '@/lib/wishlist/wishlist-store'
 import { useCurrency } from '@/components/providers/StoreSettingsProvider'

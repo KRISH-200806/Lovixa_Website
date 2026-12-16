@@ -4,12 +4,10 @@ import { Outfit } from 'next/font/google'
 import { AnnouncementBar } from '@/components/layout/AnnouncementBar'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { CartDrawer } from '@/components/cart/CartDrawer'
+import { DeferredChromeModals } from '@/components/layout/DeferredChromeModals'
 import { StoreSettingsProvider, type StoreSettingsData } from '@/components/providers/StoreSettingsProvider'
 import { LayoutChromeProvider } from '@/components/providers/LayoutChromeProvider'
 import { AuthProvider } from '@/components/providers/AuthProvider'
-import { AuthModal } from '@/components/auth/AuthModal'
-import { QuickViewModal } from '@/components/products/QuickViewModal'
 import { WhatsAppButton } from '@/components/ui/WhatsAppButton'
 import { getStorefrontProducts, getStorefrontSEOSettings } from '@/lib/cms/products'
 import { getStoreSettings } from '@/lib/cms/queries'
@@ -150,10 +148,8 @@ export default async function StoreLayout({
               <Header data={headerData} catalogProducts={searchCatalog} />
               <main className="flex-1">{children}</main>
               <Footer data={footerData} />
-              <CartDrawer />
-              <AuthModal />
-              <QuickViewModal />
-              <WhatsAppButton />
+              <DeferredChromeModals />
+              <WhatsAppButton settings={storeSettings as unknown as StoreSettingsData} />
             </LayoutChromeProvider>
           </StoreSettingsProvider>
         </AuthProvider>
