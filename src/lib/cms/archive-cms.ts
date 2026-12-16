@@ -30,7 +30,7 @@ export const PRODUCTS_ARCHIVE_DEFAULTS: ArchivePageDefaults = {
   pageTitle: 'Herbal Hair Care Collection',
   banner: {
     badge: 'BOTANICAL HAIR CARE',
-    title: 'Mindfully Formulated Hair Care,',
+    title: 'Mindfully Formulated Hair Care',
     highlightTitle: 'Pure Ayurvedic Science for Radiant, Resilient Strands',
     subtitle:
       'Thoughtfully crafted with time-tested botanical oils and clarifying plant extracts for soft, resilient, naturally buoyant hair.',

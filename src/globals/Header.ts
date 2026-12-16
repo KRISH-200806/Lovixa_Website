@@ -28,7 +28,7 @@ export const Header: GlobalConfig = {
       },
       fields: [
         { name: 'enabled', type: 'checkbox', defaultValue: true },
-        { name: 'text', type: 'text', defaultValue: '100% Authentic Ayurvedic Botanical Hair Care | Pan-India Delivery' },
+        { name: 'text', type: 'text', defaultValue: 'Botanical-Rich Ayurvedic Hair Care | Pan-India Delivery' },
         {
           name: 'link',
           type: 'text',

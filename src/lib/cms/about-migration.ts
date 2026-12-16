@@ -4,12 +4,12 @@ const DEFAULT_BRAND_PILLARS = [
   {
     iconType: 'leaf' as const,
     title: 'Botanical Simplicity',
-    desc: 'Selected plant extracts, nourishing oils, and gentle surfactants designed to care for hair and skin naturally.',
+    desc: 'Selected plant extracts, nourishing oils, and gentle surfactants designed to care for hair and scalp naturally.',
   },
   {
     iconType: 'shield' as const,
     title: 'Formulation Transparency',
-    desc: 'Clear ingredient profiles, pH-conscious balances, and formulas free from harsh sulfates and parabens.',
+    desc: 'Clear ingredient profiles and formulas free from harsh sulfates and parabens.',
   },
   {
     iconType: 'sparkles' as const,
@@ -82,17 +82,17 @@ export function buildAboutLayoutFromLegacy(
       badge: story?.storyBadge || 'THE LOVIXA DIFFERENCE',
       heading:
         story?.storyHeading ||
-        'Formulated for real hair and skin, designed for everyday confidence.',
+        'Formulated for real hair and scalp, designed for everyday confidence.',
       paragraphs: [
         {
           text:
             story?.storyParagraph1 ||
-            "We believe your beauty routine shouldn't feel complicated. Whether it is our rosemary-infused botanical shampoo, cold-pressed hair oil, or gentle daily skin essentials, each LOVIXA formula is created to wash cleanly, moisturize deeply, and feel wonderful on your body.",
+            'We believe your hair care routine should feel calm and straightforward. Whether it is our rosemary-infused botanical shampoo, cold-pressed hair oil, or the clarifying two-step hair duo, each LOVIXA formula is crafted to wash gently and leave hair feeling soft every day.',
         },
         {
           text:
             story?.storyParagraph2 ||
-            'We focus on what matters most: gentle cleansing agents, nourishing plant oils, balanced pH levels, and clear usage guidance so you can care for yourself with complete peace of mind.',
+            'We focus on what matters most: mild plant surfactants, cold-pressed botanical oils, and clear usage guidance so you can care for your hair and scalp with complete confidence.',
         },
       ],
       ...(resolveMediaForBlock(story?.storyImage)

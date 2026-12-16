@@ -31,6 +31,7 @@ export const UiCopy: GlobalConfig = {
           revalidatePath('/login')
           revalidatePath('/register')
           revalidatePath('/account')
+          revalidatePath('/checkout')
           revalidateTag('ui-copy')
           revalidateTag(globalTag('ui-copy'))
           revalidateTag('cms-storefront')
@@ -266,6 +267,80 @@ export const UiCopy: GlobalConfig = {
                   name: 'emptyOrdersCtaLabel',
                   type: 'text',
                   defaultValue: DEFAULT_UI_COPY.account.emptyOrdersCtaLabel,
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Checkout Copy',
+          fields: [
+            {
+              name: 'checkout',
+              type: 'group',
+              label: 'Checkout Page (/checkout)',
+              fields: [
+                { name: 'badge', type: 'text', defaultValue: DEFAULT_UI_COPY.checkout.badge },
+                { name: 'heading', type: 'text', defaultValue: DEFAULT_UI_COPY.checkout.heading },
+                {
+                  name: 'subtitle',
+                  type: 'textarea',
+                  defaultValue: DEFAULT_UI_COPY.checkout.subtitle,
+                },
+                {
+                  name: 'loginPromptTitle',
+                  type: 'text',
+                  defaultValue: DEFAULT_UI_COPY.checkout.loginPromptTitle,
+                },
+                {
+                  name: 'loginPromptDescription',
+                  type: 'textarea',
+                  defaultValue: DEFAULT_UI_COPY.checkout.loginPromptDescription,
+                },
+                {
+                  name: 'paymentHeading',
+                  type: 'text',
+                  defaultValue: DEFAULT_UI_COPY.checkout.paymentHeading,
+                },
+                {
+                  name: 'paymentMethodTitle',
+                  type: 'text',
+                  defaultValue: DEFAULT_UI_COPY.checkout.paymentMethodTitle,
+                },
+                {
+                  name: 'paymentMethodBadge',
+                  type: 'text',
+                  defaultValue: DEFAULT_UI_COPY.checkout.paymentMethodBadge,
+                },
+                {
+                  name: 'paymentMethodDescription',
+                  type: 'textarea',
+                  defaultValue: DEFAULT_UI_COPY.checkout.paymentMethodDescription,
+                },
+                {
+                  name: 'ctaButtonLabel',
+                  type: 'text',
+                  defaultValue: DEFAULT_UI_COPY.checkout.ctaButtonLabel,
+                },
+                {
+                  name: 'privacyNotice',
+                  type: 'textarea',
+                  defaultValue: DEFAULT_UI_COPY.checkout.privacyNotice,
+                },
+                {
+                  name: 'highlight1',
+                  type: 'text',
+                  defaultValue: DEFAULT_UI_COPY.checkout.highlight1,
+                },
+                {
+                  name: 'highlight2',
+                  type: 'text',
+                  defaultValue: DEFAULT_UI_COPY.checkout.highlight2,
+                },
+                {
+                  name: 'highlight3',
+                  type: 'text',
+                  defaultValue: DEFAULT_UI_COPY.checkout.highlight3,
                 },
               ],
             },

@@ -335,32 +335,32 @@ export const Products: CollectionConfig = {
     {
       name: 'benefits',
       type: 'array',
-      label: 'Product Benefits & Verified Claims',
+      label: 'Product Highlights & Usage Notes',
       fields: [
-        { name: 'claim', type: 'text', required: true, label: 'Verified Benefit Claim' },
+        { name: 'claim', type: 'text', required: true, label: 'Highlight / Usage Note' },
         { name: 'highlight', type: 'checkbox', label: 'Feature on Product Card', defaultValue: false },
       ],
     },
     {
       name: 'batchResultsHeading',
       type: 'text',
-      label: 'Batch / Routine Testing Section Heading',
+      label: 'Routine Guidance Section Heading',
       admin: {
-        placeholder: 'e.g. 21-Day Routine & Batch Testing Notes',
+        placeholder: 'e.g. Suggested 21-Day Routine',
       },
     },
     {
       name: 'batchResultsSource',
       type: 'text',
-      label: 'Batch / Routine Testing Source Attribution',
+      label: 'Routine Guidance Source Note',
       admin: {
-        placeholder: 'e.g. Source: LOVIXA Surat Formulation Lab Notes (2026)',
+        placeholder: 'e.g. General Ayurvedic hair care routine guidance',
       },
     },
     {
       name: 'batchResults',
       type: 'array',
-      label: 'Batch / Routine Testing Notes',
+      label: 'Routine Guidance Steps',
       fields: [
         { name: 'label', type: 'text', required: true, label: 'Phase / Metric Label' },
         { name: 'value', type: 'text', label: 'Value / Short Metric (Optional)' },

@@ -295,16 +295,22 @@ export function LovixaHero({
         })}
 
         {/* Carousel Indicator Dots */}
-        <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/20">
+        <div className="absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center bg-black/40 backdrop-blur-md px-1.5 rounded-full border border-white/20">
           {activeSlides.map((_, idx) => (
             <button
               key={idx}
+              type="button"
               onClick={() => setCurrent(idx)}
               aria-label={`Go to slide ${idx + 1}`}
-              className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                idx === current ? 'w-7 bg-[#6B2D5C]' : 'w-2 bg-white/50 hover:bg-white'
-              }`}
-            />
+              aria-current={idx === current ? 'true' : undefined}
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
+            >
+              <span
+                className={`h-2 rounded-full transition-all duration-300 block ${
+                  idx === current ? 'w-7 bg-[#6B2D5C]' : 'w-2 bg-white/50 hover:bg-white'
+                }`}
+              />
+            </button>
           ))}
         </div>
       </div>

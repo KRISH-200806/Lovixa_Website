@@ -382,3 +382,12 @@
 .shimmer-btn:hover::after {
   transform: rotate(30deg) translateX(100%);
 }
+
+@layer base {
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #6B2D5C;
+    outline-offset: 2px;
+  }
+}

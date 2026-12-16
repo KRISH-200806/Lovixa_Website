@@ -121,7 +121,12 @@ export function CartDrawer(props: CartDrawerProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={drawerCopy.heading}
+      className="fixed inset-0 z-50 overflow-hidden"
+    >
       {/* Backdrop */}
       <div
         onClick={closeCart}
@@ -145,8 +150,9 @@ export function CartDrawer(props: CartDrawerProps) {
               </span>
             </div>
             <button
+              type="button"
               onClick={closeCart}
-              className="p-1.5 rounded-full text-[#2B1822]/60 hover:text-[#2B1822] hover:bg-[#E8C4D4]/20 transition-colors cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#2B1822]/60 hover:text-[#2B1822] hover:bg-[#E8C4D4]/20 transition-colors cursor-pointer"
               aria-label="Close cart drawer"
             >
               <X className="w-5 h-5" />

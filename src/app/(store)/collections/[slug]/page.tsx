@@ -117,7 +117,7 @@ export default async function CategoryPage({
         badge={category.badge || 'LOVIXA BOTANICAL'}
         title={category.h1Title || category.name}
         highlightTitle={category.highlightTitle || 'Thoughtfully Formulated Rituals'}
-        subtitle={category.description || 'Gentle botanical formulations inspired by nature and backed by wellness science.'}
+        subtitle={category.description || 'Botanical-rich hair care formulations crafted for everyday scalp and strand routines.'}
         imageSrc={category.image || '/images/lovixa-hero-banner-products.jpg'}
         imageAlt={`LOVIXA ${category.name}`}
         priority

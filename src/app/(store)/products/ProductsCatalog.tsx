@@ -247,6 +247,7 @@ export function ProductsCatalog({
               <Search className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-2.5" />
               <input
                 type="text"
+                aria-label="Search products"
                 placeholder="Search shampoo, oil..."
                 value={filters.searchQuery}
                 onChange={(e) => setFilters((prev) => ({ ...prev, searchQuery: e.target.value }))}
@@ -254,8 +255,10 @@ export function ProductsCatalog({
               />
               {filters.searchQuery && (
                 <button
+                  type="button"
                   onClick={() => resetFilter('searchQuery')}
-                  className="absolute right-2 top-2 text-stone-400 hover:text-stone-600 text-xs"
+                  aria-label="Clear product search"
+                  className="absolute right-2 top-2 text-stone-500 hover:text-stone-700 text-xs cursor-pointer"
                 >
                   ✕
                 </button>
@@ -266,6 +269,8 @@ export function ProductsCatalog({
           {/* Availability Filter Accordion */}
           <div className="border-b border-[#E8C4D4]/60 pb-4">
             <button
+              type="button"
+              aria-expanded={openAccordions.availability}
               onClick={() => toggleAccordion('availability')}
               className="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#2B1822] py-1 cursor-pointer"
             >
@@ -312,6 +317,8 @@ export function ProductsCatalog({
           {/* Price Range Filter (INR) */}
           <div className="border-b border-[#E8C4D4]/60 pb-4">
             <button
+              type="button"
+              aria-expanded={openAccordions.price}
               onClick={() => toggleAccordion('price')}
               className="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#2B1822] py-1 cursor-pointer"
             >
@@ -359,6 +366,8 @@ export function ProductsCatalog({
           {/* Hair Concern Filter Accordion */}
           <div className="border-b border-[#E8C4D4]/60 pb-4">
             <button
+              type="button"
+              aria-expanded={openAccordions.concern}
               onClick={() => toggleAccordion('concern')}
               className="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#2B1822] py-1 cursor-pointer"
             >
@@ -398,6 +407,8 @@ export function ProductsCatalog({
           {/* Hair Type Filter Accordion */}
           <div className="border-b border-[#E8C4D4]/60 pb-4">
             <button
+              type="button"
+              aria-expanded={openAccordions.hairType}
               onClick={() => toggleAccordion('hairType')}
               className="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#2B1822] py-1 cursor-pointer"
             >
@@ -437,6 +448,8 @@ export function ProductsCatalog({
           {/* Product Format Filter Accordion */}
           <div className="border-b border-[#E8C4D4]/60 pb-4">
             <button
+              type="button"
+              aria-expanded={openAccordions.format}
               onClick={() => toggleAccordion('format')}
               className="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#2B1822] py-1 cursor-pointer"
             >
@@ -594,7 +607,12 @@ export function ProductsCatalog({
 
       {/* Mobile Filters Drawer */}
       {mobileFilterOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden bg-black/50 backdrop-blur-xs">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Filter Products"
+          className="fixed inset-0 z-50 flex lg:hidden bg-black/50 backdrop-blur-xs"
+        >
           <div className="w-4/5 max-w-sm bg-white h-full p-5 overflow-y-auto space-y-5 flex flex-col justify-between">
             <div className="space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-[#E8C4D4]/60">
@@ -602,8 +620,10 @@ export function ProductsCatalog({
                   Filter Products
                 </span>
                 <button
+                  type="button"
                   onClick={() => setMobileFilterOpen(false)}
-                  className="p-1 text-stone-500 hover:text-stone-900 cursor-pointer"
+                  aria-label="Close product filters"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -616,6 +636,7 @@ export function ProductsCatalog({
                 </span>
                 <input
                   type="text"
+                  aria-label="Search products"
                   placeholder="Search products..."
                   value={filters.searchQuery}
                   onChange={(e) => setFilters((prev) => ({ ...prev, searchQuery: e.target.value }))}

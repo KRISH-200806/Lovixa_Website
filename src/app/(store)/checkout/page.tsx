@@ -5,6 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCartStore } from '@/lib/cart/cart-store'
+import { useLayoutChrome } from '@/components/providers/LayoutChromeProvider'
 import { useCurrency, useStoreSettings } from '@/components/providers/StoreSettingsProvider'
 import { useAuth } from '@/components/providers/AuthProvider'
 import {
@@ -46,6 +47,8 @@ export default function CheckoutPage() {
   const router = useRouter()
   const { formatPrice, currentCurrency } = useCurrency()
   const storeSettings = useStoreSettings()
+  const { uiCopy } = useLayoutChrome()
+  const checkoutCopy = uiCopy.checkout
   const { user, openAuthModal, isLoading } = useAuth()
   const {
     items,
@@ -416,14 +419,14 @@ export default function CheckoutPage() {
             <div className="flex items-center gap-2 mb-1.5">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200 font-sans">
                 <span className="w-2 h-2 rounded-full bg-[#25D366] animate-pulse" />
-                WhatsApp Direct Checkout
+                {checkoutCopy.badge}
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-sans font-bold text-[#2B1822] tracking-tight">
-              Order on WhatsApp &amp; Manual Payment
+              {checkoutCopy.heading}
             </h1>
             <p className="text-xs sm:text-sm text-stone-600 font-sans mt-1">
-              No online card gateway required. Review items, enter delivery address, and send order to our official WhatsApp team.
+              {checkoutCopy.subtitle}
             </p>
           </div>
 
@@ -473,10 +476,10 @@ export default function CheckoutPage() {
                   </div>
                   <div>
                     <p className="text-xs sm:text-sm font-bold text-[#2B1822] font-sans">
-                      Account Login Required
+                      {checkoutCopy.loginPromptTitle}
                     </p>
                     <p className="text-[11px] sm:text-xs text-stone-600 font-sans mt-0.5">
-                      Please log in or register to complete your order and receive live order updates.
+                      {checkoutCopy.loginPromptDescription}
                     </p>
                   </div>
                 </div>
@@ -767,7 +770,7 @@ export default function CheckoutPage() {
               <div className="flex items-center justify-between pb-2 border-b border-[#E8C4D4]/40">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-[#6B2D5C] font-sans flex items-center gap-2">
                   <span className="w-5 h-5 rounded-full bg-[#6B2D5C] text-white flex items-center justify-center text-[11px]">3</span>
-                  <span>Payment Method</span>
+                  <span>{checkoutCopy.paymentHeading}</span>
                 </h2>
                 <span className="text-[11px] text-stone-500 font-sans">Manual Verification</span>
               </div>
@@ -779,14 +782,14 @@ export default function CheckoutPage() {
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2">
                     <h3 className="text-sm font-bold text-[#2B1822] font-sans">
-                      Manual UPI / Bank Transfer
+                      {checkoutCopy.paymentMethodTitle}
                     </h3>
                     <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                      Zero Gateway Fees
+                      {checkoutCopy.paymentMethodBadge}
                     </span>
                   </div>
                   <p className="text-xs text-stone-600 font-sans leading-relaxed">
-                    You will not be asked to enter card details or PIN online. After sending your order on WhatsApp, our concierge team will verify stock and share our verified business UPI ID / QR code for payment.
+                    {checkoutCopy.paymentMethodDescription}
                   </p>
                 </div>
               </div>
@@ -819,7 +822,7 @@ export default function CheckoutPage() {
                       <div className="w-6 h-6 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0 shadow-xs">
                         <WhatsAppIcon className="w-4 h-4 fill-current" />
                       </div>
-                      <span>Place Order on WhatsApp • {formatPrice(grandTotal)}</span>
+                      <span>{checkoutCopy.ctaButtonLabel} • {formatPrice(grandTotal)}</span>
                     </>
                   )}
                 </button>
@@ -835,7 +838,7 @@ export default function CheckoutPage() {
               <div className="p-3 bg-white border border-[#E8C4D4]/60 rounded-xl text-[11px] text-stone-500 flex items-center gap-2 font-sans">
                 <ShieldCheck className="w-4 h-4 text-[#6B2D5C] shrink-0" />
                 <span>
-                  Protected by 256-bit SSL encryption. We will never ask for your UPI PIN or banking passwords.
+                  {storeSettings?.whatsappCheckout?.privacyNotice || checkoutCopy.privacyNotice}
                 </span>
               </div>
             </div>
@@ -1037,15 +1040,15 @@ export default function CheckoutPage() {
               <div className="space-y-2 pt-2 border-t border-[#E8C4D4]/40 text-[11px] text-stone-600 font-sans">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>100% Ayurvedic &amp; Botanical Formulations</span>
+                  <span>{checkoutCopy.highlight1}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Dispatched in 24 hours with tracking</span>
+                  <span>{checkoutCopy.highlight2}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Dedicated LOVIXA Concierge on WhatsApp</span>
+                  <span>{checkoutCopy.highlight3}</span>
                 </div>
               </div>
 

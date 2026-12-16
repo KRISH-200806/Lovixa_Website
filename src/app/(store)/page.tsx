@@ -205,7 +205,7 @@ export default async function HomePage() {
           {
             title: 'LOVIXA Rosemary Hair Oil – 100ml',
             shortDescription:
-              '14-herb cold-pressed Ayurvedic Rosemary hair oil for root nourishment, frizz control, and reduced breakage.',
+              '14-herb cold-pressed Rosemary hair oil for scalp massage, root nourishment, and manageable strands.',
             image: '/images/lovixa-hairoil.jpg',
             slug: 'lovixa-hair-oil',
             sku: 'LVX-OIL-100',

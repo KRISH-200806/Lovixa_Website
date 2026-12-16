@@ -1121,17 +1121,17 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
             {
               iconType: 'clean',
               title: 'CLEAN',
-              desc: 'Formulated without harsh sulfates, parabens, or silicones. Gentle, safe & scalp-friendly botanical ingredients.',
+              desc: 'Formulated without harsh sulfates, parabens, or silicones. Gentle, mild & scalp-friendly botanical ingredients.',
             },
             {
               iconType: 'conscious',
               title: 'CONSCIOUS',
-              desc: 'Inspired by clean, safe, cruelty-free, and environmentally mindful Ayurvedic practices.',
+              desc: 'Inspired by clean, mindful, cruelty-free Ayurvedic hair care practices.',
             },
             {
               iconType: 'effective',
               title: 'EFFECTIVE',
-              desc: 'Combines pure Ayurvedic botanicals & modern cosmetic science to deliver visible root-to-tip results.',
+              desc: 'Blends traditional Ayurvedic botanicals with mild cosmetic cleansers for daily scalp comfort.',
             },
           ],
   }
@@ -1173,7 +1173,7 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
               steps: [
                 'Step 1: Warm 4-5 drops of Hair Oil and gently massage into scalp roots for 10 minutes.',
                 'Step 2: Wash with LOVIXA Refreshing Shampoo to cleanse without stripping natural oils.',
-                'Step 3: Repeat 3x weekly for visible density and reduced breakage within 21 days.',
+                'Step 3: Follow consistently 3x weekly as part of your regular scalp and strand care routine.',
               ],
               productTitle: 'LOVIXA Hair Care Duo (Shampoo + Oil)',
               productImage: '/images/lovixa-duo.jpg',
@@ -1419,7 +1419,7 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
     },
     {
       question: 'Which LOVIXA product should I choose: Shampoo, Hair Oil, or the Duo?',
-      answer: 'Bottom line: Choose the 200ml Rosemary & Methi Dana Shampoo for gentle scalp cleansing and excess oil removal, pick the 100ml Rosemary Hair Oil for root nourishment and dry ends, or select the Complete Hair Care Duo (200ml + 100ml) for full 21-day breakage, frizz, and scalp balance.',
+      answer: 'Bottom line: Choose the 200ml Rosemary & Methi Dana Shampoo for gentle scalp cleansing and excess oil removal, pick the 100ml Rosemary Hair Oil for root nourishment and dry ends, or select the Complete Hair Care Duo (200ml + 100ml) for a complete two-step oiling, frizz-smoothing, and scalp cleansing routine.',
     },
     {
       question: 'What are the shipping charges and delivery timelines across India?',
@@ -1486,7 +1486,7 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
             { image: '/images/lovixa-insta-1.jpg', caption: 'Ayurvedic Sunday scalp oiling ritual 🌿', postUrl: defaultIgProfile },
             { image: '/images/lovixa-insta-2.jpg', caption: 'Clean, glossy bounce without heavy residue ✨', postUrl: defaultIgProfile },
             { image: '/images/lovixa-insta-3.jpg', caption: 'Bathroom shelf essentials for healthy roots 🧴', postUrl: defaultIgProfile },
-            { image: '/images/lovixa-insta-4.jpg', caption: 'Gentle plant lather that respects scalp pH 🫧', postUrl: defaultIgProfile },
+            { image: '/images/lovixa-insta-4.jpg', caption: 'Gentle botanical lather for comfortable everyday scalp cleansing 🫧', postUrl: defaultIgProfile },
           ],
   }
 

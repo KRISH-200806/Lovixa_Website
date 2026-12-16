@@ -3439,6 +3439,22 @@ export interface UiCopy {
     emptyOrdersDescription?: string | null;
     emptyOrdersCtaLabel?: string | null;
   };
+  checkout?: {
+    badge?: string | null;
+    heading?: string | null;
+    subtitle?: string | null;
+    loginPromptTitle?: string | null;
+    loginPromptDescription?: string | null;
+    paymentHeading?: string | null;
+    paymentMethodTitle?: string | null;
+    paymentMethodBadge?: string | null;
+    paymentMethodDescription?: string | null;
+    ctaButtonLabel?: string | null;
+    privacyNotice?: string | null;
+    highlight1?: string | null;
+    highlight2?: string | null;
+    highlight3?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -4037,6 +4053,24 @@ export interface UiCopySelect<T extends boolean = true> {
         emptyOrdersTitle?: T;
         emptyOrdersDescription?: T;
         emptyOrdersCtaLabel?: T;
+      };
+  checkout?:
+    | T
+    | {
+        badge?: T;
+        heading?: T;
+        subtitle?: T;
+        loginPromptTitle?: T;
+        loginPromptDescription?: T;
+        paymentHeading?: T;
+        paymentMethodTitle?: T;
+        paymentMethodBadge?: T;
+        paymentMethodDescription?: T;
+        ctaButtonLabel?: T;
+        privacyNotice?: T;
+        highlight1?: T;
+        highlight2?: T;
+        highlight3?: T;
       };
   updatedAt?: T;
   createdAt?: T;

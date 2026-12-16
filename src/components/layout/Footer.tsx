@@ -426,6 +426,7 @@ export function Footer({ data }: { data?: LayoutFooterData } = {}) {
             <button
               type="button"
               onClick={() => setLinksOpen(!linksOpen)}
+              aria-expanded={linksOpen}
               className="w-full flex items-center justify-between py-2 text-sm font-bold text-[#FBF6F8] font-sans cursor-pointer"
             >
               <span>{footerData.usefulLinksHeading}</span>
@@ -454,6 +455,7 @@ export function Footer({ data }: { data?: LayoutFooterData } = {}) {
             <button
               type="button"
               onClick={() => setCategoriesOpen(!categoriesOpen)}
+              aria-expanded={categoriesOpen}
               className="w-full flex items-center justify-between py-2 text-sm font-bold text-[#FBF6F8] font-sans cursor-pointer"
             >
               <span>{footerData.categoriesHeading}</span>
@@ -482,6 +484,7 @@ export function Footer({ data }: { data?: LayoutFooterData } = {}) {
             <button
               type="button"
               onClick={() => setAccountOpen(!accountOpen)}
+              aria-expanded={accountOpen}
               className="w-full flex items-center justify-between py-2 text-sm font-bold text-[#FBF6F8] font-sans cursor-pointer"
             >
               <span>{footerData.accountHeading}</span>

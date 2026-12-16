@@ -84,6 +84,19 @@ export function Header({
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
+  useEffect(() => {
+    if (!searchOpen && !mobileMenuOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSearchOpen(false)
+        setSearchQuery('')
+        setMobileMenuOpen(false)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [searchOpen, mobileMenuOpen])
+
   // Quick live search matching against live CMS catalog products
   const searchResults = searchQuery.trim()
     ? liveCatalog.filter(
@@ -111,9 +124,12 @@ export function Header({
         <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
           {/* Mobile & Tablet menu trigger */}
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-1.5 sm:p-2 text-[#2B1822] hover:text-[#6B2D5C] cursor-pointer shrink-0"
+            className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-[#2B1822] hover:text-[#6B2D5C] cursor-pointer shrink-0"
             aria-label="Toggle navigation"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
           >
             {mobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
           </button>
@@ -195,8 +211,9 @@ export function Header({
 
             {/* Live Search Trigger */}
             <button
+              type="button"
               onClick={() => setSearchOpen(true)}
-              className="p-1.5 sm:p-2 text-[#2B1822] hover:text-[#6B2D5C] rounded-full hover:bg-[#E8C4D4]/20 transition-colors cursor-pointer shrink-0"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#2B1822] hover:text-[#6B2D5C] rounded-full hover:bg-[#E8C4D4]/20 transition-colors cursor-pointer shrink-0"
               title="Search formulations"
               aria-label="Search formulations"
             >
@@ -206,7 +223,7 @@ export function Header({
             {/* Wishlist Link */}
             <Link
               href="/wishlist"
-              className="relative p-1.5 sm:p-2 text-[#2B1822] hover:text-[#6B2D5C] rounded-full hover:bg-[#E8C4D4]/20 transition-colors shrink-0"
+              className="relative min-w-[44px] min-h-[44px] flex items-center justify-center text-[#2B1822] hover:text-[#6B2D5C] rounded-full hover:bg-[#E8C4D4]/20 transition-colors shrink-0"
               title="My Wishlist"
               aria-label="My Wishlist"
             >
@@ -223,8 +240,9 @@ export function Header({
               <div className="relative group shrink-0">
                 <Link
                   href="/account"
-                  className="flex items-center gap-1.5 p-1.5 pr-2 xl:pr-2.5 text-[#2B1822] hover:text-[#6B2D5C] rounded-full hover:bg-[#E8C4D4]/20 transition-colors border border-[#E8C4D4]/60 shrink-0 whitespace-nowrap"
+                  className="flex items-center gap-1.5 min-h-[44px] p-1.5 pr-2 xl:pr-2.5 text-[#2B1822] hover:text-[#6B2D5C] rounded-full hover:bg-[#E8C4D4]/20 transition-colors border border-[#E8C4D4]/60 shrink-0 whitespace-nowrap"
                   title="My Account"
+                  aria-label="My Account"
                 >
                   <div className="w-7 h-7 rounded-full bg-[#2B1822] text-[#E8C4D4] text-xs font-bold flex items-center justify-center shrink-0">
                     {(user.name || user.email || 'U').charAt(0).toUpperCase()}
@@ -269,9 +287,11 @@ export function Header({
               </div>
             ) : (
               <button
+                type="button"
                 onClick={() => openAuthModal('login')}
-                className="flex items-center gap-1.5 py-1.5 px-2.5 xl:px-3 rounded-full text-xs font-semibold bg-[#FBF6F8] hover:bg-[#E8C4D4]/30 text-[#2B1822] border border-[#E8C4D4]/70 transition cursor-pointer whitespace-nowrap shrink-0"
+                className="flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] py-1.5 px-2.5 xl:px-3 rounded-full text-xs font-semibold bg-[#FBF6F8] hover:bg-[#E8C4D4]/30 text-[#2B1822] border border-[#E8C4D4]/70 transition cursor-pointer whitespace-nowrap shrink-0"
                 title="Sign In"
+                aria-label="Sign In"
               >
                 <User className="w-4 h-4 text-[#6B2D5C] shrink-0" />
                 <span className="hidden xl:inline whitespace-nowrap">Sign In</span>
@@ -280,8 +300,9 @@ export function Header({
 
             {/* Cart Trigger */}
             <button
+              type="button"
               onClick={openCart}
-              className="relative p-2 text-[#2B1822] hover:text-[#6B2D5C] rounded-full hover:bg-[#E8C4D4]/20 transition-colors cursor-pointer shrink-0"
+              className="relative min-w-[44px] min-h-[44px] flex items-center justify-center text-[#2B1822] hover:text-[#6B2D5C] rounded-full hover:bg-[#E8C4D4]/20 transition-colors cursor-pointer shrink-0"
               aria-label="Open Shopping Cart"
             >
               <ShoppingBag className="w-5 h-5" />
@@ -296,7 +317,10 @@ export function Header({
 
         {/* Mobile Drawer Navigation (CMS-driven) */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[#E8C4D4]/60 bg-[#FBF6F8] px-4 sm:px-6 md:px-8 pt-3 pb-6 space-y-3 shadow-lg animate-in slide-in-from-top-2 duration-200">
+          <div
+            id="mobile-nav-drawer"
+            className="lg:hidden border-t border-[#E8C4D4]/60 bg-[#FBF6F8] px-4 sm:px-6 md:px-8 pt-3 pb-6 space-y-3 shadow-lg animate-in slide-in-from-top-2 duration-200"
+          >
             {mobileNavItems.map((item, idx) => (
               <div key={`${item.label}-${item.link}`} className="space-y-1.5">
                 <NavAnchor
@@ -376,6 +400,9 @@ export function Header({
       {/* Live Search Drawer / Modal */}
       {searchOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search formulations"
           className="fixed inset-0 z-50 flex flex-col justify-start bg-black/60 backdrop-blur-xs animate-in fade-in duration-200 select-none"
           onClick={() => {
             setSearchOpen(false)
@@ -409,11 +436,12 @@ export function Header({
                   )}
                 </div>
                 <button
+                  type="button"
                   onClick={() => {
                     setSearchOpen(false)
                     setSearchQuery('')
                   }}
-                  className="p-2 sm:p-2.5 text-[#2B1822]/60 hover:text-[#2B1822] rounded-full hover:bg-[#E8C4D4]/25 transition-colors cursor-pointer shrink-0"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#2B1822]/60 hover:text-[#2B1822] rounded-full hover:bg-[#E8C4D4]/25 transition-colors cursor-pointer shrink-0"
                   aria-label="Close search"
                 >
                   <X className="w-5 h-5 sm:w-6 sm:h-6" />

@@ -24,7 +24,7 @@ const DEFAULT_FAQS = [
   {
     question: 'Which LOVIXA product should I choose: Shampoo, Hair Oil, or the Duo?',
     answer:
-      'Bottom line: Choose the 200ml Rosemary & Methi Dana Shampoo for gentle scalp cleansing and excess oil removal, pick the 100ml Rosemary Hair Oil for root nourishment and dry ends, or select the Complete Hair Care Duo (200ml + 100ml) for full 21-day breakage, frizz, and scalp balance.',
+      'Bottom line: Choose the 200ml Rosemary & Methi Dana Shampoo for gentle scalp cleansing and excess oil removal, pick the 100ml Rosemary Hair Oil for root nourishment and dry ends, or select the Complete Hair Care Duo (200ml + 100ml) for a complete two-step oiling, frizz-smoothing, and scalp cleansing routine.',
   },
   {
     question: 'What are the shipping charges and delivery timelines across India?',

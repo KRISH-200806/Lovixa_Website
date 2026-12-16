@@ -307,7 +307,7 @@ export const Homepage: GlobalConfig = {
         },
         { name: 'shippingText', type: 'text', label: 'Shipping Note', defaultValue: 'Pan-India Express Dispatch' },
         { name: 'freeShippingText', type: 'text', label: 'Free Shipping Note', defaultValue: 'Pan-India Express Dispatch' },
-        { name: 'trustText', type: 'text', label: 'Trust Note', defaultValue: '100% Authentic Ayurvedic' },
+        { name: 'trustText', type: 'text', label: 'Trust Note', defaultValue: 'Botanical-Rich Hair Care' },
       ],
     },
 

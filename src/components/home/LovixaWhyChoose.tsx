@@ -91,17 +91,17 @@ export function LovixaWhyChoose({ data }: Props) {
           {
             iconType: 'clean' as const,
             title: 'CLEAN',
-            desc: 'Formulated without harsh sulfates, parabens, or silicones. Gentle, safe & scalp-friendly botanical ingredients.',
+            desc: 'Formulated without harsh sulfates, parabens, or silicones. Gentle, mild & scalp-friendly botanical ingredients.',
           },
           {
             iconType: 'conscious' as const,
             title: 'CONSCIOUS',
-            desc: 'Inspired by clean, safe, cruelty-free, and environmentally mindful Ayurvedic practices.',
+            desc: 'Inspired by clean, mindful, cruelty-free Ayurvedic hair care practices.',
           },
           {
             iconType: 'effective' as const,
             title: 'EFFECTIVE',
-            desc: 'Combines pure Ayurvedic botanicals & modern cosmetic science to deliver visible root-to-tip results.',
+            desc: 'Blends traditional Ayurvedic botanicals with mild cosmetic cleansers for daily scalp comfort.',
           },
         ]
 

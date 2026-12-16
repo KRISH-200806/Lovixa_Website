@@ -37,7 +37,7 @@ const DEFAULT_POSTS = [
   {
     image: '/images/lovixa-insta-4.jpg',
     handle: '@lovixa_cosmetic',
-    caption: 'Gentle plant lather that respects scalp pH 🫧',
+    caption: 'Gentle botanical lather for comfortable everyday scalp cleansing 🫧',
   },
 ]
 

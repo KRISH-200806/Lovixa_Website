@@ -51,6 +51,22 @@ export interface UiCopyData {
     emptyOrdersDescription: string
     emptyOrdersCtaLabel: string
   }
+  checkout: {
+    badge: string
+    heading: string
+    subtitle: string
+    loginPromptTitle: string
+    loginPromptDescription: string
+    paymentHeading: string
+    paymentMethodTitle: string
+    paymentMethodBadge: string
+    paymentMethodDescription: string
+    ctaButtonLabel: string
+    privacyNotice: string
+    highlight1: string
+    highlight2: string
+    highlight3: string
+  }
 }
 
 export const DEFAULT_UI_COPY: UiCopyData = {
@@ -60,16 +76,16 @@ export const DEFAULT_UI_COPY: UiCopyData = {
     title: 'Your Shopping Bag,',
     highlightTitle: 'Review Essentials & Checkout',
     subtitle:
-      'Carefully prepared botanical formulations designed for your everyday hair and skincare.',
+      'Carefully prepared botanical formulations designed for your everyday hair and scalp care.',
     emptyTitle: 'Your shopping bag is currently empty',
     emptyDescription:
-      "Explore LOVIXA's nature-inspired hair and skin essentials and begin your daily self-care ritual.",
+      "Explore LOVIXA's botanical-rich hair and scalp essentials and begin your daily self-care ritual.",
     emptyCtaLabel: 'Explore Collection',
   },
   cartDrawer: {
     heading: 'Shopping Bag',
     emptyTitle: 'Your shopping bag is empty',
-    emptyDescription: 'Explore our collection of thoughtful haircare and skincare essentials.',
+    emptyDescription: 'Explore our collection of thoughtful botanical haircare essentials.',
     emptyCtaLabel: 'Explore Products',
   },
   wishlist: {
@@ -113,6 +129,26 @@ export const DEFAULT_UI_COPY: UiCopyData = {
       "You haven't placed any orders with this account yet. When you complete checkout, your real orders and downloadable receipts will appear right here.",
     emptyOrdersCtaLabel: 'Browse Products',
   },
+  checkout: {
+    badge: 'WhatsApp Direct Checkout',
+    heading: 'Order on WhatsApp & Manual Payment',
+    subtitle:
+      'No online card gateway required. Review items, enter delivery address, and send order to our official WhatsApp team.',
+    loginPromptTitle: 'Account Login Required',
+    loginPromptDescription:
+      'Please log in or register to complete your order and receive live order updates.',
+    paymentHeading: 'Payment Method',
+    paymentMethodTitle: 'Manual UPI / Bank Transfer',
+    paymentMethodBadge: 'Zero Gateway Fees',
+    paymentMethodDescription:
+      'You will not be asked to enter card details or PIN online. After sending your order on WhatsApp, our concierge team will verify stock and share our verified business UPI ID / QR code for payment.',
+    ctaButtonLabel: 'Place Order on WhatsApp',
+    privacyNotice:
+      'Protected by 256-bit SSL encryption. We will never ask for your UPI PIN or banking passwords.',
+    highlight1: 'Botanical-Rich & Ayurvedic-Inspired Formulations',
+    highlight2: 'Dispatched in 24 hours with tracking',
+    highlight3: 'Dedicated LOVIXA Concierge on WhatsApp',
+  },
 }
 
 function pickStr(val: unknown, fallback: string): string {
@@ -127,6 +163,7 @@ export function normalizeUiCopy(raw: Record<string, any> | null | undefined): Ui
   const l = doc.login || {}
   const r = doc.register || {}
   const a = doc.account || {}
+  const chk = doc.checkout || {}
 
   return {
     cart: {
@@ -201,6 +238,34 @@ export function normalizeUiCopy(raw: Record<string, any> | null | undefined): Ui
         a.emptyOrdersCtaLabel,
         DEFAULT_UI_COPY.account.emptyOrdersCtaLabel,
       ),
+    },
+    checkout: {
+      badge: pickStr(chk.badge, DEFAULT_UI_COPY.checkout.badge),
+      heading: pickStr(chk.heading, DEFAULT_UI_COPY.checkout.heading),
+      subtitle: pickStr(chk.subtitle, DEFAULT_UI_COPY.checkout.subtitle),
+      loginPromptTitle: pickStr(chk.loginPromptTitle, DEFAULT_UI_COPY.checkout.loginPromptTitle),
+      loginPromptDescription: pickStr(
+        chk.loginPromptDescription,
+        DEFAULT_UI_COPY.checkout.loginPromptDescription,
+      ),
+      paymentHeading: pickStr(chk.paymentHeading, DEFAULT_UI_COPY.checkout.paymentHeading),
+      paymentMethodTitle: pickStr(
+        chk.paymentMethodTitle,
+        DEFAULT_UI_COPY.checkout.paymentMethodTitle,
+      ),
+      paymentMethodBadge: pickStr(
+        chk.paymentMethodBadge,
+        DEFAULT_UI_COPY.checkout.paymentMethodBadge,
+      ),
+      paymentMethodDescription: pickStr(
+        chk.paymentMethodDescription,
+        DEFAULT_UI_COPY.checkout.paymentMethodDescription,
+      ),
+      ctaButtonLabel: pickStr(chk.ctaButtonLabel, DEFAULT_UI_COPY.checkout.ctaButtonLabel),
+      privacyNotice: pickStr(chk.privacyNotice, DEFAULT_UI_COPY.checkout.privacyNotice),
+      highlight1: pickStr(chk.highlight1, DEFAULT_UI_COPY.checkout.highlight1),
+      highlight2: pickStr(chk.highlight2, DEFAULT_UI_COPY.checkout.highlight2),
+      highlight3: pickStr(chk.highlight3, DEFAULT_UI_COPY.checkout.highlight3),
     },
   }
 }

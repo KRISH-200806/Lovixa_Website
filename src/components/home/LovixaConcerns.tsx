@@ -34,7 +34,7 @@ const CONCERNS: HairConcern[] = [
     steps: [
       'Step 1: Warm 4-5 drops of Hair Oil and gently massage into scalp roots for 10 minutes.',
       'Step 2: Wash with LOVIXA Refreshing Shampoo to cleanse without stripping natural oils.',
-      'Step 3: Repeat 3x weekly for visible density and reduced breakage within 21 days.'
+      'Step 3: Follow consistently 3x weekly as part of your regular scalp and strand care routine.'
     ],
     productTitle: 'LOVIXA Hair Care Duo (Shampoo + Oil)',
     productImage: '/images/lovixa-duo.jpg',
@@ -183,16 +183,21 @@ export function LovixaConcerns({ data }: Props) {
     }
   }, [])
 
-  // Lock body scroll when routine modal is open
+  // Lock body scroll & support Escape close when routine modal is open
   useEffect(() => {
-    if (selectedConcern) {
-      document.documentElement.classList.add('modal-open')
-      document.body.classList.add('modal-open')
-    } else {
+    if (!selectedConcern) {
       document.documentElement.classList.remove('modal-open')
       document.body.classList.remove('modal-open')
+      return
     }
+    document.documentElement.classList.add('modal-open')
+    document.body.classList.add('modal-open')
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedConcern(null)
+    }
+    window.addEventListener('keydown', handleKeyDown)
     return () => {
+      window.removeEventListener('keydown', handleKeyDown)
       document.documentElement.classList.remove('modal-open')
       document.body.classList.remove('modal-open')
     }
@@ -242,10 +247,11 @@ export function LovixaConcerns({ data }: Props) {
           {(canScrollLeft || canScrollRight) && (
             <div className="flex items-center justify-center sm:justify-end gap-2 mt-4 sm:mt-0 sm:absolute sm:right-0 sm:bottom-1">
               <button
+                type="button"
                 onClick={() => scroll('left')}
                 disabled={!canScrollLeft}
                 aria-label="Previous concerns"
-                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#E8C4D4]/60 bg-white flex items-center justify-center transition-all shadow-xs cursor-pointer ${
+                className={`w-11 h-11 rounded-full border border-[#E8C4D4]/60 bg-white flex items-center justify-center transition-all shadow-xs cursor-pointer ${
                   canScrollLeft
                     ? 'hover:bg-[#FBF6F8] hover:border-[#6B2D5C] text-[#2B1822]'
                     : 'opacity-40 cursor-not-allowed text-[#2B1822]/30'
@@ -254,10 +260,11 @@ export function LovixaConcerns({ data }: Props) {
                 <ChevronLeft className="w-5 h-5" />
               </button>
               <button
+                type="button"
                 onClick={() => scroll('right')}
                 disabled={!canScrollRight}
                 aria-label="Next concerns"
-                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#E8C4D4]/60 bg-white flex items-center justify-center transition-all shadow-xs cursor-pointer ${
+                className={`w-11 h-11 rounded-full border border-[#E8C4D4]/60 bg-white flex items-center justify-center transition-all shadow-xs cursor-pointer ${
                   canScrollRight
                     ? 'hover:bg-[#FBF6F8] hover:border-[#6B2D5C] text-[#2B1822]'
                     : 'opacity-40 cursor-not-allowed text-[#2B1822]/30'
@@ -325,7 +332,13 @@ export function LovixaConcerns({ data }: Props) {
 
       {/* Interactive Routine Modal: Opens when user taps a card or "View Routine →" */}
       {selectedConcern && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${selectedConcern.title} routine details`}
+          onClick={() => setSelectedConcern(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+        >
           <div
             className="bg-white w-full max-w-lg rounded-3xl border border-[#E8C4D4]/60 shadow-2xl overflow-hidden relative max-h-[90vh] flex flex-col animate-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
@@ -353,9 +366,10 @@ export function LovixaConcerns({ data }: Props) {
               </div>
 
               <button
+                type="button"
                 onClick={() => setSelectedConcern(null)}
                 aria-label="Close modal"
-                className="w-8 h-8 rounded-full bg-white border border-[#E8C4D4]/60 text-[#2B1822]/75 hover:text-[#2B1822] flex items-center justify-center cursor-pointer transition"
+                className="w-11 h-11 rounded-full bg-white border border-[#E8C4D4]/60 text-[#2B1822]/75 hover:text-[#2B1822] flex items-center justify-center cursor-pointer transition"
               >
                 <X className="w-4 h-4" />
               </button>

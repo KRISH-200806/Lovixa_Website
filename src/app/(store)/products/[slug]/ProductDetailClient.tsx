@@ -505,6 +505,8 @@ export function ProductDetailClient({
             {displayActives && displayActives.length > 0 && (
               <div className="border border-[#E8C4D4]/70 rounded-2xl overflow-hidden bg-white shadow-xs">
                 <button
+                  type="button"
+                  aria-expanded={openAccordion === 'actives'}
                   onClick={() => toggleAccordion('actives')}
                   className="w-full px-4 sm:px-5 py-3.5 text-left font-bold text-xs sm:text-sm text-[#2B1822] flex items-center justify-between hover:bg-[#FBF6F8] transition-colors cursor-pointer font-sans"
                 >
@@ -534,12 +536,14 @@ export function ProductDetailClient({
             {(displayBenefits.length > 0 || displayBatchResults.length > 0) && (
               <div className="border border-[#E8C4D4]/70 rounded-2xl overflow-hidden bg-white shadow-xs">
                 <button
+                  type="button"
+                  aria-expanded={openAccordion === 'benefits'}
                   onClick={() => toggleAccordion('benefits')}
                   className="w-full px-4 sm:px-5 py-3.5 text-left font-bold text-xs sm:text-sm text-[#2B1822] flex items-center justify-between hover:bg-[#FBF6F8] transition-colors cursor-pointer font-sans"
                 >
                   <span className="flex items-center gap-2.5">
                     <Sparkles className="w-4 h-4 text-[#6B2D5C] shrink-0" />
-                    Key Benefits &amp; Verified Results
+                    Key Highlights &amp; Routine Notes
                   </span>
                   <ChevronDown
                     className={`w-4 h-4 text-[#6B2D5C] transition-transform duration-200 shrink-0 ${
@@ -598,6 +602,8 @@ export function ProductDetailClient({
             {displayRitualSteps && displayRitualSteps.length > 0 && (
               <div className="border border-[#E8C4D4]/70 rounded-2xl overflow-hidden bg-white shadow-xs">
                 <button
+                  type="button"
+                  aria-expanded={openAccordion === 'ritual'}
                   onClick={() => toggleAccordion('ritual')}
                   className="w-full px-4 sm:px-5 py-3.5 text-left font-bold text-xs sm:text-sm text-[#2B1822] flex items-center justify-between hover:bg-[#FBF6F8] transition-colors cursor-pointer font-sans"
                 >
@@ -627,6 +633,8 @@ export function ProductDetailClient({
             {displayIngredients && (
               <div className="border border-[#E8C4D4]/70 rounded-2xl overflow-hidden bg-white shadow-xs">
                 <button
+                  type="button"
+                  aria-expanded={openAccordion === 'ingredients'}
                   onClick={() => toggleAccordion('ingredients')}
                   className="w-full px-4 sm:px-5 py-3.5 text-left font-bold text-xs sm:text-sm text-[#2B1822] flex items-center justify-between hover:bg-[#FBF6F8] transition-colors cursor-pointer font-sans"
                 >
@@ -652,6 +660,8 @@ export function ProductDetailClient({
             {displayCaution && (
               <div className="border border-[#E8C4D4]/70 rounded-2xl overflow-hidden bg-white shadow-xs">
                 <button
+                  type="button"
+                  aria-expanded={openAccordion === 'safety'}
                   onClick={() => toggleAccordion('safety')}
                   className="w-full px-4 sm:px-5 py-3.5 text-left font-bold text-xs sm:text-sm text-[#2B1822] flex items-center justify-between hover:bg-[#FBF6F8] transition-colors cursor-pointer font-sans"
                 >
@@ -677,6 +687,8 @@ export function ProductDetailClient({
             {displayComparison.length > 0 && (
               <div className="border border-[#E8C4D4]/70 rounded-2xl overflow-hidden bg-white shadow-xs">
                 <button
+                  type="button"
+                  aria-expanded={openAccordion === 'compare'}
                   onClick={() => toggleAccordion('compare')}
                   className="w-full px-4 sm:px-5 py-3.5 text-left font-bold text-xs sm:text-sm text-[#2B1822] flex items-center justify-between hover:bg-[#FBF6F8] transition-colors cursor-pointer font-sans"
                 >

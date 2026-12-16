@@ -31,7 +31,7 @@ export const SplitStoryBlock: Block = {
       localized: true,
       label: 'Story Heading',
       admin: {
-        placeholder: 'e.g. Formulated for real hair and skin, designed for everyday confidence.',
+        placeholder: 'e.g. Formulated for real hair and scalp, designed for everyday confidence.',
       },
     },
     {

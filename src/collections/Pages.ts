@@ -242,7 +242,7 @@ export const Pages: CollectionConfig = {
                       type: 'text',
                       label: 'Difference Section Headline',
                       defaultValue:
-                        'Formulated for real hair and skin, designed for everyday confidence.',
+                        'Formulated for real hair and scalp, designed for everyday confidence.',
                     },
                     {
                       name: 'storyParagraph1',
