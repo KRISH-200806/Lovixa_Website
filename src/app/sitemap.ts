@@ -129,17 +129,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: number
     lastModified?: Date
   }> = [
-    { path: '/', changeFrequency: 'daily', priority: 1.0, lastModified: homepageUpdatedAt },
-    { path: '/products', changeFrequency: 'daily', priority: 0.9 },
-    { path: '/blog', changeFrequency: 'daily', priority: 0.8 },
-    { path: '/about', slugKey: 'about', changeFrequency: 'monthly', priority: 0.7 },
-    { path: '/contact', slugKey: 'contact', changeFrequency: 'monthly', priority: 0.6 },
-    { path: '/faq', slugKey: 'faq', changeFrequency: 'weekly', priority: 0.6 },
-    { path: '/shipping-policy', slugKey: 'shipping-policy', changeFrequency: 'monthly', priority: 0.4 },
-    { path: '/return-refund-policy', slugKey: 'return-refund-policy', changeFrequency: 'monthly', priority: 0.4 },
-    { path: '/privacy-policy', slugKey: 'privacy-policy', changeFrequency: 'monthly', priority: 0.3 },
-    { path: '/terms-conditions', slugKey: 'terms-conditions', changeFrequency: 'monthly', priority: 0.3 },
-  ]
+      { path: '/', changeFrequency: 'daily', priority: 1.0, lastModified: homepageUpdatedAt },
+      { path: '/products', slugKey: 'products', changeFrequency: 'daily', priority: 0.9 },
+      { path: '/blog', slugKey: 'blog', changeFrequency: 'daily', priority: 0.8 },
+      { path: '/about', slugKey: 'about', changeFrequency: 'monthly', priority: 0.7 },
+      { path: '/contact', slugKey: 'contact', changeFrequency: 'monthly', priority: 0.6 },
+      { path: '/faq', slugKey: 'faq', changeFrequency: 'weekly', priority: 0.6 },
+      { path: '/shipping-policy', slugKey: 'shipping-policy', changeFrequency: 'monthly', priority: 0.4 },
+      { path: '/return-refund-policy', slugKey: 'return-refund-policy', changeFrequency: 'monthly', priority: 0.4 },
+      { path: '/privacy-policy', slugKey: 'privacy-policy', changeFrequency: 'monthly', priority: 0.3 },
+      { path: '/terms-conditions', slugKey: 'terms-conditions', changeFrequency: 'monthly', priority: 0.3 },
+    ]
 
   for (const route of coreStaticRoutes) {
     if (route.slugKey && noIndexPageSlugs.has(route.slugKey)) continue

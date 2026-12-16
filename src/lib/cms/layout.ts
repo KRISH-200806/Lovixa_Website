@@ -26,6 +26,12 @@ import {
   type LayoutPolicyLink,
   type LayoutFooterData,
 } from './layout-defaults'
+import { DEFAULT_UI_COPY, normalizeUiCopy, type UiCopyData } from './ui-copy-defaults'
+import {
+  DEFAULT_BLOG_SETTINGS,
+  normalizeBlogSettings,
+  type BlogSettingsData,
+} from './blog-settings-defaults'
 
 export {
   DEFAULT_ANNOUNCEMENT_BAR,
@@ -298,4 +304,14 @@ export const getHeaderData = cache(async (): Promise<LayoutHeaderData> => {
 /** Server-cached per-request reader for `footer` global with safe fallback. */
 export const getFooterData = cache(async (): Promise<LayoutFooterData> => {
   return runWithNextGlobalCache('footer', 1, normalizeFooter, DEFAULT_FOOTER)
+})
+
+/** Server-cached per-request reader for `ui-copy` global with safe fallback. */
+export const getUiCopyData = cache(async (): Promise<UiCopyData> => {
+  return runWithNextGlobalCache('ui-copy', 0, normalizeUiCopy, DEFAULT_UI_COPY)
+})
+
+/** Server-cached per-request reader for `blog-settings` global with safe fallback. */
+export const getBlogSettingsData = cache(async (): Promise<BlogSettingsData> => {
+  return runWithNextGlobalCache('blog-settings', 0, normalizeBlogSettings, DEFAULT_BLOG_SETTINGS)
 })

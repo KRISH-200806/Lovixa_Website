@@ -6,12 +6,15 @@ import { Heart, ShoppingBag, Trash2, ArrowRight } from 'lucide-react'
 import { useWishlistStore } from '@/lib/wishlist/wishlist-store'
 import { useCartStore } from '@/lib/cart/cart-store'
 import { useCurrency } from '@/components/providers/StoreSettingsProvider'
+import { useLayoutChrome } from '@/components/providers/LayoutChromeProvider'
 import { PageHeaderBanner } from '@/components/common/PageHeaderBanner'
 
 export default function WishlistPage() {
   const { items, removeItem, clearWishlist } = useWishlistStore()
   const { addItem, openCart } = useCartStore()
   const { formatPrice } = useCurrency()
+  const { uiCopy } = useLayoutChrome()
+  const wishlistCopy = uiCopy.wishlist
 
   const handleAddToCart = (item: (typeof items)[0]) => {
     addItem({
@@ -30,11 +33,11 @@ export default function WishlistPage() {
     <div className="bg-[#FBF6F8] min-h-[75vh] py-6 sm:py-10 text-[#2B1822]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <PageHeaderBanner
-          breadcrumbs={[{ label: 'Wishlist' }]}
-          badge="SAVED FORMULATIONS"
-          title="Your Saved Essentials,"
-          highlightTitle="Everyday Beauty Favorites"
-          subtitle="Keep your favorite botanical essentials handy and ready to add to your daily routine."
+          breadcrumbs={[{ label: wishlistCopy.breadcrumbLabel }]}
+          badge={wishlistCopy.badge}
+          title={wishlistCopy.title}
+          highlightTitle={wishlistCopy.highlightTitle}
+          subtitle={wishlistCopy.subtitle}
           imageSrc="/images/lovixa-hero-banner-model.jpg"
           imageAlt="Saved LOVIXA Products"
           priority
@@ -58,10 +61,10 @@ export default function WishlistPage() {
               <Heart className="w-9 h-9" />
             </div>
             <h2 className="text-2xl sm:text-3xl font-sans font-bold text-[#2B1822] mb-3">
-              Your wishlist is currently empty
+              {wishlistCopy.emptyTitle}
             </h2>
             <p className="text-sm text-[#2B1822]/70 leading-relaxed font-sans mb-8 max-w-md mx-auto">
-              Save your favorite LOVIXA formulations here to revisit and craft your personal self-care ritual.
+              {wishlistCopy.emptyDescription}
             </p>
             <Link
               href="/products"
@@ -69,7 +72,7 @@ export default function WishlistPage() {
               scroll={true}
               className="btn-primary !px-8 !py-4 inline-flex items-center gap-2 shadow-md"
             >
-              <span>Explore Collection</span>
+              <span>{wishlistCopy.emptyCtaLabel}</span>
               <ArrowRight className="w-4 h-4 text-[#E8C4D4]" />
             </Link>
           </div>

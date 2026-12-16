@@ -3,12 +3,15 @@
 import React, { useState, useEffect, Suspense } from 'react'
 import { AuthFormSkeleton } from '@/components/skeletons/StoreSkeletons'
 import { useAuth } from '@/components/providers/AuthProvider'
+import { useLayoutChrome } from '@/components/providers/LayoutChromeProvider'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Mail, Lock, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react'
 
 function LoginContent() {
   const { user, login, openAuthModal } = useAuth()
+  const { uiCopy } = useLayoutChrome()
+  const loginCopy = uiCopy.login
   const router = useRouter()
   const searchParams = useSearchParams()
   const redirectUrl = searchParams.get('redirect') || '/account'
@@ -53,13 +56,13 @@ function LoginContent() {
             L
           </div>
           <span className="text-[10px] font-bold tracking-[0.24em] uppercase text-[#E8C4D4] block font-sans mb-1">
-            LOVIXA COSMETIC
+            {loginCopy.eyebrow}
           </span>
           <h1 className="text-2xl sm:text-3xl font-sans font-bold tracking-tight text-white">
-            Customer Sign In
+            {loginCopy.heading}
           </h1>
           <p className="text-xs text-[#FBF6F8]/80 mt-1 font-sans">
-            Access your orders, track parcels &amp; saved rituals
+            {loginCopy.subtitle}
           </p>
         </div>
 

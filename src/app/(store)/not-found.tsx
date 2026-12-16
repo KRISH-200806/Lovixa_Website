@@ -1,4 +1,11 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
+
+export const metadata: Metadata = {
+  title: 'Page Not Found',
+  description: 'The requested page could not be found on LOVIXA COSMETIC.',
+  robots: { index: false, follow: false },
+}
 
 export default function StoreNotFound() {
   return (

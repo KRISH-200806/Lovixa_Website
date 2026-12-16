@@ -13,7 +13,13 @@ import { QuickViewModal } from '@/components/products/QuickViewModal'
 import { WhatsAppButton } from '@/components/ui/WhatsAppButton'
 import { getStorefrontProducts, getStorefrontSEOSettings } from '@/lib/cms/products'
 import { getStoreSettings } from '@/lib/cms/queries'
-import { getAnnouncementBarData, getHeaderData, getFooterData, type LayoutSearchProduct } from '@/lib/cms/layout'
+import {
+  getAnnouncementBarData,
+  getFooterData,
+  getHeaderData,
+  getUiCopyData,
+  type LayoutSearchProduct,
+} from '@/lib/cms/layout'
 import {
   DEFAULT_HOME_TITLE,
   SITE_DESCRIPTION,
@@ -71,14 +77,16 @@ export default async function StoreLayout({
 }: {
   children: React.ReactNode
 }) {
-  const [seo, storeSettings, announcementBar, headerData, footerData, catalogProducts] = await Promise.all([
-    getStorefrontSEOSettings(),
-    getStoreSettings(),
-    getAnnouncementBarData(),
-    getHeaderData(),
-    getFooterData(),
-    getStorefrontProducts({ limit: 50 }),
-  ])
+  const [seo, storeSettings, announcementBar, headerData, footerData, uiCopyData, catalogProducts] =
+    await Promise.all([
+      getStorefrontSEOSettings(),
+      getStoreSettings(),
+      getAnnouncementBarData(),
+      getHeaderData(),
+      getFooterData(),
+      getUiCopyData(),
+      getStorefrontProducts({ limit: 50 }),
+    ])
 
   const searchCatalog: LayoutSearchProduct[] = catalogProducts.map((p) => ({
     id: p.id,
@@ -136,6 +144,7 @@ export default async function StoreLayout({
             <LayoutChromeProvider
               policyNavHeading={footerData.policyNavHeading}
               policyLinks={footerData.policyLinks}
+              uiCopy={uiCopyData}
             >
               <AnnouncementBar data={announcementBar} />
               <Header data={headerData} catalogProducts={searchCatalog} />

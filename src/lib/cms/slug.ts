@@ -6,9 +6,7 @@ const URL_SAFE_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 /** Route prefixes & static App Router segments that NO CMS Page document may ever claim. */
 export const HARD_RESERVED_ROUTE_SLUGS = [
-  'products',
   'collections',
-  'blog',
   'cart',
   'checkout',
   'account',
@@ -25,7 +23,7 @@ export const HARD_RESERVED_ROUTE_SLUGS = [
   'terms',
 ] as const
 
-/** Existing core CMS page slugs with dedicated App Router routes (cannot be claimed by new pages). */
+/** Existing core CMS page & archive metadata slugs with dedicated App Router routes. */
 export const CORE_CMS_PAGE_SLUGS = [
   'about',
   'contact',
@@ -34,6 +32,8 @@ export const CORE_CMS_PAGE_SLUGS = [
   'shipping-policy',
   'return-refund-policy',
   'terms-conditions',
+  'products',
+  'blog',
 ] as const
 
 export const RESERVED_PAGE_SLUGS = [

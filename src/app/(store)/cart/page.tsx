@@ -17,11 +17,14 @@ import {
 } from 'lucide-react'
 import { useCartStore } from '@/lib/cart/cart-store'
 import { useCurrency } from '@/components/providers/StoreSettingsProvider'
+import { useLayoutChrome } from '@/components/providers/LayoutChromeProvider'
 import { FreeShippingBar } from '@/components/cart/FreeShippingBar'
 import { PageHeaderBanner } from '@/components/common/PageHeaderBanner'
 
 export default function CartPage() {
   const { formatPrice } = useCurrency()
+  const { uiCopy } = useLayoutChrome()
+  const cartCopy = uiCopy.cart
   const {
     items,
     updateQuantity,
@@ -90,11 +93,11 @@ export default function CartPage() {
     <div className="bg-[#FBF6F8] min-h-[75vh] py-6 sm:py-10 text-[#2B1822]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <PageHeaderBanner
-          breadcrumbs={[{ label: 'Shopping Bag' }]}
-          badge="LOVIXA COSMETIC"
-          title="Your Shopping Bag,"
-          highlightTitle="Review Essentials & Checkout"
-          subtitle="Carefully prepared botanical formulations designed for your everyday hair and skincare."
+          breadcrumbs={[{ label: cartCopy.breadcrumbLabel }]}
+          badge={cartCopy.badge}
+          title={cartCopy.title}
+          highlightTitle={cartCopy.highlightTitle}
+          subtitle={cartCopy.subtitle}
           imageSrc="/images/lovixa-hero-banner-products.jpg"
           imageAlt="LOVIXA Shopping Bag"
           priority
@@ -119,16 +122,16 @@ export default function CartPage() {
               <ShoppingBag className="w-9 h-9" />
             </div>
             <h2 className="text-2xl sm:text-3xl font-sans font-bold text-[#2B1822] mb-3">
-              Your shopping bag is currently empty
+              {cartCopy.emptyTitle}
             </h2>
             <p className="text-sm text-stone-600 leading-relaxed font-sans mb-8 max-w-md mx-auto">
-              Explore LOVIXA&apos;s nature-inspired hair and skin essentials and begin your daily self-care ritual.
+              {cartCopy.emptyDescription}
             </p>
             <Link
               href="/products"
               className="btn-primary !px-8 !py-4 shadow-md inline-flex items-center gap-2"
             >
-              <span>Explore Collection</span>
+              <span>{cartCopy.emptyCtaLabel}</span>
               <ArrowRight className="w-4 h-4 text-[#E8C4D4]" />
             </Link>
           </div>
@@ -269,8 +272,8 @@ export default function CartPage() {
                             ({coupon.discountType === 'percentage'
                               ? `${coupon.discountValue}% off`
                               : coupon.discountType === 'fixed_amount'
-                              ? `-₹${coupon.discountValue}`
-                              : 'Free Shipping'})
+                                ? `-₹${coupon.discountValue}`
+                                : 'Free Shipping'})
                           </span>
                         </div>
                         <button

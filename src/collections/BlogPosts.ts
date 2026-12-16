@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { validateCmsUrl } from '@/lib/cms/validate-link'
 
 export const BlogPosts: CollectionConfig = {
   slug: 'blog-posts',
@@ -20,34 +21,50 @@ export const BlogPosts: CollectionConfig = {
   },
   hooks: {
     afterChange: [
-      async ({ doc, previousDoc }) => {
+      async ({ doc, previousDoc, req }) => {
+        try {
+          const { clearStorefrontCache } = await import('@/lib/cms/products')
+          clearStorefrontCache()
+        } catch { }
+        if (req?.context?.skipRevalidate) return doc
         try {
           const { revalidatePath, revalidateTag } = await import('next/cache')
           revalidatePath('/blog')
           revalidatePath('/sitemap.xml')
+          revalidatePath('/llms.txt')
           if (doc?.slug) {
             revalidatePath(`/blog/${doc.slug}`)
             revalidateTag(`blog-post-${doc.slug}`)
           }
           if (previousDoc?.slug && previousDoc.slug !== doc?.slug) {
             revalidatePath(`/blog/${previousDoc.slug}`)
+            revalidateTag(`blog-post-${previousDoc.slug}`)
           }
           revalidateTag('blog-posts')
-        } catch {}
+          revalidateTag('cms-storefront')
+        } catch { }
+        return doc
       },
     ],
     afterDelete: [
       async ({ doc }) => {
         try {
+          const { clearStorefrontCache } = await import('@/lib/cms/products')
+          clearStorefrontCache()
+        } catch { }
+        try {
           const { revalidatePath, revalidateTag } = await import('next/cache')
           revalidatePath('/blog')
           revalidatePath('/sitemap.xml')
+          revalidatePath('/llms.txt')
           if (doc?.slug) {
             revalidatePath(`/blog/${doc.slug}`)
             revalidateTag(`blog-post-${doc.slug}`)
           }
           revalidateTag('blog-posts')
-        } catch {}
+          revalidateTag('cms-storefront')
+        } catch { }
+        return doc
       },
     ],
   },
@@ -109,7 +126,7 @@ export const BlogPosts: CollectionConfig = {
               name: 'category',
               type: 'select',
               required: true,
-              defaultValue: 'Hair Wellness',
+              defaultValue: 'hair-wellness',
               options: [
                 { label: 'Hair Wellness', value: 'hair-wellness' },
                 { label: 'Self-Care Rituals', value: 'rituals' },
@@ -176,6 +193,40 @@ export const BlogPosts: CollectionConfig = {
               label: 'Tags & Topics',
               fields: [
                 { name: 'tag', type: 'text', required: true },
+              ],
+            },
+            {
+              type: 'collapsible',
+              label: 'Article CTA Card Override (Optional)',
+              admin: {
+                initCollapsed: true,
+                description:
+                  'Optionally override the global Blog Settings CTA card for this specific article.',
+              },
+              fields: [
+                {
+                  name: 'ctaOverride',
+                  type: 'group',
+                  label: 'Per-Post CTA Card Override',
+                  fields: [
+                    {
+                      name: 'enabled',
+                      type: 'checkbox',
+                      label: 'Override Global Blog CTA Card',
+                      defaultValue: false,
+                    },
+                    { name: 'eyebrow', type: 'text', label: 'Eyebrow Badge' },
+                    { name: 'heading', type: 'text', label: 'CTA Heading' },
+                    { name: 'text', type: 'textarea', label: 'CTA Subtext' },
+                    { name: 'buttonLabel', type: 'text', label: 'Button Label' },
+                    {
+                      name: 'buttonLink',
+                      type: 'text',
+                      label: 'Button URL (e.g. /products)',
+                      validate: (val: unknown) => validateCmsUrl(val),
+                    },
+                  ],
+                },
               ],
             },
           ],

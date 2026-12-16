@@ -1,6 +1,9 @@
 import type { Metadata } from 'next'
 import { getBlogPosts } from '@/lib/cms/blog'
 import { getStorefrontSEOSettings } from '@/lib/cms/products'
+import { getPageBySlug } from '@/lib/cms/pages'
+import { getBlogSettingsData } from '@/lib/cms/layout'
+import { BLOG_ARCHIVE_DEFAULTS, resolveArchivePageData } from '@/lib/cms/archive-cms'
 import { BlogListClient } from '@/components/blog/BlogListClient'
 import { buildPageMetadata } from '@/lib/seo-meta'
 import {
@@ -11,30 +14,37 @@ import {
 export const revalidate = 300
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getStorefrontSEOSettings()
+  const [blogPage, seo] = await Promise.all([
+    getPageBySlug('blog', { draft: false }),
+    getStorefrontSEOSettings(),
+  ])
+  const resolved = resolveArchivePageData(blogPage, BLOG_ARCHIVE_DEFAULTS)
+
   return buildPageMetadata({
-    title: 'Hair Wellness Journal & Botanical Care Guides | LOVIXA COSMETIC',
-    description:
-      'Explore Ayurvedic hair care rituals, Rosemary & Methi Dana care tips, scalp wellness guides, and gentle botanical routines from LOVIXA COSMETIC.',
+    title: resolved.seo.title,
+    description: resolved.seo.description,
     path: '/blog',
+    customCanonical: resolved.seo.canonicalUrl,
     baseUrlOverride: seo.canonicalBaseUrl,
-    keywords: [
-      'LOVIXA hair wellness journal',
-      'rosemary hair oil guide',
-      'herbal hair care tips',
-      'scalp care routines India',
-    ],
-    image: '/images/lovixa-og.jpg',
-    imageAlt: 'LOVIXA Hair Wellness Journal',
+    keywords: resolved.seo.keywords,
+    image: resolved.seo.image,
+    imageAlt: resolved.seo.imageAlt,
+    noIndex: resolved.seo.noIndex,
   })
 }
 
 export default async function BlogIndexPage() {
-  const result = await getBlogPosts({ limit: 50 })
+  const [result, blogPage, blogSettings] = await Promise.all([
+    getBlogPosts({ limit: 50 }),
+    getPageBySlug('blog', { draft: false }),
+    getBlogSettingsData(),
+  ])
+  const resolved = resolveArchivePageData(blogPage, BLOG_ARCHIVE_DEFAULTS)
 
   const collectionJsonLd = generateCollectionPageJsonLd({
     name: 'Hair Wellness Journal — LOVIXA COSMETIC',
     description:
+      resolved.seo.description ||
       'Ayurvedic hair care rituals, botanical ingredient guides, and scalp wellness articles.',
     url: '/blog',
     items: result.docs.map((post) => ({
@@ -58,7 +68,11 @@ export default async function BlogIndexPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }}
       />
-      <BlogListClient initialPosts={result.docs} />
+      <BlogListClient
+        initialPosts={result.docs}
+        banner={resolved.banner}
+        blogSettings={blogSettings}
+      />
     </>
   )
 }

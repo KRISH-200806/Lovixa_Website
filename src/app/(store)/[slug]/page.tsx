@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { CmsPageShell } from '@/components/blocks/CmsPageShell'
 import { buildGenericLayoutFromLegacy } from '@/lib/cms/pages-migration'
 import { getPageBySlug } from '@/lib/cms/pages'
+import { isReservedPageSlug } from '@/lib/cms/slug'
 import { isVerifiedAdminDraftPreview } from '@/lib/cms/preview'
 import { getStorefrontSEOSettings } from '@/lib/cms/products'
 import { buildPageMetadata } from '@/lib/seo-meta'
@@ -16,6 +17,12 @@ type DynamicPageProps = {
 
 export async function generateMetadata({ params }: DynamicPageProps): Promise<Metadata> {
   const { slug } = await params
+  if (isReservedPageSlug(slug)) {
+    return {
+      title: 'Page Not Found',
+      robots: { index: false, follow: false },
+    }
+  }
   const [page, seoSettings] = await Promise.all([
     getPageBySlug(slug, { draft: false }),
     getStorefrontSEOSettings(),
@@ -55,6 +62,9 @@ export async function generateMetadata({ params }: DynamicPageProps): Promise<Me
 
 export default async function GenericDynamicPage({ params }: DynamicPageProps) {
   const { slug } = await params
+  if (isReservedPageSlug(slug)) {
+    notFound()
+  }
   const isDraftPreview = await isVerifiedAdminDraftPreview()
   const page = await getPageBySlug(slug, { draft: isDraftPreview })
 

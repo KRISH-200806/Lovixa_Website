@@ -1,25 +1,32 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import React, { useState, useMemo } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import { CompatImage as Image } from '@/components/common/CompatImage'
 import { Search, Calendar, Clock, ArrowRight, BookOpen, Tag } from 'lucide-react'
 import { PageHeaderBanner } from '@/components/common/PageHeaderBanner'
 import type { BlogPostDocument } from '@/lib/cms/blog'
-
-const CATEGORIES = [
-  { id: 'all', label: 'All Articles' },
-  { id: 'hair-wellness', label: 'Hair Wellness' },
-  { id: 'rituals', label: 'Self-Care Rituals' },
-  { id: 'botanical-science', label: 'Botanical Science' },
-  { id: 'ayurvedic-care', label: 'Ayurvedic Scalp Care' },
-]
+import { BLOG_ARCHIVE_DEFAULTS, type ArchivePageDefaults } from '@/lib/cms/archive-cms'
+import { DEFAULT_BLOG_SETTINGS, type BlogSettingsData } from '@/lib/cms/blog-settings-defaults'
 
 interface BlogListClientProps {
   initialPosts: BlogPostDocument[]
+  banner?: ArchivePageDefaults['banner']
+  blogSettings?: BlogSettingsData
 }
 
-export function BlogListClient({ initialPosts }: BlogListClientProps) {
+export function BlogListClient({
+  initialPosts,
+  banner = BLOG_ARCHIVE_DEFAULTS.banner,
+  blogSettings = DEFAULT_BLOG_SETTINGS,
+}: BlogListClientProps) {
+  const categories = useMemo(
+    () => [
+      { id: 'all', label: blogSettings.allCategoryLabel },
+      ...blogSettings.categories.map((c) => ({ id: c.slug, label: c.label })),
+    ],
+    [blogSettings],
+  )
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [selectedTag, setSelectedTag] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
@@ -60,13 +67,13 @@ export function BlogListClient({ initialPosts }: BlogListClientProps) {
     <div className="bg-[#FBF6F8] min-h-[75vh] py-6 sm:py-10 text-[#2B1822]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <PageHeaderBanner
-          breadcrumbs={[{ label: 'Hair Wellness Journal' }]}
-          badge="BOTANICAL WISDOM & RITUALS"
-          title="The Hair Care Journal,"
-          highlightTitle="Holistic Scalp & Strand Wellness"
-          subtitle="Discover expert Ayurvedic insights, rosemary oil rituals, gentle formulation science, and practical guides for healthier, radiant hair."
-          imageSrc="/images/lovixa-panoramic-hero.jpg"
-          imageAlt="LOVIXA Hair Care Journal"
+          breadcrumbs={banner.breadcrumbs}
+          badge={banner.badge}
+          title={banner.title}
+          highlightTitle={banner.highlightTitle}
+          subtitle={banner.subtitle}
+          imageSrc={banner.imageSrc}
+          imageAlt={banner.imageAlt}
           priority
         />
       </div>
@@ -82,7 +89,7 @@ export function BlogListClient({ initialPosts }: BlogListClientProps) {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search articles by topic, concern, ingredient..."
+                placeholder={blogSettings.searchPlaceholder}
                 className="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#FBF6F8] border border-[#E8C4D4]/60 text-xs sm:text-sm text-[#2B1822] placeholder:text-[#2B1822]/40 focus:outline-none focus:bg-white focus:border-[#6B2D5C] transition-all font-sans"
               />
             </div>
@@ -104,15 +111,14 @@ export function BlogListClient({ initialPosts }: BlogListClientProps) {
 
           {/* Category Pills */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-            {CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer font-sans shrink-0 ${
-                  selectedCategory === cat.id
+                className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer font-sans shrink-0 ${selectedCategory === cat.id
                     ? 'bg-[#6B2D5C] text-white shadow-xs'
                     : 'bg-[#FBF6F8] text-[#2B1822] hover:bg-[#E8C4D4]/30 hover:text-[#6B2D5C] border border-[#E8C4D4]/50'
-                }`}
+                  }`}
               >
                 {cat.label}
               </button>
@@ -130,11 +136,10 @@ export function BlogListClient({ initialPosts }: BlogListClientProps) {
                 <button
                   key={tag}
                   onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
-                  className={`text-[11px] px-3 py-1 rounded-full font-medium transition-colors cursor-pointer font-sans ${
-                    selectedTag === tag
+                  className={`text-[11px] px-3 py-1 rounded-full font-medium transition-colors cursor-pointer font-sans ${selectedTag === tag
                       ? 'bg-[#6B2D5C] text-white'
                       : 'bg-[#E8C4D4]/25 text-[#2B1822]/80 hover:bg-[#E8C4D4]/50'
-                  }`}
+                    }`}
                 >
                   #{tag}
                 </button>
@@ -153,10 +158,10 @@ export function BlogListClient({ initialPosts }: BlogListClientProps) {
                 '/images/lovixa-hero.jpg'
               const formattedDate = post.publishedAt
                 ? new Date(post.publishedAt).toLocaleDateString('en-IN', {
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric',
-                  })
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                })
                 : 'October 2026'
 
               return (
@@ -225,9 +230,9 @@ export function BlogListClient({ initialPosts }: BlogListClientProps) {
         ) : (
           <div className="text-center py-16 px-4 bg-white rounded-3xl border border-[#E8C4D4]/60 max-w-lg mx-auto space-y-3">
             <BookOpen className="w-10 h-10 text-[#6B2D5C] mx-auto opacity-40" />
-            <h3 className="text-lg font-bold text-[#2B1822]">No articles found</h3>
+            <h3 className="text-lg font-bold text-[#2B1822]">{blogSettings.emptyStateHeading}</h3>
             <p className="text-xs sm:text-sm text-[#2B1822]/70 font-sans">
-              Try adjusting your search query or selecting a different category.
+              {blogSettings.emptyStateText}
             </p>
             <button
               onClick={() => {
@@ -237,7 +242,7 @@ export function BlogListClient({ initialPosts }: BlogListClientProps) {
               }}
               className="mt-2 px-5 py-2 rounded-full bg-[#6B2D5C] text-white text-xs font-bold tracking-wide"
             >
-              Reset Filters
+              {blogSettings.resetButtonLabel}
             </button>
           </div>
         )}

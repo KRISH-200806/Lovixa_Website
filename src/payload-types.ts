@@ -124,6 +124,8 @@ export interface Config {
     'seo-settings': SeoSetting;
     header: Header;
     footer: Footer;
+    'ui-copy': UiCopy;
+    'blog-settings': BlogSetting;
     'theme-settings': ThemeSetting;
     'language-settings': LanguageSetting;
   };
@@ -134,6 +136,8 @@ export interface Config {
     'seo-settings': SeoSettingsSelect<false> | SeoSettingsSelect<true>;
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    'ui-copy': UiCopySelect<false> | UiCopySelect<true>;
+    'blog-settings': BlogSettingsSelect<false> | BlogSettingsSelect<true>;
     'theme-settings': ThemeSettingsSelect<false> | ThemeSettingsSelect<true>;
     'language-settings': LanguageSettingsSelect<false> | LanguageSettingsSelect<true>;
   };
@@ -1204,6 +1208,14 @@ export interface BlogPost {
         id?: string | null;
       }[]
     | null;
+  ctaOverride?: {
+    enabled?: boolean | null;
+    eyebrow?: string | null;
+    heading?: string | null;
+    text?: string | null;
+    buttonLabel?: string | null;
+    buttonLink?: string | null;
+  };
   /**
    * Add related questions to display at the end of the post and generate Google FAQ Rich Snippets.
    */
@@ -2291,6 +2303,16 @@ export interface BlogPostsSelect<T extends boolean = true> {
         tag?: T;
         id?: T;
       };
+  ctaOverride?:
+    | T
+    | {
+        enabled?: T;
+        eyebrow?: T;
+        heading?: T;
+        text?: T;
+        buttonLabel?: T;
+        buttonLink?: T;
+      };
   faqSection?:
     | T
     | {
@@ -2959,6 +2981,104 @@ export interface Footer {
   createdAt?: string | null;
 }
 /**
+ * Editable page banner titles, subtitles, and empty-state copy for Cart, Wishlist, Sign In, Registration, and Customer Account.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ui-copy".
+ */
+export interface UiCopy {
+  id: string;
+  cart?: {
+    breadcrumbLabel?: string | null;
+    badge?: string | null;
+    title?: string | null;
+    highlightTitle?: string | null;
+    subtitle?: string | null;
+    emptyTitle?: string | null;
+    emptyDescription?: string | null;
+    emptyCtaLabel?: string | null;
+  };
+  cartDrawer?: {
+    heading?: string | null;
+    emptyTitle?: string | null;
+    emptyDescription?: string | null;
+    emptyCtaLabel?: string | null;
+  };
+  wishlist?: {
+    breadcrumbLabel?: string | null;
+    badge?: string | null;
+    title?: string | null;
+    highlightTitle?: string | null;
+    subtitle?: string | null;
+    emptyTitle?: string | null;
+    emptyDescription?: string | null;
+    emptyCtaLabel?: string | null;
+  };
+  login?: {
+    eyebrow?: string | null;
+    heading?: string | null;
+    subtitle?: string | null;
+  };
+  register?: {
+    eyebrow?: string | null;
+    heading?: string | null;
+    subtitle?: string | null;
+  };
+  account?: {
+    breadcrumbLabel?: string | null;
+    loggedOutBadge?: string | null;
+    loggedOutTitle?: string | null;
+    loggedOutHighlightTitle?: string | null;
+    loggedOutSubtitle?: string | null;
+    loggedOutPromptTitle?: string | null;
+    loggedOutPromptDescription?: string | null;
+    loggedInBadge?: string | null;
+    loggedInTitlePrefix?: string | null;
+    loggedInHighlightTitle?: string | null;
+    loggedInSubtitle?: string | null;
+    emptyOrdersTitle?: string | null;
+    emptyOrdersDescription?: string | null;
+    emptyOrdersCtaLabel?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Manage blog filter category tabs, search/empty-state labels, and the default CTA card rendered inside articles.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-settings".
+ */
+export interface BlogSetting {
+  id: string;
+  allCategoryLabel?: string | null;
+  /**
+   * Category filter tabs displayed on /blog. Slug must match the category value saved on blog posts.
+   */
+  categories?:
+    | {
+        slug: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  searchPlaceholder?: string | null;
+  emptyStateHeading?: string | null;
+  emptyStateText?: string | null;
+  resetButtonLabel?: string | null;
+  postCta?: {
+    eyebrow?: string | null;
+    heading?: string | null;
+    text?: string | null;
+    buttonLabel?: string | null;
+    buttonLink?: string | null;
+    shareHeading?: string | null;
+    shareText?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "theme-settings".
  */
@@ -3457,6 +3577,111 @@ export interface FooterSelect<T extends boolean = true> {
         link?: T;
         iconType?: T;
         id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ui-copy_select".
+ */
+export interface UiCopySelect<T extends boolean = true> {
+  cart?:
+    | T
+    | {
+        breadcrumbLabel?: T;
+        badge?: T;
+        title?: T;
+        highlightTitle?: T;
+        subtitle?: T;
+        emptyTitle?: T;
+        emptyDescription?: T;
+        emptyCtaLabel?: T;
+      };
+  cartDrawer?:
+    | T
+    | {
+        heading?: T;
+        emptyTitle?: T;
+        emptyDescription?: T;
+        emptyCtaLabel?: T;
+      };
+  wishlist?:
+    | T
+    | {
+        breadcrumbLabel?: T;
+        badge?: T;
+        title?: T;
+        highlightTitle?: T;
+        subtitle?: T;
+        emptyTitle?: T;
+        emptyDescription?: T;
+        emptyCtaLabel?: T;
+      };
+  login?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        subtitle?: T;
+      };
+  register?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        subtitle?: T;
+      };
+  account?:
+    | T
+    | {
+        breadcrumbLabel?: T;
+        loggedOutBadge?: T;
+        loggedOutTitle?: T;
+        loggedOutHighlightTitle?: T;
+        loggedOutSubtitle?: T;
+        loggedOutPromptTitle?: T;
+        loggedOutPromptDescription?: T;
+        loggedInBadge?: T;
+        loggedInTitlePrefix?: T;
+        loggedInHighlightTitle?: T;
+        loggedInSubtitle?: T;
+        emptyOrdersTitle?: T;
+        emptyOrdersDescription?: T;
+        emptyOrdersCtaLabel?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-settings_select".
+ */
+export interface BlogSettingsSelect<T extends boolean = true> {
+  allCategoryLabel?: T;
+  categories?:
+    | T
+    | {
+        slug?: T;
+        label?: T;
+        id?: T;
+      };
+  searchPlaceholder?: T;
+  emptyStateHeading?: T;
+  emptyStateText?: T;
+  resetButtonLabel?: T;
+  postCta?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        text?: T;
+        buttonLabel?: T;
+        buttonLink?: T;
+        shareHeading?: T;
+        shareText?: T;
       };
   updatedAt?: T;
   createdAt?: T;

@@ -1,17 +1,27 @@
 'use client'
 
-import { useCartStore } from '@/lib/cart/cart-store'
+import { useCartStore, type CartItem } from '@/lib/cart/cart-store'
 import { X, Trash2, Plus, Minus, ArrowRight, ShoppingBag, Loader2 } from 'lucide-react'
 import Link from 'next/link'
+import { CompatImage as Image } from '@/components/common/CompatImage'
 import { useCurrency } from '@/components/providers/StoreSettingsProvider'
+import { useLayoutChrome } from '@/components/providers/LayoutChromeProvider'
 import { FreeShippingBar } from './FreeShippingBar'
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 
-export function CartDrawer() {
+export interface CartDrawerProps {
+  previewOpen?: boolean
+  previewItems?: CartItem[]
+}
+
+export function CartDrawer(props: CartDrawerProps) {
+  const { previewOpen, previewItems } = props
   const { formatPrice } = useCurrency()
+  const { uiCopy } = useLayoutChrome()
+  const drawerCopy = uiCopy.cartDrawer
   const {
-    items,
-    isOpen,
+    items: storeItems,
+    isOpen: storeIsOpen,
     closeCart,
     updateQuantity,
     removeItem,
@@ -25,6 +35,9 @@ export function CartDrawer() {
     applyCoupon,
     removeCoupon,
   } = useCartStore()
+
+  const isOpen = previewOpen ?? storeIsOpen
+  const items = previewItems ?? storeItems
 
   const [promoInput, setPromoInput] = useState('')
   const [promoError, setPromoError] = useState('')
@@ -124,7 +137,9 @@ export function CartDrawer() {
               <div className="w-8 h-8 rounded-full bg-[#E8C4D4]/30 flex items-center justify-center text-[#6B2D5C]">
                 <ShoppingBag className="w-4 h-4" />
               </div>
-              <h2 className="text-base sm:text-lg font-bold text-[#2B1822] font-sans">Shopping Bag</h2>
+              <h2 className="text-base sm:text-lg font-bold text-[#2B1822] font-sans">
+                {drawerCopy.heading}
+              </h2>
               <span className="text-[11px] font-bold px-2 py-0.5 bg-[#E8C4D4]/30 text-[#6B2D5C] border border-[#E8C4D4]/60 rounded-full font-sans">
                 {items.length}
               </span>
@@ -150,15 +165,17 @@ export function CartDrawer() {
                 <div className="w-16 h-16 rounded-full bg-[#E8C4D4]/30 border border-[#E8C4D4]/50 flex items-center justify-center mb-4 text-[#6B2D5C]">
                   <ShoppingBag className="w-7 h-7" />
                 </div>
-                <h3 className="text-base font-sans font-bold text-[#2B1822]">Your shopping bag is empty</h3>
+                <h3 className="text-base font-sans font-bold text-[#2B1822]">
+                  {drawerCopy.emptyTitle}
+                </h3>
                 <p className="text-xs text-[#2B1822]/70 mt-1 max-w-xs font-sans">
-                  Explore our collection of thoughtful haircare and skincare essentials.
+                  {drawerCopy.emptyDescription}
                 </p>
                 <button
                   onClick={closeCart}
                   className="mt-6 px-6 py-2.5 bg-[#6B2D5C] hover:bg-[#562349] text-white text-xs font-bold tracking-wider uppercase rounded-full transition-all cursor-pointer shadow-sm font-sans"
                 >
-                  Explore Products
+                  {drawerCopy.emptyCtaLabel}
                 </button>
               </div>
             ) : (
@@ -170,10 +187,12 @@ export function CartDrawer() {
                   {/* Thumbnail */}
                   <div className="w-16 h-16 sm:w-20 sm:h-20 bg-[#FBF6F8] rounded-xl border border-[#E8C4D4]/40 overflow-hidden shrink-0 flex items-center justify-center relative">
                     {item.image ? (
-                      <img
+                      <Image
                         src={item.image}
                         alt={item.title}
-                        className="w-full h-full object-cover"
+                        fill
+                        className="object-cover"
+                        sizes="80px"
                       />
                     ) : (
                       <ShoppingBag className="w-6 h-6 text-stone-300" />
@@ -259,8 +278,8 @@ export function CartDrawer() {
                         ({coupon.discountType === 'percentage'
                           ? `-${coupon.discountValue}%`
                           : coupon.discountType === 'fixed_amount'
-                          ? `-₹${coupon.discountValue}`
-                          : 'Free Shipping'})
+                            ? `-₹${coupon.discountValue}`
+                            : 'Free Shipping'})
                       </span>
                       <button
                         onClick={removeCoupon}

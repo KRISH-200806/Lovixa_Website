@@ -6,6 +6,8 @@ import {
   getStorefrontProducts,
   getStorefrontSEOSettings,
 } from '@/lib/cms/products'
+import { getPageBySlug } from '@/lib/cms/pages'
+import { PRODUCTS_ARCHIVE_DEFAULTS, resolveArchivePageData } from '@/lib/cms/archive-cms'
 import { COSMETIC_PRODUCTS } from '@/lib/constants/cosmetics-catalog'
 import { ProductsCatalog } from './ProductsCatalog'
 import { ProductsCatalogSkeleton } from '@/components/skeletons/StoreSkeletons'
@@ -19,32 +21,34 @@ import {
 export const revalidate = 300
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getStorefrontSEOSettings()
+  const [productsPage, seo] = await Promise.all([
+    getPageBySlug('products', { draft: false }),
+    getStorefrontSEOSettings(),
+  ])
+  const resolved = resolveArchivePageData(productsPage, PRODUCTS_ARCHIVE_DEFAULTS)
+
   return buildPageMetadata({
-    title: 'Herbal Hair Care Collection | LOVIXA COSMETIC',
-    description:
-      'Shop LOVIXA Rosemary & Methi Dana Shampoo (200ml), Rosemary Hair Oil (100ml), and Hair Care Duo online in India. Gentle herbal formulations for everyday hair care.',
+    title: resolved.seo.title,
+    description: resolved.seo.description,
     path: '/products',
+    customCanonical: resolved.seo.canonicalUrl,
     baseUrlOverride: seo.canonicalBaseUrl,
-    keywords: [
-      'LOVIXA hair care collection',
-      'herbal shampoo India',
-      'rosemary methi dana shampoo',
-      'rosemary hair oil',
-      'hair care duo',
-    ],
-    image: '/images/lovixa-hero-banner-model.jpg',
-    imageAlt: 'LOVIXA COSMETIC Herbal Hair Care Collection',
+    keywords: resolved.seo.keywords,
+    image: resolved.seo.image,
+    imageAlt: resolved.seo.imageAlt,
+    noIndex: resolved.seo.noIndex,
   })
 }
 
 export default async function ProductsPage() {
-  const [cmsProducts, categories, seo] = await Promise.all([
+  const [productsPage, cmsProducts, categories, seo] = await Promise.all([
+    getPageBySlug('products', { draft: false }),
     getStorefrontProducts({ limit: 100 }),
     getStorefrontCategories(),
     getStorefrontSEOSettings(),
   ])
 
+  const resolved = resolveArchivePageData(productsPage, PRODUCTS_ARCHIVE_DEFAULTS)
   const products = cmsProducts.length > 0 ? cmsProducts : COSMETIC_PRODUCTS
   const baseUrl = seo.canonicalBaseUrl
 
@@ -76,16 +80,13 @@ export default async function ProductsPage() {
       />
 
       <PageHeaderBanner
-        breadcrumbs={[
-          { label: 'Collections', href: '/products' },
-          { label: 'Hair Care' },
-        ]}
-        badge="BOTANICAL HAIR CARE"
-        title="Mindfully Formulated Hair Care,"
-        highlightTitle="Pure Ayurvedic Science for Radiant, Resilient Strands"
-        subtitle="Thoughtfully crafted with time-tested botanical oils and clarifying plant extracts for soft, resilient, naturally buoyant hair."
-        imageSrc="/images/lovixa-hero-banner-model.jpg"
-        imageAlt="LOVIXA Herbal Shampoo and Hair Oil Collection"
+        breadcrumbs={resolved.banner.breadcrumbs}
+        badge={resolved.banner.badge}
+        title={resolved.banner.title}
+        highlightTitle={resolved.banner.highlightTitle}
+        subtitle={resolved.banner.subtitle}
+        imageSrc={resolved.banner.imageSrc}
+        imageAlt={resolved.banner.imageAlt}
         priority
       />
 

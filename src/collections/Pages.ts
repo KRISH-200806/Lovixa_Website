@@ -556,11 +556,16 @@ export const Pages: CollectionConfig = {
                     existingDocSlug = null
                   }
                 }
+                const allowArchiveCreate =
+                  options?.operation === 'create' &&
+                  options?.req?.context?.allowArchivePageSeed === true &&
+                  (trimmed === 'products' || trimmed === 'blog')
+
                 return validatePageSlug(trimmed, {
-                  id: options?.id,
-                  operation: options?.operation,
+                  id: allowArchiveCreate ? 'archive-seed' : options?.id,
+                  operation: allowArchiveCreate ? 'update' : options?.operation,
                   previousValue: options?.previousValue,
-                  existingDocSlug,
+                  existingDocSlug: allowArchiveCreate ? trimmed : existingDocSlug,
                 })
               }) as TextFieldSingleValidation,
               admin: {

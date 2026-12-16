@@ -11,6 +11,8 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { getBlogPostBySlug, getRelatedBlogPosts } from '@/lib/cms/blog'
+import { getBlogSettingsData } from '@/lib/cms/layout'
+import { resolveBlogPostCta } from '@/lib/cms/blog-settings-defaults'
 import { getStorefrontProducts, getStorefrontSEOSettings } from '@/lib/cms/products'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { BlogShareButtons } from '@/components/blog/BlogShareButtons'
@@ -83,10 +85,12 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
     notFound()
   }
 
-  const [relatedPosts, featuredProducts] = await Promise.all([
+  const [relatedPosts, featuredProducts, blogSettings] = await Promise.all([
     getRelatedBlogPosts(slug, post.category, 3),
     getStorefrontProducts({ limit: 3 }),
+    getBlogSettingsData(),
   ])
+  const postCta = resolveBlogPostCta(post.ctaOverride, blogSettings.postCta)
 
   const coverImage =
     (typeof post.featuredImage === 'object' && post.featuredImage?.url) ||
@@ -95,17 +99,17 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
 
   const formattedDate = post.publishedAt
     ? new Date(post.publishedAt).toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      })
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    })
     : post.createdAt
-    ? new Date(post.createdAt).toLocaleDateString('en-IN', {
+      ? new Date(post.createdAt).toLocaleDateString('en-IN', {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
       })
-    : 'LOVIXA Journal'
+      : 'LOVIXA Journal'
 
   const articleUrl = buildCanonicalUrl(`/blog/${slug}`, post.seo?.canonicalUrl, seoSettings.canonicalBaseUrl)
 
@@ -248,17 +252,20 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
                 <div>
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6B2D5C]">
                     <Sparkles className="w-3.5 h-3.5" />
-                    LOVIXA Hair Care Essentials
+                    {postCta.eyebrow}
                   </span>
                   <h2 id="blog-shop-essentials" className="text-lg sm:text-xl font-bold font-sans text-[#2B1822] mt-0.5">
-                    Explore Featured Formulations
+                    {postCta.heading}
                   </h2>
+                  {postCta.text && (
+                    <p className="text-xs text-[#2B1822]/70 font-sans mt-1">{postCta.text}</p>
+                  )}
                 </div>
                 <Link
-                  href="/products"
+                  href={postCta.buttonLink}
                   className="text-xs font-bold text-[#6B2D5C] hover:underline flex items-center gap-1"
                 >
-                  <span>Shop All Products</span>
+                  <span>{postCta.buttonLabel}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -321,10 +328,10 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
           <div className="p-6 rounded-2xl bg-[#E8C4D4]/20 border border-[#E8C4D4]/50 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
               <h2 className="text-sm font-bold text-[#2B1822] font-sans">
-                Found this ritual helpful?
+                {postCta.shareHeading}
               </h2>
               <p className="text-xs text-[#2B1822]/70 font-sans mt-0.5">
-                Share this article with family and friends who care for healthy hair.
+                {postCta.shareText}
               </p>
             </div>
             <BlogShareButtons url={articleUrl} title={post.title} />

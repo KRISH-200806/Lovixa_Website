@@ -1,7 +1,8 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import Image from 'next/image'
+import { InvoiceItemThumbnail } from '@/components/account/InvoiceItemThumbnail'
 import {
   Package,
   MapPin,
@@ -22,6 +23,7 @@ import {
   User,
 } from 'lucide-react'
 import { useCurrency } from '@/components/providers/StoreSettingsProvider'
+import { useLayoutChrome } from '@/components/providers/LayoutChromeProvider'
 import { useWishlistStore } from '@/lib/wishlist/wishlist-store'
 import { useCartStore } from '@/lib/cart/cart-store'
 import { useAuth } from '@/components/providers/AuthProvider'
@@ -79,6 +81,8 @@ interface OrderRecord {
 
 export default function CustomerAccountPage() {
   const { formatPrice } = useCurrency()
+  const { uiCopy } = useLayoutChrome()
+  const accountCopy = uiCopy.account
   const { user, isLoading: isAuthLoading, isAuthenticated, openAuthModal, logout } = useAuth()
   const { items: wishlistItems, removeItem: removeWishlistItem, clearWishlist } = useWishlistStore()
   const { addItem, openCart } = useCartStore()
@@ -248,12 +252,12 @@ export default function CustomerAccountPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 bg-white min-h-[75vh]">
         <PageHeaderBanner
           breadcrumbs={[
-            { label: 'Customer Account' }
+            { label: accountCopy.breadcrumbLabel }
           ]}
-          badge="LOVIXA PORTAL"
-          title="Customer Account,"
-          highlightTitle="Sign In to Continue"
-          subtitle="Access your order history, carrier tracking, itemized receipts, and saved addresses."
+          badge={accountCopy.loggedOutBadge}
+          title={accountCopy.loggedOutTitle}
+          highlightTitle={accountCopy.loggedOutHighlightTitle}
+          subtitle={accountCopy.loggedOutSubtitle}
           imageSrc="/images/lovixa-story.jpg"
           imageAlt="LOVIXA Customer Account"
           priority
@@ -263,9 +267,11 @@ export default function CustomerAccountPage() {
             <User className="w-8 h-8 text-[#6B2D5C]" />
           </div>
           <div className="space-y-2">
-            <h2 className="text-2xl font-black text-[#2B1822] tracking-tight">Sign In to Your Account</h2>
+            <h2 className="text-2xl font-black text-[#2B1822] tracking-tight">
+              {accountCopy.loggedOutPromptTitle}
+            </h2>
             <p className="text-xs text-[#2B1822]/70 leading-relaxed max-w-sm mx-auto">
-              Please sign in or register to access your order history, carrier tracking, itemized receipts, and saved addresses.
+              {accountCopy.loggedOutPromptDescription}
             </p>
           </div>
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -291,12 +297,12 @@ export default function CustomerAccountPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 bg-white">
       <PageHeaderBanner
         breadcrumbs={[
-          { label: 'Customer Account' }
+          { label: accountCopy.breadcrumbLabel }
         ]}
-        badge="WELCOME BACK"
-        title={`Hello, ${user.name || 'Valued Customer'},`}
-        highlightTitle="Manage Orders & Account"
-        subtitle="Track your shipments in real-time, view GST invoices, and manage saved shipping addresses."
+        badge={accountCopy.loggedInBadge}
+        title={`${accountCopy.loggedInTitlePrefix} ${user.name || 'Valued Customer'},`}
+        highlightTitle={accountCopy.loggedInHighlightTitle}
+        subtitle={accountCopy.loggedInSubtitle}
         imageSrc="/images/lovixa-story.jpg"
         imageAlt="LOVIXA Customer Account"
         priority
@@ -317,11 +323,10 @@ export default function CustomerAccountPage() {
 
           <button
             onClick={() => setActiveTab('orders')}
-            className={`w-full flex items-center justify-between px-4 py-3 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-              activeTab === 'orders'
+            className={`w-full flex items-center justify-between px-4 py-3 rounded-full text-xs font-semibold transition-all cursor-pointer ${activeTab === 'orders'
                 ? 'bg-[#6B2D5C] text-white shadow-sm'
                 : 'text-[#2B1822]/70 hover:bg-[#FBF6F8] hover:text-[#2B1822]'
-            }`}
+              }`}
           >
             <div className="flex items-center gap-3">
               <Package className="w-4 h-4" />
@@ -329,9 +334,8 @@ export default function CustomerAccountPage() {
             </div>
             {orders.length > 0 && (
               <span
-                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                  activeTab === 'orders' ? 'bg-white/20 text-white' : 'bg-[#E8C4D4]/50 text-[#2B1822]'
-                }`}
+                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${activeTab === 'orders' ? 'bg-white/20 text-white' : 'bg-[#E8C4D4]/50 text-[#2B1822]'
+                  }`}
               >
                 {orders.length}
               </span>
@@ -340,11 +344,10 @@ export default function CustomerAccountPage() {
 
           <button
             onClick={() => setActiveTab('addresses')}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-              activeTab === 'addresses'
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-full text-xs font-semibold transition-all cursor-pointer ${activeTab === 'addresses'
                 ? 'bg-[#6B2D5C] text-white shadow-sm'
                 : 'text-[#2B1822]/70 hover:bg-[#FBF6F8] hover:text-[#2B1822]'
-            }`}
+              }`}
           >
             <MapPin className="w-4 h-4" />
             <span>Saved Addresses</span>
@@ -352,11 +355,10 @@ export default function CustomerAccountPage() {
 
           <button
             onClick={() => setActiveTab('wishlist')}
-            className={`w-full flex items-center justify-between px-4 py-3 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-              activeTab === 'wishlist'
+            className={`w-full flex items-center justify-between px-4 py-3 rounded-full text-xs font-semibold transition-all cursor-pointer ${activeTab === 'wishlist'
                 ? 'bg-[#6B2D5C] text-white shadow-sm'
                 : 'text-[#2B1822]/70 hover:bg-[#FBF6F8] hover:text-[#2B1822]'
-            }`}
+              }`}
           >
             <div className="flex items-center gap-3">
               <Heart className="w-4 h-4" />
@@ -364,9 +366,8 @@ export default function CustomerAccountPage() {
             </div>
             {wishlistItems.length > 0 && (
               <span
-                className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                  activeTab === 'wishlist' ? 'bg-white/20 text-white' : 'bg-[#E8C4D4]/50 text-[#6B2D5C]'
-                }`}
+                className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${activeTab === 'wishlist' ? 'bg-white/20 text-white' : 'bg-[#E8C4D4]/50 text-[#6B2D5C]'
+                  }`}
               >
                 {wishlistItems.length}
               </span>
@@ -408,9 +409,9 @@ export default function CustomerAccountPage() {
                     <Package className="w-6 h-6" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-[#2B1822]">No Orders Found</h3>
+                    <h3 className="text-sm font-bold text-[#2B1822]">{accountCopy.emptyOrdersTitle}</h3>
                     <p className="text-xs text-[#2B1822]/60 max-w-sm mx-auto mt-1">
-                      You haven&apos;t placed any orders with this account yet. When you complete checkout, your real orders and downloadable receipts will appear right here.
+                      {accountCopy.emptyOrdersDescription}
                     </p>
                   </div>
                   <div className="pt-2">
@@ -418,7 +419,7 @@ export default function CustomerAccountPage() {
                       href="/products"
                       className="inline-block px-6 py-2.5 bg-[#6B2D5C] text-white text-xs font-bold rounded-full hover:bg-[#562349] transition-all shadow-sm"
                     >
-                      Browse Products
+                      {accountCopy.emptyOrdersCtaLabel}
                     </Link>
                   </div>
                 </div>
@@ -477,16 +478,14 @@ export default function CustomerAccountPage() {
                               ].map((s) => (
                                 <div key={s.step} className="space-y-1.5">
                                   <div
-                                    className={`h-1.5 rounded-full transition-all ${
-                                      currentStep >= s.step
+                                    className={`h-1.5 rounded-full transition-all ${currentStep >= s.step
                                         ? 'bg-[#6B2D5C]'
                                         : 'bg-[#E8C4D4]/40'
-                                    }`}
+                                      }`}
                                   />
                                   <span
-                                    className={`text-[10px] font-semibold block ${
-                                      currentStep >= s.step ? 'text-[#2B1822]' : 'text-[#2B1822]/40'
-                                    }`}
+                                    className={`text-[10px] font-semibold block ${currentStep >= s.step ? 'text-[#2B1822]' : 'text-[#2B1822]/40'
+                                      }`}
                                   >
                                     {s.label}
                                   </span>
@@ -866,20 +865,7 @@ export default function CustomerAccountPage() {
                   selectedInvoice.items.map((item, i) => (
                     <div key={i} className="p-3.5 flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-lg bg-[#FBF6F8] border border-[#E8C4D4]/50 overflow-hidden shrink-0 flex items-center justify-center text-[#2B1822]/40">
-                          {item.image ? (
-                            <img
-                              src={item.image}
-                              alt={item.title}
-                              className="w-full h-full object-cover"
-                              onError={(e) => {
-                                ;(e.currentTarget as HTMLElement).style.display = 'none'
-                              }}
-                            />
-                          ) : (
-                            <Package className="w-4 h-4" />
-                          )}
-                        </div>
+                        <InvoiceItemThumbnail image={item.image} title={item.title} />
                         <div className="min-w-0">
                           <p className="font-bold text-[#2B1822] truncate">{item.title}</p>
                           {item.optionsSummary && (

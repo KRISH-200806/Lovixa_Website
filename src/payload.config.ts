@@ -42,6 +42,8 @@ import { LanguageSettings } from './globals/LanguageSettings'
 import { Homepage } from './globals/Homepage'
 import { SEOSettings } from './globals/SEOSettings'
 import { AnnouncementBar } from './globals/AnnouncementBar'
+import { UiCopy } from './globals/UiCopy'
+import { BlogSettings } from './globals/BlogSettings'
 import { getR2Config, buildR2PublicUrl } from './lib/storage/r2-config'
 
 const filename = fileURLToPath(import.meta.url)
@@ -110,6 +112,8 @@ export default buildConfig({
     SEOSettings,
     Header,
     Footer,
+    UiCopy,
+    BlogSettings,
     ThemeSettings,
     LanguageSettings,
   ],

@@ -26,6 +26,14 @@ export interface BlogPostDocument {
   featuredImageAlt?: string
   content: any
   tags?: Array<{ tag: string; id?: string }>
+  ctaOverride?: {
+    enabled?: boolean | null
+    eyebrow?: string | null
+    heading?: string | null
+    text?: string | null
+    buttonLabel?: string | null
+    buttonLink?: string | null
+  }
   faqSection?: BlogPostFAQ[]
   seo?: {
     metaTitle?: string

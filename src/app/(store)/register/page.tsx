@@ -3,12 +3,15 @@
 import React, { useState, useEffect, Suspense } from 'react'
 import { AuthFormSkeleton } from '@/components/skeletons/StoreSkeletons'
 import { useAuth } from '@/components/providers/AuthProvider'
+import { useLayoutChrome } from '@/components/providers/LayoutChromeProvider'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Mail, Lock, User, Phone, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react'
 
 function RegisterContent() {
   const { user, register } = useAuth()
+  const { uiCopy } = useLayoutChrome()
+  const registerCopy = uiCopy.register
   const router = useRouter()
   const searchParams = useSearchParams()
   const redirectUrl = searchParams.get('redirect') || '/account'
@@ -55,13 +58,13 @@ function RegisterContent() {
             L
           </div>
           <span className="text-[10px] font-bold tracking-[0.24em] uppercase text-[#E8C4D4] block font-sans mb-1">
-            LOVIXA COSMETIC
+            {registerCopy.eyebrow}
           </span>
           <h1 className="text-2xl sm:text-3xl font-sans font-bold tracking-tight text-white">
-            Create Account
+            {registerCopy.heading}
           </h1>
           <p className="text-xs text-[#FBF6F8]/80 mt-1 font-sans">
-            Track orders, save rituals &amp; enjoy member perks
+            {registerCopy.subtitle}
           </p>
         </div>
 
