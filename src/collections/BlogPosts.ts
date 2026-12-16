@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { publicReadPublishedPosts } from '@/access/cms'
+import { syncSlugChangeRedirect } from '@/lib/cms/slug-redirects'
 import { validateCmsUrl } from '@/lib/cms/validate-link'
 
 export const BlogPosts: CollectionConfig = {
@@ -22,11 +23,18 @@ export const BlogPosts: CollectionConfig = {
   },
   hooks: {
     afterChange: [
-      async ({ doc, previousDoc, req }) => {
+      async ({ doc, previousDoc, operation, req }) => {
         try {
           const { clearStorefrontCache } = await import('@/lib/cms/products')
           clearStorefrontCache()
         } catch { }
+        await syncSlugChangeRedirect({
+          collection: 'blog-posts',
+          doc,
+          previousDoc,
+          operation,
+          req,
+        })
         if (req?.context?.skipRevalidate) return doc
         try {
           const { revalidatePath, revalidateTag } = await import('next/cache')

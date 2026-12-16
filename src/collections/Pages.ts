@@ -4,6 +4,7 @@ import { PAGE_BLOCKS } from '@/blocks'
 import { stripSystemFieldsBeforeOperation } from '@/hooks/stripSystemFields'
 import { revalidatePageCache } from '@/lib/cms/revalidate-pages'
 import { ensureUniqueSlug, formatSlug, validatePageSlug } from '@/lib/cms/slug'
+import { syncSlugChangeRedirect } from '@/lib/cms/slug-redirects'
 
 const autoPopulatePageSlug: CollectionBeforeValidateHook = async ({
   data,
@@ -107,7 +108,14 @@ export const Pages: CollectionConfig = {
     beforeOperation: [stripSystemFieldsBeforeOperation],
     beforeValidate: [autoPopulatePageSlug],
     afterChange: [
-      async ({ doc, previousDoc, req }) => {
+      async ({ doc, previousDoc, operation, req }) => {
+        await syncSlugChangeRedirect({
+          collection: 'pages',
+          doc,
+          previousDoc,
+          operation,
+          req,
+        })
         if (req?.context?.skipRevalidate) return doc
         // Skip cache bust when saving a draft of an unpublished doc; bust if published or transitioning from published
         const isDraftOnly =

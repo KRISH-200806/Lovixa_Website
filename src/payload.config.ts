@@ -155,7 +155,7 @@ export default buildConfig({
       },
     }),
     redirectsPlugin({
-      collections: ['products'],
+      collections: ['products', 'pages', 'blog-posts', 'categories'],
     }),
     ...(process.env.STRIPE_SECRET_KEY &&
     process.env.STRIPE_SECRET_KEY !== 'sk_test_51...' &&

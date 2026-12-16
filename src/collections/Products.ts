@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { publicReadPublishedProducts } from '@/access/cms'
 import { docTag, listTag } from '@/lib/cms/cache-tags'
+import { syncSlugChangeRedirect } from '@/lib/cms/slug-redirects'
 import { stripSystemFieldsBeforeOperation } from '@/hooks/stripSystemFields'
 
 export const Products: CollectionConfig = {
@@ -19,11 +20,19 @@ export const Products: CollectionConfig = {
   hooks: {
     beforeOperation: [stripSystemFieldsBeforeOperation],
     afterChange: [
-      async ({ doc, previousDoc, req }) => {
+      async ({ doc, previousDoc, operation, req }) => {
         try {
           const { clearStorefrontCache } = await import('@/lib/cms/products')
           clearStorefrontCache()
         } catch {}
+
+        await syncSlugChangeRedirect({
+          collection: 'products',
+          doc,
+          previousDoc,
+          operation,
+          req,
+        })
 
         // Sync variant price with basePrice for single or default variants
         if (!req?.context?.skipVariantSync) {

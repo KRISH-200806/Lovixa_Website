@@ -35,20 +35,32 @@ const SKIP_REDIRECT_LOOKUP = /^\/(api|admin|_next|media|sitemap\.xml|robots\.txt
 const REDIRECT_CACHE_TTL_MS = 60_000
 const redirectCache = new Map<string, { dest: string | null; expiry: number }>()
 
-async function findRedirect(request: NextRequest): Promise<string | null> {
+const SKIP_NORMALIZATION_PREFIXES = /^\/(api|admin|_next|media|images|seo-report|sitemap\.xml|robots\.txt|llms\.txt|manifest\.webmanifest)(\/|$)/
+const FILE_EXTENSION_RE = /\.[a-z0-9]{1,8}$/i
+
+export function normalizeStorefrontPathname(pathname: string): string {
+  if (!pathname || pathname === '/') return '/'
+  if (SKIP_NORMALIZATION_PREFIXES.test(pathname)) return pathname
+  if (FILE_EXTENSION_RE.test(pathname)) return pathname
+
+  let normalized = pathname.replace(/\/+$/, '') || '/'
+  normalized = normalized.toLowerCase()
+  return normalized
+}
+
+async function findRedirect(request: NextRequest, lookupPathname: string): Promise<string | null> {
   if (request.method !== 'GET' && request.method !== 'HEAD') return null
-  const pathname = request.nextUrl.pathname
-  if (SKIP_REDIRECT_LOOKUP.test(pathname)) return null
+  if (SKIP_REDIRECT_LOOKUP.test(lookupPathname)) return null
 
   const now = Date.now()
-  const cached = redirectCache.get(pathname)
+  const cached = redirectCache.get(lookupPathname)
   if (cached && cached.expiry > now) {
     return cached.dest
   }
 
   try {
     const lookupUrl = new URL('/api/redirects', request.nextUrl.origin)
-    lookupUrl.searchParams.set('where[from][equals]', pathname)
+    lookupUrl.searchParams.set('where[from][equals]', lookupPathname)
     lookupUrl.searchParams.set('limit', '1')
     lookupUrl.searchParams.set('depth', '1')
 
@@ -81,12 +93,15 @@ async function findRedirect(request: NextRequest): Promise<string | null> {
         } else if (ref.relationTo === 'blog-posts' && ref.value) {
           const slug = typeof ref.value === 'object' ? ref.value.slug : ref.value
           resolved = slug ? `/blog/${slug}` : null
+        } else if (ref.relationTo === 'pages' && ref.value) {
+          const slug = typeof ref.value === 'object' ? ref.value.slug : ref.value
+          resolved = slug ? (slug === 'home' ? '/' : `/${slug}`) : null
         }
       }
     }
 
     if (redirectCache.size > 500) redirectCache.clear()
-    redirectCache.set(pathname, { dest: resolved, expiry: now + REDIRECT_CACHE_TTL_MS })
+    redirectCache.set(lookupPathname, { dest: resolved, expiry: now + REDIRECT_CACHE_TTL_MS })
     return resolved
   } catch {
     return null
@@ -108,14 +123,28 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url, 308)
   }
 
-  const destination = await findRedirect(request)
+  const rawPathname = request.nextUrl.pathname
+  const normalizedPathname = normalizeStorefrontPathname(rawPathname)
+
+  // Check CMS redirects against normalized path (so /OLD-SLUG/ resolves in 1 hop instead of 2)
+  const destination = await findRedirect(request, normalizedPathname)
   if (destination) {
     const url = destination.startsWith('http') ? new URL(destination) : request.nextUrl.clone()
     if (!destination.startsWith('http')) url.pathname = destination
     // Prevent redirect loop if destination equals current URL
-    if (url.pathname !== request.nextUrl.pathname || url.host !== request.nextUrl.host) {
+    if (url.pathname !== rawPathname || url.host !== request.nextUrl.host) {
       return NextResponse.redirect(url, 308)
     }
+  }
+
+  // Enforce lowercase + no trailing slash on public storefront routes (GET/HEAD) preserving query string
+  if (
+    (request.method === 'GET' || request.method === 'HEAD') &&
+    normalizedPathname !== rawPathname
+  ) {
+    const url = request.nextUrl.clone()
+    url.pathname = normalizedPathname
+    return NextResponse.redirect(url, 308)
   }
 
   return NextResponse.next()

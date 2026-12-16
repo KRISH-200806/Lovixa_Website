@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { docTag, listTag } from '@/lib/cms/cache-tags'
 import { stripSystemFieldsBeforeOperation } from '@/hooks/stripSystemFields'
+import { syncSlugChangeRedirect } from '@/lib/cms/slug-redirects'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
@@ -17,11 +18,18 @@ export const Categories: CollectionConfig = {
   hooks: {
     beforeOperation: [stripSystemFieldsBeforeOperation],
     afterChange: [
-      async ({ doc, previousDoc, req }) => {
+      async ({ doc, previousDoc, operation, req }) => {
         try {
           const { clearStorefrontCache } = await import('@/lib/cms/products')
           clearStorefrontCache()
         } catch {}
+        await syncSlugChangeRedirect({
+          collection: 'categories',
+          doc,
+          previousDoc,
+          operation,
+          req,
+        })
         if (req?.context?.skipRevalidate) return doc
         try {
           const { revalidatePath, revalidateTag } = await import('next/cache')
