@@ -129,10 +129,14 @@ export async function middleware(request: NextRequest) {
   // Check CMS redirects against normalized path (so /OLD-SLUG/ resolves in 1 hop instead of 2)
   const destination = await findRedirect(request, normalizedPathname)
   if (destination) {
-    const url = destination.startsWith('http') ? new URL(destination) : request.nextUrl.clone()
-    if (!destination.startsWith('http')) url.pathname = destination
+    const url = new URL(destination, request.url)
+    if (!url.search && request.nextUrl.search) {
+      url.search = request.nextUrl.search
+    }
+    const destHost = url.host.toLowerCase()
+    const reqHost = (request.headers.get('host') || request.nextUrl.host).toLowerCase()
     // Prevent redirect loop if destination equals current URL
-    if (url.pathname !== rawPathname || url.host !== request.nextUrl.host) {
+    if (url.pathname !== rawPathname || destHost !== reqHost) {
       return NextResponse.redirect(url, 308)
     }
   }
@@ -142,7 +146,7 @@ export async function middleware(request: NextRequest) {
     (request.method === 'GET' || request.method === 'HEAD') &&
     normalizedPathname !== rawPathname
   ) {
-    const url = request.nextUrl.clone()
+    const url = new URL(request.url)
     url.pathname = normalizedPathname
     return NextResponse.redirect(url, 308)
   }

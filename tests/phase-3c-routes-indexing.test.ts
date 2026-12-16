@@ -138,15 +138,24 @@ describe('Phase 3C Routes, StaticParams, Sitemap, llms.txt & Cleanup', () => {
       assert.equal(typeof cfg.sitemap === 'string' && cfg.sitemap.endsWith('/sitemap.xml'), true)
     })
 
-    it('removes shadowed alias page files while preserving 308 permanent redirects in next.config.mjs', () => {
+    it('removes shadowed alias page files & soft-404 loading.tsx wrappers while preserving 308 permanent redirects', () => {
       assert.equal(existsSync(path.join(process.cwd(), 'src/app/(store)/our-story/page.tsx')), false)
       assert.equal(existsSync(path.join(process.cwd(), 'src/app/(store)/refund-policy/page.tsx')), false)
       assert.equal(existsSync(path.join(process.cwd(), 'src/app/(store)/terms/page.tsx')), false)
+      assert.equal(existsSync(path.join(process.cwd(), 'src/app/(store)/loading.tsx')), false)
+      assert.equal(existsSync(path.join(process.cwd(), 'src/app/(store)/products/loading.tsx')), false)
+      assert.equal(existsSync(path.join(process.cwd(), 'src/app/(store)/blog/loading.tsx')), false)
+      assert.equal(existsSync(path.join(process.cwd(), 'src/app/(store)/[slug]/loading.tsx')), false)
+      assert.equal(existsSync(path.join(process.cwd(), 'src/app/(store)/products/[slug]/loading.tsx')), false)
+      assert.equal(existsSync(path.join(process.cwd(), 'src/app/(store)/blog/[slug]/loading.tsx')), false)
+      assert.equal(existsSync(path.join(process.cwd(), 'src/app/(store)/collections/[slug]/loading.tsx')), false)
 
       const nextConfigSrc = readWorkspaceFile('next.config.mjs')
+      assert.equal(nextConfigSrc.includes("source: '/collections'"), true)
       assert.equal(nextConfigSrc.includes("source: '/our-story'"), true)
       assert.equal(nextConfigSrc.includes("source: '/refund-policy'"), true)
       assert.equal(nextConfigSrc.includes("source: '/terms'"), true)
+      assert.equal(nextConfigSrc.includes('skipTrailingSlashRedirect: true'), true)
       assert.equal(nextConfigSrc.includes('permanent: true'), true)
     })
   })

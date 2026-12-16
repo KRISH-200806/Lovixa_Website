@@ -13,6 +13,7 @@ const customR2Host = (() => {
 
 const nextConfig = {
   reactStrictMode: true,
+  skipTrailingSlashRedirect: true,
   serverExternalPackages: ['prettier', '@payloadcms/db-postgres', '@payloadcms/drizzle'],
   eslint: {
     ignoreDuringBuilds: true,
@@ -89,6 +90,11 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      {
+        source: '/collections',
+        destination: '/products',
+        permanent: true,
+      },
       {
         source: '/terms',
         destination: '/terms-conditions',
