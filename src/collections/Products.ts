@@ -140,6 +140,7 @@ export const Products: CollectionConfig = {
       type: 'checkbox',
       label: 'Published to Storefront',
       defaultValue: false,
+      index: true,
       admin: {
         position: 'sidebar',
       },

@@ -41,6 +41,7 @@ export const Orders: CollectionConfig = {
     {
       name: 'customerEmail',
       type: 'email',
+      index: true,
       // Optional for WhatsApp checkout
     },
     {
@@ -145,6 +146,7 @@ export const Orders: CollectionConfig = {
       type: 'select',
       defaultValue: 'awaiting_confirmation',
       label: 'Order Status',
+      index: true,
       options: [
         { label: 'Awaiting WhatsApp Confirmation', value: 'awaiting_confirmation' },
         { label: 'Awaiting Payment', value: 'awaiting_payment' },

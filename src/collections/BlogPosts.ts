@@ -117,6 +117,7 @@ export const BlogPosts: CollectionConfig = {
               type: 'select',
               label: 'Publication Status',
               defaultValue: 'published',
+              index: true,
               options: [
                 { label: '🟢 Published', value: 'published' },
                 { label: '🟡 Draft', value: 'draft' },
@@ -131,6 +132,7 @@ export const BlogPosts: CollectionConfig = {
               type: 'checkbox',
               label: 'Live on Storefront',
               defaultValue: true,
+              index: true,
               admin: {
                 position: 'sidebar',
               },

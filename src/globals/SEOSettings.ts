@@ -24,6 +24,8 @@ export const SEOSettings: GlobalConfig = {
           const { revalidatePath, revalidateTag } = await import('next/cache')
           revalidateTag('cms-storefront')
           revalidatePath('/', 'layout')
+          revalidatePath('/sitemap.xml')
+          revalidatePath('/llms.txt')
         } catch {}
       },
     ],

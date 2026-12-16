@@ -18,8 +18,11 @@ export const StoreSettings: GlobalConfig = {
         } catch {}
         try {
           const { revalidatePath, revalidateTag } = await import('next/cache')
+          const { globalTag } = await import('@/lib/cms/cache-tags')
           revalidatePath('/', 'layout')
+          revalidateTag(globalTag('store-settings'))
           revalidateTag('store-settings')
+          revalidateTag('cms-storefront')
         } catch {}
       },
     ],

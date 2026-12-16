@@ -272,13 +272,13 @@ export async function POST(req: Request) {
       Math.round((calculatedSubtotal - calculatedDiscountTotal + calculatedShippingTotal + taxOnTop) * 100) / 100
     )
 
-    let finalCurrency = currency || 'INR'
-    let finalGrandTotal = calculatedGrandTotal
-    let finalSubtotal = calculatedSubtotal
-    let finalDiscountTotal = calculatedDiscountTotal
-    let finalShippingTotal = calculatedShippingTotal
-    let finalTaxTotal = calculatedTaxTotal
-    let finalItems = verifiedItems
+    const finalCurrency = currency || 'INR'
+    const finalGrandTotal = calculatedGrandTotal
+    const finalSubtotal = calculatedSubtotal
+    const finalDiscountTotal = calculatedDiscountTotal
+    const finalShippingTotal = calculatedShippingTotal
+    const finalTaxTotal = calculatedTaxTotal
+    const finalItems = verifiedItems
 
     let customerAppliedRate = 1
     let storeBaseTotal = calculatedGrandTotal
@@ -396,7 +396,7 @@ export async function POST(req: Request) {
       `LVX-${new Date().getFullYear()}-${randomInt(1000, 10000)}`
 
     const isFree = Number(finalGrandTotal) <= 0
-    let paymentData: any = {}
+    const paymentData: any = {}
 
     // Validate Stock Inventory before creating order
     const stockCheck = await validateItemsStock(payload, finalItems)

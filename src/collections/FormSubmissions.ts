@@ -23,6 +23,7 @@ export const FormSubmissions: CollectionConfig = {
       name: 'status',
       type: 'select',
       defaultValue: 'new',
+      index: true,
       options: [
         { label: '🟢 New / Unread', value: 'new' },
         { label: '🟡 Read / In Review', value: 'read' },

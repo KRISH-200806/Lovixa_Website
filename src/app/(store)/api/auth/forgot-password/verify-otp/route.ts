@@ -5,7 +5,6 @@ import crypto from 'crypto'
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
 import {
   MAX_OTP_ATTEMPTS,
-  encodeOtpToken,
   encodeResetToken,
   hashOtpSecret,
   parseOtpToken,

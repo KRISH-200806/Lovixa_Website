@@ -15,6 +15,10 @@ export async function revalidatePageCache(
   previousDoc?: { slug?: unknown } | null,
 ): Promise<void> {
   try {
+    const { clearStorefrontCache } = await import('@/lib/cms/products')
+    clearStorefrontCache()
+  } catch {}
+  try {
     const { revalidatePath, revalidateTag } = await import('next/cache')
     const slugs = new Set<string>()
 

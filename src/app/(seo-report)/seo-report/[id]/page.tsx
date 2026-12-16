@@ -1,4 +1,5 @@
 import { headers as getHeaders } from 'next/headers'
+import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getPayloadCached } from '@/lib/cms/get-payload-cached'
 import { SeoManualCheckSelect } from '@/admin/components/SeoManualCheckSelect'
@@ -140,9 +141,9 @@ export default async function SeoReportPage({ params }: { params: Promise<{ id: 
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
 
       <div className="page">
-        <a className="back" href="/admin/collections/seo-reports">
+        <Link className="back" href="/admin/collections/seo-reports">
           ← Back to SEO Reports
-        </a>
+        </Link>
 
         <header className="hero">
           <div className="hero-main">

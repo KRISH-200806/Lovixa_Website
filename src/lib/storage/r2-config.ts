@@ -51,7 +51,7 @@ export function getR2Config(): R2Config {
     process.env.CLOUDFLARE_ACCOUNT_ID ||
     undefined
 
-  let endpoint =
+  const endpoint =
     process.env.R2_ENDPOINT ||
     process.env.S3_ENDPOINT ||
     (accountId ? `https://${accountId}.r2.cloudflarestorage.com` : '')

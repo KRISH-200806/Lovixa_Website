@@ -51,6 +51,7 @@ export const Reviews: CollectionConfig = {
       type: 'relationship',
       relationTo: 'products',
       required: true,
+      index: true,
     },
     {
       name: 'authorName',
@@ -88,6 +89,7 @@ export const Reviews: CollectionConfig = {
       name: 'status',
       type: 'select',
       defaultValue: 'pending',
+      index: true,
       options: [
         { label: 'Pending Approval', value: 'pending' },
         { label: 'Approved', value: 'approved' },
