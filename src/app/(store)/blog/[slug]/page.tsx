@@ -10,7 +10,7 @@ import {
   ArrowRight,
   Sparkles,
 } from 'lucide-react'
-import { getBlogPostBySlug, getRelatedBlogPosts } from '@/lib/cms/blog'
+import { getBlogPostBySlug, getBlogPosts, getRelatedBlogPosts } from '@/lib/cms/blog'
 import { getBlogSettingsData } from '@/lib/cms/layout'
 import { resolveBlogPostCta } from '@/lib/cms/blog-settings-defaults'
 import { getStorefrontProducts, getStorefrontSEOSettings } from '@/lib/cms/products'
@@ -25,6 +25,14 @@ import {
 } from '@/lib/seo/schema'
 
 export const revalidate = 300
+export const dynamicParams = true
+
+export async function generateStaticParams() {
+  const result = await getBlogPosts({ limit: 500 })
+  return result.docs
+    .filter((post) => post.status === 'published' && post.isPublished === true && Boolean(post.slug))
+    .map((post) => ({ slug: post.slug }))
+}
 
 type BlogPostPageProps = {
   params: Promise<{ slug: string }>

@@ -1,23 +1,58 @@
-import { unstable_cache } from 'next/cache'
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/seo-constants'
-import { getStorefrontHomepage } from '@/lib/cms/products'
-import { getPayloadCached } from '@/lib/cms/get-payload-cached'
-import { CMS_CACHE_REVALIDATE_SECONDS, listTag } from '@/lib/cms/cache-tags'
-import { SITEMAP_COLLECTIONS } from '@/lib/seo/sitemap-sources'
+import { CORE_INDEXABLE_ROUTES, getPublicIndexableInventory } from '@/lib/seo/public-index'
+import { SITE_DESCRIPTION, SITE_NAME, buildCanonicalUrl } from '@/lib/seo-constants'
+
+export const revalidate = 300
 
 /**
- * llms.txt — machine-readable site summary for LLM/answer-engine crawlers
- * (llmstxt.org). Registry-driven off sitemap-sources.ts, same as sitemap.ts —
- * add/edit/delete a doc in a registered collection and this regenerates
- * automatically. See starter-kit/17-seo-geo-aeo.md.
+ * llms.txt — machine-readable site summary for LLM/answer-engine crawlers.
+ * Built from the exact same `getPublicIndexableInventory()` query helper as `/sitemap.xml`
+ * so published, indexable routes never drift.
  */
 export async function GET() {
-  const homeData = await getStorefrontHomepage()
-  const homeDescription = homeData?.heroSlides?.[0]?.subheading || SITE_DESCRIPTION
+  const inventory = await getPublicIndexableInventory()
+  const {
+    baseUrl,
+    homeDescription,
+    products,
+    categories,
+    blogPosts,
+    customPages,
+    noIndexPageSlugs,
+    unpublishedCorePageSlugs,
+  } = inventory
 
-  const collectionLines = await Promise.all(
-    SITEMAP_COLLECTIONS.map((source) => getCollectionLlmsLines(source)),
-  )
+  const coreLines: string[] = []
+  for (const route of CORE_INDEXABLE_ROUTES) {
+    if (
+      route.slugKey &&
+      (noIndexPageSlugs.has(route.slugKey) || unpublishedCorePageSlugs.has(route.slugKey))
+    ) {
+      continue
+    }
+    const url = buildCanonicalUrl(route.path, null, baseUrl)
+    const desc = route.path === '/' ? homeDescription : route.description
+    coreLines.push(`- [${route.label}](${url}): ${desc}`)
+  }
+
+  const customPageLines = customPages.map((p) => {
+    const url = buildCanonicalUrl(`/${p.slug}`, p.canonicalUrl, baseUrl)
+    return `- [${p.title}](${url}): ${p.subtitle || `${p.title} at ${SITE_NAME}`}`
+  })
+
+  const collectionLines = categories.map((cat) => {
+    const url = buildCanonicalUrl(`/collections/${cat.slug}`, cat.seo?.canonicalUrl, baseUrl)
+    return `- [${cat.name}](${url}): ${cat.description || `Explore ${cat.name} essentials`}`
+  })
+
+  const productLines = products.map((prod) => {
+    const url = buildCanonicalUrl(`/products/${prod.slug}`, null, baseUrl)
+    return `- [${prod.title}](${url}): ${prod.shortDescription || `${prod.title} — ₹${prod.price}`}`
+  })
+
+  const blogLines = blogPosts.map((post) => {
+    const url = buildCanonicalUrl(`/blog/${post.slug}`, post.canonicalUrl, baseUrl)
+    return `- [${post.title}](${url}): ${post.excerpt || `${post.title} — ${SITE_NAME} Journal`}`
+  })
 
   const lines = [
     `# ${SITE_NAME}`,
@@ -26,38 +61,23 @@ export async function GET() {
     '',
     '## Pages',
     '',
-    `- [Home](${SITE_URL}): ${homeDescription}`,
-    ...collectionLines.flat(),
+    ...coreLines,
+    ...customPageLines,
   ]
+
+  if (collectionLines.length > 0) {
+    lines.push('', '## Collections', '', ...collectionLines)
+  }
+
+  if (productLines.length > 0) {
+    lines.push('', '## Products', '', ...productLines)
+  }
+
+  if (blogLines.length > 0) {
+    lines.push('', '## Hair Wellness Journal', '', ...blogLines)
+  }
 
   return new Response(lines.join('\n') + '\n', {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   })
-}
-
-async function getCollectionLlmsLines(source: (typeof SITEMAP_COLLECTIONS)[number]): Promise<string[]> {
-  const slugField = source.slugField || 'slug'
-  const titleField = 'title' // adjust per collection if the title field is named differently
-
-  return unstable_cache(
-    async () => {
-      const payload = await getPayloadCached()
-      const result = await payload.find({
-        collection: source.collection as never,
-        limit: 5000,
-        depth: 0,
-        draft: false,
-        ...(source.where ? { where: source.where as never } : {}),
-      })
-
-      return result.docs.map((doc) => {
-        const record = doc as Record<string, unknown>
-        const slug = String(record[slugField])
-        const title = typeof record[titleField] === 'string' ? record[titleField] : slug
-        return `- [${title}](${SITE_URL}${source.pathPrefix}/${slug})`
-      })
-    },
-    [`llms-txt-${source.collection}`],
-    { tags: [listTag(source.collection)], revalidate: CMS_CACHE_REVALIDATE_SECONDS },
-  )()
 }

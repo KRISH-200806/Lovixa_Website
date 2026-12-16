@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { CmsPageShell } from '@/components/blocks/CmsPageShell'
 import { buildGenericLayoutFromLegacy } from '@/lib/cms/pages-migration'
-import { getPageBySlug } from '@/lib/cms/pages'
+import { getPageBySlug, getPublishedCustomPageSlugs } from '@/lib/cms/pages'
 import { isReservedPageSlug } from '@/lib/cms/slug'
 import { isVerifiedAdminDraftPreview } from '@/lib/cms/preview'
 import { getStorefrontSEOSettings } from '@/lib/cms/products'
@@ -10,6 +10,12 @@ import { buildPageMetadata } from '@/lib/seo-meta'
 import { generateBreadcrumbJsonLd, generateWebPageJsonLd } from '@/lib/seo/schema'
 
 export const revalidate = 300
+export const dynamicParams = true
+
+export async function generateStaticParams() {
+  const slugs = await getPublishedCustomPageSlugs()
+  return slugs.map((slug) => ({ slug }))
+}
 
 type DynamicPageProps = {
   params: Promise<{ slug: string }>

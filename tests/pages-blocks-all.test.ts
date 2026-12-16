@@ -234,10 +234,11 @@ describe('Step 2C Full Pages Rollout (Contact, FAQ, Policies, [slug])', () => {
         assert.equal(src.includes('CmsPageShell'), true, `${relPath} missing CmsPageShell`)
       }
 
-      const refundSrc = readFileSync(path.join(process.cwd(), 'src/app/(store)/refund-policy/page.tsx'), 'utf8')
-      const termsSrc = readFileSync(path.join(process.cwd(), 'src/app/(store)/terms/page.tsx'), 'utf8')
-      assert.equal(refundSrc.includes("from '../return-refund-policy/page'"), true)
-      assert.equal(termsSrc.includes("from '../terms-conditions/page'"), true)
+      const nextConfigSrc = readFileSync(path.join(process.cwd(), 'next.config.mjs'), 'utf8')
+      assert.equal(nextConfigSrc.includes("source: '/refund-policy'"), true)
+      assert.equal(nextConfigSrc.includes("destination: '/return-refund-policy'"), true)
+      assert.equal(nextConfigSrc.includes("source: '/terms'"), true)
+      assert.equal(nextConfigSrc.includes("destination: '/terms-conditions'"), true)
 
       const readFn = Pages.access?.read as (args: any) => any
       assert.equal(readFn(adminReq), true)

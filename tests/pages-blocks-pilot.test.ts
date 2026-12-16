@@ -245,14 +245,15 @@ describe('Step 2C Pages Blocks & About Page Pilot', () => {
       assert.equal(resolvePagePreviewAccess({ draftModeEnabled: true, user: adminReq.req.user }), true)
     })
 
-    it('wires /about and /our-story to CmsPageShell/BlockRenderer and registers afterChange/afterDelete revalidation', () => {
+    it('wires /about to CmsPageShell/BlockRenderer, keeps 308 permanent redirect for /our-story, and registers afterChange/afterDelete revalidation', () => {
       const aboutSrc = readFileSync(path.join(process.cwd(), 'src/app/(store)/about/page.tsx'), 'utf8')
       const shellSrc = readFileSync(path.join(process.cwd(), 'src/components/blocks/CmsPageShell.tsx'), 'utf8')
-      const ourStorySrc = readFileSync(path.join(process.cwd(), 'src/app/(store)/our-story/page.tsx'), 'utf8')
+      const nextConfigSrc = readFileSync(path.join(process.cwd(), 'next.config.mjs'), 'utf8')
       assert.equal(aboutSrc.includes('CmsPageShell'), true)
       assert.equal(shellSrc.includes('BlockRenderer'), true)
       assert.equal(aboutSrc.includes('isVerifiedAdminDraftPreview'), true)
-      assert.equal(ourStorySrc.includes("from '../about/page'"), true)
+      assert.equal(nextConfigSrc.includes("source: '/our-story'"), true)
+      assert.equal(nextConfigSrc.includes("destination: '/about'"), true)
 
       assert.ok(Array.isArray(Pages.hooks?.afterChange) && Pages.hooks.afterChange.length >= 1)
       assert.ok(Array.isArray(Pages.hooks?.afterDelete) && Pages.hooks.afterDelete.length >= 1)

@@ -60,7 +60,7 @@ describe('Phase 3A Security Access Control & Draft Leak Prevention', () => {
 
   describe('2. Storefront & Sitemap Blog Queries Require status=published AND isPublished=true', () => {
     it('prevents draft+isPublished=true leak in blog.ts and sitemap.ts', () => {
-      for (const file of ['src/lib/cms/blog.ts', 'src/app/sitemap.ts']) {
+      for (const file of ['src/lib/cms/blog.ts', 'src/lib/seo/public-index.ts']) {
         const src = readWorkspaceFile(file)
         assert.equal(src.includes("status: { equals: 'published' }"), true, `${file} missing status constraint`)
         assert.equal(src.includes('isPublished: { equals: true }'), true, `${file} missing isPublished constraint`)

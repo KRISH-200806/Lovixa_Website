@@ -18,6 +18,7 @@ import { buildProductPageMetadata } from '@/lib/seo-meta'
 import { buildCanonicalUrl } from '@/lib/seo-constants'
 
 export const revalidate = 300
+export const dynamicParams = true
 
 type Args = {
   params: Promise<{

@@ -212,12 +212,14 @@ describe('Step 2A Security & Access Control Hardening', () => {
       assert.match(playgroundSrc, /status:\s*404/)
     })
 
-    it('dead slug: "home" query removed from queries.ts and llms.txt uses getStorefrontHomepage()', () => {
+    it('dead slug: "home" query removed from queries.ts and llms.txt uses getPublicIndexableInventory() -> getStorefrontHomepage()', () => {
       const queriesSrc = readFileSync(path.resolve(process.cwd(), 'src/lib/cms/queries.ts'), 'utf8')
       const llmsSrc = readFileSync(path.resolve(process.cwd(), 'src/app/llms.txt/route.ts'), 'utf8')
+      const publicIndexSrc = readFileSync(path.resolve(process.cwd(), 'src/lib/seo/public-index.ts'), 'utf8')
       assert.equal(queriesSrc.includes("slug: 'home'"), false)
       assert.equal(queriesSrc.includes('getHomePageData'), false)
-      assert.match(llmsSrc, /getStorefrontHomepage/)
+      assert.match(llmsSrc, /getPublicIndexableInventory/)
+      assert.match(publicIndexSrc, /getStorefrontHomepage/)
     })
   })
 })

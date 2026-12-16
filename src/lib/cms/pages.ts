@@ -65,12 +65,12 @@ export const getPublicPageResolution = cache(async function getPublicPageResolut
         where: isDraftPreview
           ? { slug: { in: targetSlugs } }
           : {
-              and: [
-                { slug: { in: targetSlugs } },
-                { _status: { not_equals: 'draft' } },
-                { isPublished: { not_equals: false } },
-              ],
-            },
+            and: [
+              { slug: { in: targetSlugs } },
+              { _status: { not_equals: 'draft' } },
+              { isPublished: { not_equals: false } },
+            ],
+          },
         sort: '-updatedAt',
         depth: 1,
         limit: 1,
@@ -136,4 +136,33 @@ export const getPageBySlug = cache(async function getPageBySlug(
 ): Promise<PageDocument | null> {
   const res = await getPublicPageResolution(slug, options)
   return res.page
+})
+
+/**
+ * Returns slugs for custom published CMS pages (excluding reserved static/core routes)
+ * for `generateStaticParams` on `/[slug]`.
+ */
+export const getPublishedCustomPageSlugs = cache(async function getPublishedCustomPageSlugs(): Promise<
+  string[]
+> {
+  try {
+    const { isReservedPageSlug } = await import('@/lib/cms/slug')
+    const payload = await getPayloadCached()
+    const result = await payload.find({
+      collection: 'pages',
+      where: {
+        and: [{ _status: { not_equals: 'draft' } }, { isPublished: { not_equals: false } }],
+      },
+      depth: 0,
+      limit: 500,
+      draft: false,
+      select: { slug: true },
+      overrideAccess: true,
+    })
+    return (result.docs || [])
+      .map((d: any) => (typeof d?.slug === 'string' ? d.slug.trim() : ''))
+      .filter((s: string) => Boolean(s) && s !== 'home' && !isReservedPageSlug(s))
+  } catch {
+    return []
+  }
 })
