@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isAdmin, isAdminOrEditor } from '@/access/cms'
 
 export const Coupons: CollectionConfig = {
   slug: 'coupons',
@@ -7,10 +8,10 @@ export const Coupons: CollectionConfig = {
     group: 'Promotions',
   },
   access: {
-    read: () => true,
-    create: ({ req: { user } }) => Boolean(user && user.role !== 'customer'),
-    update: ({ req: { user } }) => Boolean(user && user.role !== 'customer'),
-    delete: ({ req: { user } }) => Boolean(user && user.role === 'admin'),
+    read: isAdminOrEditor,
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
   },
   fields: [
     {

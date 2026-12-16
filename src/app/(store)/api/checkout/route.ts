@@ -13,6 +13,7 @@ import {
 } from '@/lib/whatsapp/order'
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
 import { COSMETIC_PRODUCTS } from '@/lib/constants/cosmetics-catalog'
+import { evaluateCouponValidation } from '@/lib/coupons/evaluate-coupon'
 
 export async function POST(req: Request) {
   try {
@@ -212,71 +213,25 @@ export async function POST(req: Request) {
           collection: 'coupons',
           where: { code: { equals: cleanCode } },
           limit: 1,
+          depth: 0,
+          overrideAccess: true,
         })
 
-        if (coupons.docs.length > 0) {
-          matchedCouponDoc = coupons.docs[0]
-          if (matchedCouponDoc.isActive === false) {
-            return NextResponse.json({ error: 'This coupon is no longer active.' }, { status: 400 })
-          }
-          if (matchedCouponDoc.expiresAt && new Date(matchedCouponDoc.expiresAt).getTime() < Date.now()) {
-            return NextResponse.json({ error: 'This coupon has expired.' }, { status: 400 })
-          }
-          if (matchedCouponDoc.usageLimit && (matchedCouponDoc.usedCount || 0) >= matchedCouponDoc.usageLimit) {
-            return NextResponse.json(
-              { error: 'This coupon has already been redeemed and has reached its maximum usage limit.' },
-              { status: 400 }
-            )
-          }
-          if (matchedCouponDoc.minOrderAmount && calculatedSubtotal < matchedCouponDoc.minOrderAmount) {
-            return NextResponse.json(
-              { error: `Minimum order amount of ₹${matchedCouponDoc.minOrderAmount} is required for coupon ${matchedCouponDoc.code}.` },
-              { status: 400 }
-            )
-          }
-          const perUserLimit = matchedCouponDoc.perUserLimit || 1
-          const usedByList = matchedCouponDoc.usedBy || []
-          const userRedemptions = usedByList.filter((entry: any) => {
-            const entryPhone = entry.phone ? String(entry.phone).replace(/[^0-9]/g, '').slice(-10) : ''
-            const entryEmail = entry.email ? String(entry.email).trim().toLowerCase() : ''
-            return (
-              (cleanPhone && entryPhone && entryPhone === cleanPhone.slice(-10)) ||
-              (customerEmail && entryEmail && entryEmail === customerEmail.trim().toLowerCase())
-            )
-          }).length
+        const candidateDoc = coupons.docs.length > 0 ? coupons.docs[0] : null
+        const evaluation = evaluateCouponValidation({
+          couponDoc: candidateDoc,
+          rawCode: cleanCode,
+          subtotal: calculatedSubtotal,
+          phone: cleanPhone,
+          email: customerEmail,
+        })
 
-          if (userRedemptions >= perUserLimit) {
-            return NextResponse.json(
-              { error: 'You have already redeemed this coupon code on a previous order.' },
-              { status: 400 }
-            )
-          }
-
-          if (matchedCouponDoc.discountType === 'percentage') {
-            calculatedDiscountTotal = (calculatedSubtotal * matchedCouponDoc.discountValue) / 100
-            if (matchedCouponDoc.maxDiscountAmount && calculatedDiscountTotal > matchedCouponDoc.maxDiscountAmount) {
-              calculatedDiscountTotal = matchedCouponDoc.maxDiscountAmount
-            }
-          } else if (matchedCouponDoc.discountType === 'fixed_amount') {
-            calculatedDiscountTotal = Math.min(matchedCouponDoc.discountValue, calculatedSubtotal)
-          } else if (matchedCouponDoc.discountType === 'free_shipping') {
-            isFreeShippingCoupon = true
-          }
-        } else {
-          // Approved Campaign Fallbacks
-          if (cleanCode === 'LOVIXA15') {
-            calculatedDiscountTotal = Math.min((calculatedSubtotal * 15) / 100, 300)
-          } else if (cleanCode === 'WELCOME10') {
-            calculatedDiscountTotal = Math.min((calculatedSubtotal * 10) / 100, 200)
-          } else if (cleanCode === 'GLOW15') {
-            calculatedDiscountTotal = Math.min((calculatedSubtotal * 15) / 100, 300)
-          } else if (cleanCode === 'LOVIXA20') {
-            if (calculatedSubtotal >= 999) {
-              calculatedDiscountTotal = Math.min((calculatedSubtotal * 20) / 100, 500)
-            } else {
-              return NextResponse.json({ error: 'Minimum order amount of ₹999 required for coupon LOVIXA20.' }, { status: 400 })
-            }
-          }
+        if (evaluation.ok) {
+          matchedCouponDoc = candidateDoc
+          calculatedDiscountTotal = evaluation.data.discount
+          isFreeShippingCoupon = evaluation.isFreeShipping
+        } else if (evaluation.status === 400) {
+          return NextResponse.json({ error: evaluation.error }, { status: 400 })
         }
       } catch (couponErr) {
         console.warn('Coupon pre-order check notice:', couponErr)
@@ -553,6 +508,7 @@ export async function POST(req: Request) {
         await payload.update({
           collection: 'coupons',
           id: matchedCouponDoc.id,
+          overrideAccess: true,
           data: {
             usedCount: (matchedCouponDoc.usedCount || 0) + 1,
             usedBy: updatedUsedBy,
