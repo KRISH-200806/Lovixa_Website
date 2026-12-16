@@ -139,7 +139,7 @@ export function normalizeHeader(doc: any): LayoutHeaderData {
     .map((p: any) => {
       const firstGalleryImg =
         Array.isArray(p.images) && p.images[0]
-          ? getMediaUrl(p.images[0].image) || p.images[0].url
+          ? getMediaUrl(p.images[0].image, 'thumbnail') || p.images[0].url
           : undefined
       const catName =
         Array.isArray(p.categories) && p.categories[0] && typeof p.categories[0] === 'object'
@@ -244,7 +244,7 @@ export function normalizeFooter(doc: any): LayoutFooterData {
           }))
       : DEFAULT_FOOTER.policyLinks
 
-  const uploadedLogoUrl = typeof doc.logo === 'object' && doc.logo !== null ? getMediaUrl(doc.logo) : ''
+  const uploadedLogoUrl = typeof doc.logo === 'object' && doc.logo !== null ? getMediaUrl(doc.logo, 'thumbnail') : ''
 
   return {
     logoUrl: uploadedLogoUrl || safeHref(doc.logoUrl, DEFAULT_FOOTER.logoUrl),

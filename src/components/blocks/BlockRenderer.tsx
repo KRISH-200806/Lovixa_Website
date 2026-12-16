@@ -16,6 +16,7 @@ import {
   QuickSummarySection,
   StructuredListSection,
 } from '@/components/aeo/AeoSections'
+import { getMediaUrl } from '@/utils/getMediaUrl'
 import { hasRichTextContent, type PageBlockData, type PageDocument } from '@/lib/cms/pages-utils'
 import { isValidCmsHref } from '@/lib/cms/validate-link'
 
@@ -27,15 +28,15 @@ const ICON_MAP = {
   award: Award,
 } as const
 
-function resolveMediaSrc(upload: unknown, fallbackUrl: unknown, defaultUrl: string): string {
-  if (
-    upload &&
-    typeof upload === 'object' &&
-    'url' in upload &&
-    typeof (upload as { url?: unknown }).url === 'string' &&
-    (upload as { url: string }).url.trim()
-  ) {
-    return (upload as { url: string }).url.trim()
+function resolveMediaSrc(
+  upload: unknown,
+  fallbackUrl: unknown,
+  defaultUrl: string,
+  preferredSize?: 'thumbnail' | 'card' | 'hero',
+): string {
+  const sized = getMediaUrl(upload as Parameters<typeof getMediaUrl>[0], preferredSize)
+  if (sized) {
+    return sized
   }
   if (typeof fallbackUrl === 'string' && isValidCmsHref(fallbackUrl)) {
     return fallbackUrl.trim()
@@ -77,7 +78,7 @@ function renderSingleBlock(block: PageBlockData, idx: number, pageTitle?: string
             { label: breadcrumbLabel },
           ]
         : [{ label: breadcrumbLabel }]
-      const imageSrc = resolveMediaSrc(block.image, block.imageUrl, '/images/lovixa-story.jpg')
+      const imageSrc = resolveMediaSrc(block.image, block.imageUrl, '/images/lovixa-story.jpg', 'hero')
       const imageAlt = asString(block.imageAlt) || title
       const primaryBtnText = asString(block.primaryButtonText)
       const secondaryBtnText = asString(block.secondaryButtonText)
@@ -200,7 +201,7 @@ function renderSingleBlock(block: PageBlockData, idx: number, pageTitle?: string
     }
 
     case 'splitStory': {
-      const storyImg = resolveMediaSrc(block.image, block.imageUrl, '/images/about-follower.webp')
+      const storyImg = resolveMediaSrc(block.image, block.imageUrl, '/images/about-follower.webp', 'card')
       const imageAlt = asString(block.imageAlt) || asString(block.heading) || 'LOVIXA Lifestyle & Self-Care'
       const imageRight = block.imagePosition === 'right'
       const paragraphs = Array.isArray(block.paragraphs) ? block.paragraphs : []
@@ -613,7 +614,7 @@ function renderSingleBlock(block: PageBlockData, idx: number, pageTitle?: string
     }
 
     case 'showcaseBanner': {
-      const showcaseImg = resolveMediaSrc(block.image, block.imageUrl, '/images/about-all-products.webp')
+      const showcaseImg = resolveMediaSrc(block.image, block.imageUrl, '/images/about-all-products.webp', 'hero')
       const imageAlt = asString(block.imageAlt) || 'LOVIXA Botanical Formulations Showcase'
       const heading = asString(block.heading)
       const subheading = asString(block.subheading)

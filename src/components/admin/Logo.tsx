@@ -4,7 +4,7 @@ export const Logo: React.FC = () => {
   return (
     <div style={{ display: 'flex', alignItems: 'center', padding: '6px 0' }}>
       <img
-        src="/images/lovixa-logo.png"
+        src="/images/lovixa-logo.webp"
         alt="LOVIXA COSMETIC"
         style={{
           maxHeight: '42px',

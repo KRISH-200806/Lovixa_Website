@@ -1,5 +1,8 @@
 node_modules
 
+# Archived unoptimized source assets (never bundled)
+/assets-source/
+
 # next.js
 .next/
 out/

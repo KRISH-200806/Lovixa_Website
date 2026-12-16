@@ -6,6 +6,7 @@ import {
   getR2DiagnosticInfo,
 } from '../src/lib/storage/r2-config'
 import { Media } from '../src/collections/Media'
+import { getMediaUrl } from '../src/utils/getMediaUrl'
 
 describe('Cloudflare R2 Media Storage Suite', () => {
   const originalEnv = { ...process.env }
@@ -168,6 +169,42 @@ describe('Cloudflare R2 Media Storage Suite', () => {
       assert.equal(Media.access.delete(mockAdminReq), true)
       assert.equal(Media.access.delete(mockCustomerReq), false)
       assert.equal(Media.access.delete(mockAnonymousReq), false)
+    })
+
+    it('configures WebP formatOptions across thumbnail, card, and hero imageSizes', () => {
+      assert.ok(typeof Media.upload === 'object' && Array.isArray(Media.upload.imageSizes))
+      const byName = new Map(Media.upload.imageSizes.map((s) => [s.name, s]))
+      for (const sizeName of ['thumbnail', 'card', 'hero']) {
+        const spec = byName.get(sizeName)
+        assert.ok(spec, `Missing ${sizeName} imageSize`)
+        assert.equal(spec.formatOptions?.format, 'webp')
+      }
+    })
+
+    it('uses R2_PUBLIC_URL when configured and /media proxy otherwise, honoring preferredSize', () => {
+      const sampleDoc = {
+        filename: 'duo.png',
+        url: '/media/duo.png',
+        sizes: {
+          card: {
+            filename: 'duo-768x768.webp',
+            url: '/media/duo-768x768.webp',
+          },
+        },
+      }
+      delete process.env.R2_PUBLIC_URL
+      delete process.env.S3_PUBLIC_URL
+      assert.equal(getMediaUrl(sampleDoc, 'card'), '/media/duo-768x768.webp')
+
+      process.env.R2_PUBLIC_URL = 'https://media.lovixacosmetic.com'
+      assert.equal(
+        getMediaUrl(sampleDoc, 'card'),
+        'https://media.lovixacosmetic.com/duo-768x768.webp',
+      )
+      assert.equal(
+        getMediaUrl(sampleDoc),
+        'https://media.lovixacosmetic.com/duo.png',
+      )
     })
   })
 })

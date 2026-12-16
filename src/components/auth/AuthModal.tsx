@@ -311,7 +311,7 @@ export function AuthModal() {
         <div className="pt-8 pb-5 px-6 text-center border-b border-stone-100 bg-[#FCF9FA]">
           <div className="flex justify-center mb-2">
             <Image
-              src="/images/lovixa-logo.png"
+              src="/images/lovixa-logo.webp"
               alt="LOVIXA COSMETIC"
               width={130}
               height={38}

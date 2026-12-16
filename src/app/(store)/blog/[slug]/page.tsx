@@ -20,6 +20,7 @@ import { BlogShareButtons } from '@/components/blog/BlogShareButtons'
 import { LastUpdatedStamp } from '@/components/common/LastUpdatedStamp'
 import { JsonLd } from '@/lib/seo/jsonld'
 import { buildPageMetadata } from '@/lib/seo-meta'
+import { getMediaUrl } from '@/utils/getMediaUrl'
 import { DEFAULT_LOGO_PATH, buildCanonicalUrl } from '@/lib/seo-constants'
 import {
   generateBlogPostingJsonLd,
@@ -117,7 +118,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
   const postCta = resolveBlogPostCta(post.ctaOverride, blogSettings.postCta)
 
   const coverImage =
-    (typeof post.featuredImage === 'object' && post.featuredImage?.url) ||
+    getMediaUrl(post.featuredImage, 'card') ||
     post.featuredImageUrl ||
     '/images/lovixa-hero.jpg'
 

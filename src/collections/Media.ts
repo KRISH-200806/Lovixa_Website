@@ -111,9 +111,26 @@ export const Media: CollectionConfig = {
   upload: {
     staticDir: 'media',
     imageSizes: [
-      { name: 'thumbnail', width: 400, height: 400, position: 'centre' },
-      { name: 'card', width: 768, height: 768, position: 'centre' },
-      { name: 'hero', width: 1920, height: 1080, position: 'centre' },
+      {
+        name: 'thumbnail',
+        width: 400,
+        height: 400,
+        position: 'centre',
+        formatOptions: { format: 'webp', options: { quality: 82 } },
+      },
+      {
+        name: 'card',
+        width: 768,
+        height: 768,
+        position: 'centre',
+        formatOptions: { format: 'webp', options: { quality: 82 } },
+      },
+      {
+        name: 'hero',
+        width: 1920,
+        withoutEnlargement: true,
+        formatOptions: { format: 'webp', options: { quality: 85 } },
+      },
     ],
     adminThumbnail: ({ doc }) =>
       (doc?.sizes as any)?.thumbnail?.url ||

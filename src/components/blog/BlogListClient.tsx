@@ -153,7 +153,8 @@ export function BlogListClient({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {filteredPosts.map((post) => {
               const imageSrc =
-                (typeof post.featuredImage === 'object' && post.featuredImage?.url) ||
+                (typeof post.featuredImage === 'object' &&
+                  (post.featuredImage?.sizes?.card?.url || post.featuredImage?.url)) ||
                 post.featuredImageUrl ||
                 '/images/lovixa-hero.jpg'
               const formattedDate = post.publishedAt

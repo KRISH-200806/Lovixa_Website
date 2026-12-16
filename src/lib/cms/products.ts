@@ -489,7 +489,7 @@ function mapProductDocToSummary(
       : undefined
 
   const primaryImage =
-    (doc.images && doc.images.length > 0 ? extractMediaUrl(doc.images[0].image) : undefined) ||
+    (doc.images && doc.images.length > 0 ? extractMediaUrl(doc.images[0].image, 'card') : undefined) ||
     DEFAULT_PRODUCT_IMAGES[doc.slug] ||
     '/images/lovixa-hero-banner-products.jpg'
 
@@ -640,7 +640,7 @@ export const getStorefrontProductBySlug = cache(async function getStorefrontProd
         const rawImages: Array<{ url: string; alt?: string }> = Array.isArray(doc.images)
           ? doc.images
               .map((item: any) => {
-                const url = extractMediaUrl(item.image)
+                const url = extractMediaUrl(item.image, 'card')
                 if (!url) return null
                 return {
                   url,
@@ -706,7 +706,7 @@ export const getStorefrontProductBySlug = cache(async function getStorefrontProd
                 slug: r.slug,
                 price: typeof r.basePrice === 'number' ? r.basePrice : 0,
                 compareAtPrice: r.compareAtPrice,
-                image: extractMediaUrl(r.images?.[0]?.image) || defaultGalleryMap[r.slug]?.[0]?.url,
+                image: extractMediaUrl(r.images?.[0]?.image, 'card') || defaultGalleryMap[r.slug]?.[0]?.url,
                 rating: 0,
                 reviewCount: 0,
               }))
@@ -839,7 +839,7 @@ export const getStorefrontCategories = cache(async function getStorefrontCategor
           slug: doc.slug,
           description: doc.description,
           badge: doc.badge,
-          image: extractMediaUrl(doc.image),
+          image: extractMediaUrl(doc.image, 'card'),
           updatedAt: doc.updatedAt,
           attributes: doc.attributes,
           seo: {
@@ -919,7 +919,7 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
           ctaLink: s.ctaLink || '/products',
           secondaryCtaText: s.secondaryCtaText || 'OUR BOTANICAL PHILOSOPHY',
           secondaryCtaLink: s.secondaryCtaLink || '/about',
-          image: extractMediaUrl(s.image) || s.imageUrl || '/images/lovixa-hero-banner-products.jpg',
+          image: extractMediaUrl(s.image, 'hero') || s.imageUrl || '/images/lovixa-hero-banner-products.jpg',
           imageUrl: s.imageUrl || '/images/lovixa-hero-banner-products.jpg',
         }))
       : [
@@ -1062,12 +1062,12 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
             id: c.concernId || c.id || 'concern',
             title: c.title,
             subtitle: c.subtitle || '2 products • Full Duo Routine',
-            image: extractMediaUrl(c.image) || c.imageUrl || '/images/concern-hairfall.jpg',
+            image: extractMediaUrl(c.image, 'thumbnail') || c.imageUrl || '/images/concern-hairfall.jpg',
             routineTitle: c.routineTitle || `${c.title} Routine`,
             routineDesc: c.routineDesc || 'Customized botanical routine for optimal scalp and strand wellness.',
             steps: Array.isArray(c.steps) ? c.steps.map((st: any) => (typeof st === 'string' ? st : st.stepText)) : [],
             productTitle: c.productTitle || 'LOVIXA Hair Care Duo (Shampoo + Oil)',
-            productImage: extractMediaUrl(c.productImage) || c.productImageUrl || '/images/lovixa-duo.jpg',
+            productImage: extractMediaUrl(c.productImage, 'thumbnail') || c.productImageUrl || '/images/lovixa-duo.jpg',
             price: typeof c.price === 'number' && c.price >= 100 ? c.price : 549,
             compareAtPrice: typeof c.compareAtPrice === 'number' && c.compareAtPrice >= 100 ? c.compareAtPrice : 699,
             slug: c.slug || 'lovixa-hair-care-duo',
@@ -1178,7 +1178,7 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
     discountTag: globalDoc?.promoBanner?.discountTag || 'Save 21%',
     ctaText: globalDoc?.promoBanner?.ctaText || 'ADD COMPLETE DUO TO BAG',
     ctaLink: globalDoc?.promoBanner?.ctaLink || '/products/lovixa-hair-care-duo',
-    image: extractMediaUrl(globalDoc?.promoBanner?.image) || globalDoc?.promoBanner?.imageUrl || '/images/lovixa-duo.jpg',
+    image: extractMediaUrl(globalDoc?.promoBanner?.image, 'card') || globalDoc?.promoBanner?.imageUrl || '/images/lovixa-duo.jpg',
     shippingText:
       globalDoc?.promoBanner?.shippingText ||
       globalDoc?.promoBanner?.freeShippingText ||
@@ -1208,9 +1208,9 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
             customerName: r.customerName,
             views: r.views || '',
             reelUrl: r.reelUrl || undefined,
-            videoThumbnail: extractMediaUrl(r.thumbnail) || r.thumbnailUrl || '/images/reel-1.jpg',
+            videoThumbnail: extractMediaUrl(r.thumbnail, 'card') || r.thumbnailUrl || '/images/reel-1.jpg',
             productTitle: r.productTitle,
-            productImage: extractMediaUrl(r.productImage) || r.productImageUrl || '/images/lovixa-shampoo.jpg',
+            productImage: extractMediaUrl(r.productImage, 'thumbnail') || r.productImageUrl || '/images/lovixa-shampoo.jpg',
             productSlug: r.productSlug || 'lovixa-shampoo',
             price: typeof r.price === 'number' ? r.price : 399,
             compareAtPrice: typeof r.compareAtPrice === 'number' ? r.compareAtPrice : 699,
@@ -1233,7 +1233,7 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
             tag: cleanTitle(c.tag, ['BEYOND ONE OPTION!'], 'LOVIXA ESSENTIAL'),
             title: c.title,
             subtitle: c.subtitle,
-            image: extractMediaUrl(c.image) || c.imageUrl || '/images/lovixa-hero-banner-products.jpg',
+            image: extractMediaUrl(c.image, 'card') || c.imageUrl || '/images/lovixa-hero-banner-products.jpg',
             href: c.href || '/products',
           }))
         : [
@@ -1384,7 +1384,7 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
     galleryImages:
       globalDoc?.community?.galleryImages && Array.isArray(globalDoc.community.galleryImages) && globalDoc.community.galleryImages.length > 0
         ? globalDoc.community.galleryImages.map((g: any) => ({
-            image: extractMediaUrl(g.image) || g.imageUrl || '/images/lovixa-insta-1.jpg',
+            image: extractMediaUrl(g.image, 'card') || g.imageUrl || '/images/lovixa-insta-1.jpg',
             caption: g.caption || '@lovixa_cosmetic ritual',
             postUrl: g.postUrl || defaultIgProfile,
           }))
@@ -1519,7 +1519,7 @@ export const getStorefrontPage = cache(async function getStorefrontPage(slug: st
           slug: doc.slug,
           badge: doc.badge,
           subtitle: doc.subtitle,
-          headerImage: extractMediaUrl(doc.headerImage),
+          headerImage: extractMediaUrl(doc.headerImage, 'hero'),
           content: doc.content,
           seo: doc.seo,
         }
