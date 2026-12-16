@@ -26,7 +26,7 @@ export async function getStoreSettings() {
     async () => {
       try {
         const payload = await getPayloadCached()
-        return await payload.findGlobal({ slug: 'store-settings' })
+        return await payload.findGlobal({ slug: 'store-settings', depth: 1 })
       } catch (err) {
         return null
       }

@@ -575,6 +575,24 @@ export const getStorefrontProducts = cache(async function getStorefrontProducts(
         where,
         depth: 1,
         limit: options?.limit || 50,
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          sku: true,
+          basePrice: true,
+          compareAtPrice: true,
+          images: true,
+          brand: true,
+          tags: true,
+          categories: true,
+          shortDescription: true,
+          stock: true,
+          isPublished: true,
+          size: true,
+          categoryAttributes: true,
+          updatedAt: true,
+        },
         overrideAccess: true,
       })
 
@@ -605,6 +623,77 @@ export const getStorefrontProducts = cache(async function getStorefrontProducts(
       filtered = filtered.slice(0, options.limit)
     }
     return filtered
+  })
+})
+
+/**
+ * Slim header/search catalog query avoiding heavy product descriptions & reviews joins.
+ */
+export const getStorefrontSearchCatalog = cache(async function getStorefrontSearchCatalog(): Promise<
+  Array<{ id: string; title: string; slug: string; price: number; category: string; image: string }>
+> {
+  return withCmsCache('products_search_catalog', async () => {
+    try {
+      const payload = await getPayloadCached()
+      const result = await payload.find({
+        collection: 'products',
+        where: { isPublished: { equals: true } },
+        depth: 1,
+        limit: 50,
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          basePrice: true,
+          categories: true,
+          images: true,
+          isPublished: true,
+        },
+        overrideAccess: true,
+      })
+
+      if (result.docs && result.docs.length > 0) {
+        return result.docs.map((doc: any) => {
+          const categoryNames = Array.isArray(doc.categories)
+            ? doc.categories
+                .map((c: any) => (typeof c === 'object' && c !== null ? c.slug || c.name : String(c)))
+                .filter(Boolean)
+            : []
+          const image =
+            (doc.images && doc.images.length > 0
+              ? extractMediaUrl(doc.images[0].image, 'thumbnail')
+              : undefined) ||
+            DEFAULT_PRODUCT_IMAGES[doc.slug] ||
+            '/images/lovixa-duo.jpg'
+
+          return {
+            id: String(doc.id),
+            title: doc.title || 'Untitled Product',
+            slug: doc.slug || String(doc.id),
+            price: typeof doc.basePrice === 'number' ? doc.basePrice : 0,
+            category: categoryNames[0] || 'Hair Care',
+            image,
+          }
+        })
+      }
+
+      const totalInDb = await payload.count({ collection: 'products', overrideAccess: true })
+      if (totalInDb.totalDocs > 0) {
+        return []
+      }
+    } catch (error) {
+      console.error('Error fetching header search catalog from Payload:', error)
+    }
+
+    const { COSMETIC_PRODUCTS } = await import('@/lib/constants/cosmetics-catalog')
+    return COSMETIC_PRODUCTS.map((p) => ({
+      id: p.id,
+      title: p.title,
+      slug: p.slug,
+      price: p.price,
+      category: p.category || 'Hair Care',
+      image: p.image || '/images/lovixa-duo.jpg',
+    }))
   })
 })
 
@@ -825,7 +914,7 @@ export const getStorefrontCategories = cache(async function getStorefrontCategor
       const payload = await getPayloadCached()
       const result = await payload.find({
         collection: 'categories',
-        depth: 2,
+        depth: 1,
         limit: 100,
         overrideAccess: true,
       })

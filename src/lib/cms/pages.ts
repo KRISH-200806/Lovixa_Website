@@ -145,24 +145,30 @@ export const getPageBySlug = cache(async function getPageBySlug(
 export const getPublishedCustomPageSlugs = cache(async function getPublishedCustomPageSlugs(): Promise<
   string[]
 > {
-  try {
-    const { isReservedPageSlug } = await import('@/lib/cms/slug')
-    const payload = await getPayloadCached()
-    const result = await payload.find({
-      collection: 'pages',
-      where: {
-        and: [{ _status: { not_equals: 'draft' } }, { isPublished: { not_equals: false } }],
-      },
-      depth: 0,
-      limit: 500,
-      draft: false,
-      select: { slug: true },
-      overrideAccess: true,
-    })
-    return (result.docs || [])
-      .map((d: any) => (typeof d?.slug === 'string' ? d.slug.trim() : ''))
-      .filter((s: string) => Boolean(s) && s !== 'home' && !isReservedPageSlug(s))
-  } catch {
-    return []
-  }
+  return unstable_cache(
+    async () => {
+      try {
+        const { isReservedPageSlug } = await import('@/lib/cms/slug')
+        const payload = await getPayloadCached()
+        const result = await payload.find({
+          collection: 'pages',
+          where: {
+            and: [{ _status: { not_equals: 'draft' } }, { isPublished: { not_equals: false } }],
+          },
+          depth: 0,
+          limit: 500,
+          draft: false,
+          select: { slug: true },
+          overrideAccess: true,
+        })
+        return (result.docs || [])
+          .map((d: any) => (typeof d?.slug === 'string' ? d.slug.trim() : ''))
+          .filter((s: string) => Boolean(s) && s !== 'home' && !isReservedPageSlug(s))
+      } catch {
+        return []
+      }
+    },
+    ['cms-custom-page-slugs'],
+    { tags: ['pages'], revalidate: 300 },
+  )()
 })

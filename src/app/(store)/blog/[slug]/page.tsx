@@ -381,7 +381,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                 {relatedPosts.map((rel) => {
                   const relImage =
-                    (typeof rel.featuredImage === 'object' && rel.featuredImage?.url) ||
+                    getMediaUrl(rel.featuredImage, 'card') ||
                     rel.featuredImageUrl ||
                     '/images/lovixa-hero.jpg'
 

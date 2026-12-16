@@ -174,7 +174,10 @@ export function StoreSettingsProvider({
   setGlobalCurrency(currentCurrency.symbol, currentCurrency.code, currentCurrency.exchangeRate)
 
   useEffect(() => {
-    // Fetch live settings from Payload CMS Admin to ensure real-time synchronization
+    // Server-supplied initialSettings are already cache-tagged via store-settings;
+    // avoid a redundant client API fetch on every page load unless missing.
+    if (initialSettings) return
+
     fetch('/api/globals/store-settings')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
@@ -223,7 +226,7 @@ export function StoreSettingsProvider({
         }
       })
       .catch((err) => console.warn('Could not sync store settings:', err))
-  }, [baseCode])
+  }, [baseCode, initialSettings])
 
   const changeCurrency = useCallback(
     (code: string) => {

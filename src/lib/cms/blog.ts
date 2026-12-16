@@ -115,6 +115,23 @@ export async function getBlogPosts(options: BlogFilterOptions = {}): Promise<Pag
           page,
           limit,
           sort: '-publishedAt',
+          select: {
+            id: true,
+            slug: true,
+            title: true,
+            category: true,
+            tags: true,
+            excerpt: true,
+            featuredImage: true,
+            featuredImageUrl: true,
+            featuredImageAlt: true,
+            publishedAt: true,
+            updatedAt: true,
+            readTime: true,
+            author: true,
+            status: true,
+            isPublished: true,
+          },
         })
 
         return {

@@ -9,14 +9,13 @@ import { StoreSettingsProvider, type StoreSettingsData } from '@/components/prov
 import { LayoutChromeProvider } from '@/components/providers/LayoutChromeProvider'
 import { AuthProvider } from '@/components/providers/AuthProvider'
 import { WhatsAppButton } from '@/components/ui/WhatsAppButton'
-import { getStorefrontProducts, getStorefrontSEOSettings } from '@/lib/cms/products'
+import { getStorefrontSearchCatalog, getStorefrontSEOSettings } from '@/lib/cms/products'
 import { getStoreSettings } from '@/lib/cms/queries'
 import {
   getAnnouncementBarData,
   getFooterData,
   getHeaderData,
   getUiCopyData,
-  type LayoutSearchProduct,
 } from '@/lib/cms/layout'
 import {
   DEFAULT_HOME_TITLE,
@@ -75,7 +74,7 @@ export default async function StoreLayout({
 }: {
   children: React.ReactNode
 }) {
-  const [seo, storeSettings, announcementBar, headerData, footerData, uiCopyData, catalogProducts] =
+  const [seo, storeSettings, announcementBar, headerData, footerData, uiCopyData, searchCatalog] =
     await Promise.all([
       getStorefrontSEOSettings(),
       getStoreSettings(),
@@ -83,17 +82,8 @@ export default async function StoreLayout({
       getHeaderData(),
       getFooterData(),
       getUiCopyData(),
-      getStorefrontProducts({ limit: 50 }),
+      getStorefrontSearchCatalog(),
     ])
-
-  const searchCatalog: LayoutSearchProduct[] = catalogProducts.map((p) => ({
-    id: p.id,
-    title: p.title,
-    slug: p.slug,
-    price: p.price,
-    category: p.category || 'Hair Care',
-    image: p.image || '/images/lovixa-duo.jpg',
-  }))
 
   return (
     <html lang="en" className={outfit.variable} suppressHydrationWarning>
