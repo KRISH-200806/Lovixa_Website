@@ -95,6 +95,7 @@ export function ContactFormClient({
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const [showInteractiveMap, setShowInteractiveMap] = useState(false)
 
   const info = page?.contactInfo
 
@@ -466,18 +467,58 @@ export function ContactFormClient({
                 )}
               </div>
 
-              <div className="w-full h-72 sm:h-96 rounded-2xl overflow-hidden border border-[#E8C4D4]/60 relative">
-                <iframe
-                  title="LOVIXA Store Location Map"
-                  src={mapEmbedUrl}
-                  width="100%"
-                  height="100%"
-                  style={{ border: 0 }}
-                  allowFullScreen={false}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  className="w-full h-full"
-                />
+              <div className="w-full h-72 sm:h-96 rounded-2xl overflow-hidden border border-[#E8C4D4]/60 relative bg-[#FBF6F8]">
+                {showInteractiveMap ? (
+                  <iframe
+                    title="LOVIXA Store Location Map"
+                    src={mapEmbedUrl}
+                    width="100%"
+                    height="100%"
+                    style={{ border: 0 }}
+                    allowFullScreen={false}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    className="w-full h-full"
+                  />
+                ) : (
+                  <div
+                    className="w-full h-full flex flex-col items-center justify-center text-center px-6 py-8 relative"
+                    style={{
+                      backgroundImage:
+                        'radial-gradient(circle at 20% 20%, rgba(107, 45, 92, 0.08) 0%, transparent 55%), linear-gradient(to right, rgba(232, 196, 212, 0.25) 1px, transparent 1px), linear-gradient(to bottom, rgba(232, 196, 212, 0.25) 1px, transparent 1px)',
+                      backgroundSize: '100% 100%, 36px 36px, 36px 36px',
+                    }}
+                  >
+                    <div className="w-12 h-12 rounded-2xl bg-[#6B2D5C] text-white flex items-center justify-center shadow-sm mb-3">
+                      <MapPin className="w-5 h-5" />
+                    </div>
+                    <p className="font-serif text-lg sm:text-xl font-bold text-[#2B1822]">
+                      {mapHeading}
+                    </p>
+                    <p className="text-xs sm:text-sm text-[#2B1822]/80 font-sans mt-1.5 max-w-md leading-relaxed">
+                      {address}
+                    </p>
+                    <div className="flex flex-wrap items-center justify-center gap-3 mt-5">
+                      <button
+                        type="button"
+                        onClick={() => setShowInteractiveMap(true)}
+                        className="px-5 py-2.5 rounded-full bg-[#6B2D5C] hover:bg-[#562349] text-white text-xs font-bold tracking-wide transition-all shadow-xs cursor-pointer font-sans"
+                      >
+                        Load Interactive Map
+                      </button>
+                      {mapShareLink && (
+                        <a
+                          href={mapShareLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-5 py-2.5 rounded-full bg-white hover:bg-[#FAF3F6] text-[#6B2D5C] border border-[#E8C4D4] text-xs font-bold tracking-wide transition-all font-sans"
+                        >
+                          Open in Google Maps
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
