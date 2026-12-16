@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { getBlogPosts } from '@/lib/cms/blog'
 import { getStorefrontSEOSettings } from '@/lib/cms/products'
@@ -5,6 +6,7 @@ import { getPageBySlug } from '@/lib/cms/pages'
 import { getBlogSettingsData } from '@/lib/cms/layout'
 import { BLOG_ARCHIVE_DEFAULTS, resolveArchivePageData } from '@/lib/cms/archive-cms'
 import { BlogListClient } from '@/components/blog/BlogListClient'
+import { BlogListSkeleton } from '@/components/skeletons/StoreSkeletons'
 import { LastUpdatedStamp } from '@/components/common/LastUpdatedStamp'
 import { JsonLd } from '@/lib/seo/jsonld'
 import { buildPageMetadata } from '@/lib/seo-meta'
@@ -64,11 +66,13 @@ export default async function BlogIndexPage() {
   return (
     <>
       <JsonLd data={[collectionJsonLd, breadcrumbsJsonLd]} />
-      <BlogListClient
-        initialPosts={result.docs}
-        banner={resolved.banner}
-        blogSettings={blogSettings}
-      />
+      <Suspense fallback={<BlogListSkeleton />}>
+        <BlogListClient
+          initialPosts={result.docs}
+          banner={resolved.banner}
+          blogSettings={blogSettings}
+        />
+      </Suspense>
       {blogPage?.updatedAt && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 bg-[#FBF6F8]">
           <LastUpdatedStamp date={blogPage.updatedAt} />

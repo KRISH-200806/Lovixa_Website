@@ -1,7 +1,9 @@
+import { Suspense } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { BlockRenderer } from '@/components/blocks/BlockRenderer'
 import { LastUpdatedStamp } from '@/components/common/LastUpdatedStamp'
+import { EditorialPageSkeleton } from '@/components/skeletons/StoreSkeletons'
 
 const LivePreviewBlocks = dynamic(() =>
   import('@/components/blocks/LivePreviewBlocks').then((m) => m.LivePreviewBlocks),
@@ -48,11 +50,13 @@ export function CmsPageShell({
           </Link>
         </div>
       )}
-      {isDraftPreview ? (
-        <LivePreviewBlocks initialBlocks={blocks} pageTitle={pageTitle} />
-      ) : (
-        <BlockRenderer blocks={blocks} pageTitle={pageTitle} />
-      )}
+      <Suspense fallback={<EditorialPageSkeleton />}>
+        {isDraftPreview ? (
+          <LivePreviewBlocks initialBlocks={blocks} pageTitle={pageTitle} />
+        ) : (
+          <BlockRenderer blocks={blocks} pageTitle={pageTitle} />
+        )}
+      </Suspense>
       {showLastUpdated && updatedAt && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
           <LastUpdatedStamp date={updatedAt} />

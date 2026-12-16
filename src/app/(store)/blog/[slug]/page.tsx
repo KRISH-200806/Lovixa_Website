@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -87,6 +88,57 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   })
 }
 
+async function RelatedArticlesSection({ slug, category }: { slug: string; category?: string }) {
+  const relatedPosts = await getRelatedBlogPosts(slug, category, 3)
+  if (!relatedPosts || relatedPosts.length === 0) return null
+
+  return (
+    <section className="space-y-6 pt-6 border-t border-[#E8C4D4]/60">
+      <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#2B1822]">
+        Related Hair Wellness Articles
+      </h2>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        {relatedPosts.map((rel) => {
+          const relImage =
+            getMediaUrl(rel.featuredImage, 'card') ||
+            rel.featuredImageUrl ||
+            '/images/lovixa-hero.jpg'
+
+          return (
+            <Link
+              key={rel.id}
+              href={`/blog/${rel.slug}`}
+              className="bg-white rounded-2xl border border-[#E8C4D4]/60 overflow-hidden shadow-2xs hover:shadow-md transition-all group flex flex-col"
+            >
+              <div className="relative aspect-square overflow-hidden bg-[#FBF6F8]">
+                <Image
+                  src={relImage}
+                  alt={rel.featuredImageAlt || rel.title}
+                  fill
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                />
+              </div>
+              <div className="p-4 flex-1 flex flex-col justify-between space-y-2">
+                <span className="text-[10px] font-bold text-[#6B2D5C] uppercase tracking-wider">
+                  {rel.category}
+                </span>
+                <h3 className="text-sm font-bold font-serif text-[#2B1822] line-clamp-2 group-hover:text-[#6B2D5C] transition-colors">
+                  {rel.title}
+                </h3>
+                <span className="text-[11px] font-bold text-[#6B2D5C] flex items-center gap-1 pt-2">
+                  <span>Read More</span>
+                  <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                </span>
+              </div>
+            </Link>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
 export default async function BlogPostDetailPage({ params }: BlogPostPageProps) {
   const { slug } = await params
   const [post, seoSettings] = await Promise.all([
@@ -98,8 +150,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
     notFound()
   }
 
-  const [relatedPosts, featuredProducts, blogSettings, storeSettings] = await Promise.all([
-    getRelatedBlogPosts(slug, post.category, 3),
+  const [featuredProducts, blogSettings, storeSettings] = await Promise.all([
     getStorefrontProducts({ limit: 3 }),
     getBlogSettingsData(),
     getStoreSettings(),
@@ -372,52 +423,21 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
             <BlogShareButtons url={articleUrl} title={post.title} />
           </div>
 
-          {/* Related Articles */}
-          {relatedPosts.length > 0 && (
-            <section className="space-y-6 pt-6 border-t border-[#E8C4D4]/60">
-              <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#2B1822]">
-                Related Hair Wellness Articles
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                {relatedPosts.map((rel) => {
-                  const relImage =
-                    getMediaUrl(rel.featuredImage, 'card') ||
-                    rel.featuredImageUrl ||
-                    '/images/lovixa-hero.jpg'
-
-                  return (
-                    <Link
-                      key={rel.id}
-                      href={`/blog/${rel.slug}`}
-                      className="bg-white rounded-2xl border border-[#E8C4D4]/60 overflow-hidden shadow-2xs hover:shadow-md transition-all group flex flex-col"
-                    >
-                      <div className="relative aspect-square overflow-hidden bg-[#FBF6F8]">
-                        <Image
-                          src={relImage}
-                          alt={rel.featuredImageAlt || rel.title}
-                          fill
-                          className="object-cover group-hover:scale-105 transition-transform duration-500"
-                          sizes="(max-width: 768px) 100vw, 33vw"
-                        />
-                      </div>
-                      <div className="p-4 flex-1 flex flex-col justify-between space-y-2">
-                        <span className="text-[10px] font-bold text-[#6B2D5C] uppercase tracking-wider">
-                          {rel.category}
-                        </span>
-                        <h3 className="text-sm font-bold font-serif text-[#2B1822] line-clamp-2 group-hover:text-[#6B2D5C] transition-colors">
-                          {rel.title}
-                        </h3>
-                        <span className="text-[11px] font-bold text-[#6B2D5C] flex items-center gap-1 pt-2">
-                          <span>Read More</span>
-                          <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
-                        </span>
-                      </div>
-                    </Link>
-                  )
-                })}
+          {/* Related Articles (streamed below primary article & 404 boundary) */}
+          <Suspense
+            fallback={
+              <div
+                aria-hidden="true"
+                className="pt-6 border-t border-[#E8C4D4]/60 min-h-[320px] grid grid-cols-1 sm:grid-cols-3 gap-6"
+              >
+                <div className="rounded-2xl bg-[#FAF3F6] animate-pulse aspect-square" />
+                <div className="rounded-2xl bg-[#FAF3F6] animate-pulse aspect-square hidden sm:block" />
+                <div className="rounded-2xl bg-[#FAF3F6] animate-pulse aspect-square hidden sm:block" />
               </div>
-            </section>
-          )}
+            }
+          >
+            <RelatedArticlesSection slug={slug} category={post.category} />
+          </Suspense>
         </div>
       </article>
     </>
