@@ -45,6 +45,7 @@ import { AnnouncementBar } from './globals/AnnouncementBar'
 import { UiCopy } from './globals/UiCopy'
 import { BlogSettings } from './globals/BlogSettings'
 import { getR2Config, buildR2PublicUrl } from './lib/storage/r2-config'
+import { validateEnv } from './lib/env'
 import {
   fitSeoDescription,
   fitSeoTitle,
@@ -60,6 +61,11 @@ const r2 = getR2Config()
 
 // Detect if database is MongoDB (either by MONGODB_URI or mongodb:// in DATABASE_URL)
 const mongoUri = process.env.MONGODB_URI || (process.env.DATABASE_URL?.startsWith('mongodb') ? process.env.DATABASE_URL : null)
+
+// Fail fast on missing/placeholder secrets or DB URL in production runtime/builds
+if (process.env.NODE_ENV === 'production') {
+  validateEnv(mongoUri ? 'mongodb' : 'postgres')
+}
 
 export default buildConfig({
   admin: {
@@ -128,21 +134,28 @@ export default buildConfig({
     disable: true,
     disablePlaygroundInProduction: true,
   },
-  secret: process.env.PAYLOAD_SECRET || 'fallback-secret-for-development-only-replace-in-prod',
+  secret:
+    process.env.PAYLOAD_SECRET ||
+    (() => {
+      if (process.env.NODE_ENV === 'production') {
+        throw new Error('PAYLOAD_SECRET must be set in production.')
+      }
+      return 'dev-only-ephemeral-secret'
+    })(),
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: mongoUri
     ? mongooseAdapter({
-        url: mongoUri,
-      })
+      url: mongoUri,
+    })
     : postgresAdapter({
-        pool: {
-          connectionString: process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/ecommerce_store',
-        },
-        push: true,
-        migrationDir: './migrations',
-      }),
+      pool: {
+        connectionString: process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/ecommerce_store',
+      },
+      push: true,
+      migrationDir: './migrations',
+    }),
   sharp,
   plugins: [
     seoPlugin({
@@ -202,39 +215,39 @@ export default buildConfig({
       collections: ['products', 'pages', 'blog-posts', 'categories'],
     }),
     ...(process.env.STRIPE_SECRET_KEY &&
-    process.env.STRIPE_SECRET_KEY !== 'sk_test_51...' &&
-    !process.env.STRIPE_SECRET_KEY.includes('...')
+      process.env.STRIPE_SECRET_KEY !== 'sk_test_51...' &&
+      !process.env.STRIPE_SECRET_KEY.includes('...')
       ? [
-          stripePlugin({
-            stripeSecretKey: process.env.STRIPE_SECRET_KEY,
-            isTestKey: Boolean(process.env.STRIPE_SECRET_KEY?.startsWith('sk_test')),
-            stripeWebhooksEndpointSecret: process.env.STRIPE_WEBHOOK_SECRET,
-          }),
-        ]
+        stripePlugin({
+          stripeSecretKey: process.env.STRIPE_SECRET_KEY,
+          isTestKey: Boolean(process.env.STRIPE_SECRET_KEY?.startsWith('sk_test')),
+          stripeWebhooksEndpointSecret: process.env.STRIPE_WEBHOOK_SECRET,
+        }),
+      ]
       : []),
     ...(r2.isConfigured
       ? [
-          s3Storage({
-            collections: {
-              media: {
-                generateFileURL: ({ filename, prefix }) =>
-                  buildR2PublicUrl({ filename: filename || '', prefix }),
-                disablePayloadAccessControl: true,
-              },
+        s3Storage({
+          collections: {
+            media: {
+              generateFileURL: ({ filename, prefix }) =>
+                buildR2PublicUrl({ filename: filename || '', prefix }),
+              disablePayloadAccessControl: true,
             },
-            bucket: r2.bucket,
-            disableLocalStorage: true,
-            config: {
-              credentials: {
-                accessKeyId: r2.accessKeyId,
-                secretAccessKey: r2.secretAccessKey,
-              },
-              region: r2.region,
-              endpoint: r2.endpoint,
-              forcePathStyle: true,
+          },
+          bucket: r2.bucket,
+          disableLocalStorage: true,
+          config: {
+            credentials: {
+              accessKeyId: r2.accessKeyId,
+              secretAccessKey: r2.secretAccessKey,
             },
-          }),
-        ]
+            region: r2.region,
+            endpoint: r2.endpoint,
+            forcePathStyle: true,
+          },
+        }),
+      ]
       : []),
   ],
 })

@@ -78,6 +78,7 @@ export default function CheckoutPage() {
   // Validation & Processing States
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [activeOrderId, setActiveOrderId] = useState<string | null>(null)
+  const [activeGuestToken, setActiveGuestToken] = useState<string | null>(null)
   const [isProcessing, setIsProcessing] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
@@ -276,6 +277,7 @@ export default function CheckoutPage() {
 
       const orderPayload = {
         existingOrderId: activeOrderId || undefined,
+        guestAccessToken: activeGuestToken || undefined,
         customerId: user?.id,
         customerName: fullName.trim(),
         customerPhone: cleanPhone,
@@ -327,6 +329,9 @@ export default function CheckoutPage() {
 
       if (data.orderId) {
         setActiveOrderId(data.orderId)
+      }
+      if (data.guestAccessToken) {
+        setActiveGuestToken(data.guestAccessToken)
       }
 
       // Save customer contact details for future visits

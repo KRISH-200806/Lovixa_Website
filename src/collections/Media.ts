@@ -142,11 +142,31 @@ export const Media: CollectionConfig = {
       'image/png',
       'image/webp',
       'image/avif',
-      'image/svg+xml',
     ],
     focalPoint: true,
   },
   hooks: {
+    beforeValidate: [
+      ({ data, req }) => {
+        const MAX_MEDIA_BYTES = 10 * 1024 * 1024 // 10 MB
+        const ALLOWED_MIMES = new Set([
+          'image/jpeg',
+          'image/jpg',
+          'image/png',
+          'image/webp',
+          'image/avif',
+        ])
+        const fileSize = Number(req?.file?.size ?? data?.filesize ?? 0)
+        if (fileSize > MAX_MEDIA_BYTES) {
+          throw new Error('Uploaded media exceeds maximum allowed size of 10 MB.')
+        }
+        const mimeType = String(req?.file?.mimetype || data?.mimeType || '').toLowerCase()
+        if (mimeType && !ALLOWED_MIMES.has(mimeType)) {
+          throw new Error(`Unsupported file type "${mimeType}". Allowed image types: JPEG, PNG, WebP, AVIF.`)
+        }
+        return data
+      },
+    ],
     beforeChange: [
       ({ data }) => {
         // Sanitize filename to prevent path traversal

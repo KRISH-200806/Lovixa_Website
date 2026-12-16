@@ -4,7 +4,12 @@ import { getPayload } from 'payload'
 import configPromise from '@/payload.config'
 import { sendOrderConfirmationEmail } from '@/lib/email/send-email'
 import { validateItemsStock, decrementItemsStock } from '@/lib/inventory/inventory'
-import { randomBytes } from 'crypto'
+import { randomInt } from 'crypto'
+import {
+  issueSignedGuestToken,
+  safeTokenCompare,
+  verifySignedGuestToken,
+} from '@/lib/checkout/guest-token'
 import {
   generateWhatsAppOrderMessage,
   buildWhatsAppClickToChatUrl,
@@ -305,26 +310,90 @@ export async function POST(req: Request) {
       console.warn('Currency breakdown warning:', e)
     }
 
-    // Check if we should reuse an existing order (prevent duplicate records on retry/back)
+    // Authenticate user from verified session cookie/headers BEFORE any customer/order binding
+    const requestHeaders = await headers()
+    let authUser: any = null
+    try {
+      const authRes = await payload.auth({ headers: requestHeaders })
+      authUser = authRes.user
+    } catch {}
+
+    // Reject unauthenticated customerId spoofing or mismatched authenticated customerId
+    if (!authUser && body.customerId) {
+      return NextResponse.json(
+        { error: 'Forbidden: customerId cannot be specified without authentication.' },
+        { status: 403 },
+      )
+    }
+    if (authUser && body.customerId && String(body.customerId) !== String(authUser.id)) {
+      return NextResponse.json(
+        { error: 'Forbidden: customerId does not match the signed-in account.' },
+        { status: 403 },
+      )
+    }
+
+    // Verified account ID only when authenticated (never match users by unverified email)
+    const customerUserId: string | undefined = authUser?.id ? String(authUser.id) : undefined
+
+    // Check if we should reuse an existing order (prevent duplicate records & IDOR on retry/back)
     let existingOrder: any = null
     if (existingOrderId) {
+      let found: any = null
       try {
-        const found = await payload.findByID({
+        found = await payload.findByID({
           collection: 'orders',
           id: existingOrderId,
+          overrideAccess: true,
         })
-        if (found && (found.paymentStatus === 'unpaid' || found.paymentStatus === 'pending' || found.orderStatus === 'awaiting_confirmation')) {
-          existingOrder = found
+      } catch {
+        return NextResponse.json({ error: 'Order not found.' }, { status: 404 })
+      }
+
+      if (!found) {
+        return NextResponse.json({ error: 'Order not found.' }, { status: 404 })
+      }
+
+      const ownerId =
+        found.customer && typeof found.customer === 'object' ? found.customer.id : found.customer
+      if (ownerId) {
+        if (!authUser || String(ownerId) !== String(authUser.id)) {
+          return NextResponse.json(
+            { error: 'Forbidden: you do not own this order.' },
+            { status: 403 },
+          )
         }
-      } catch (e) {
-        // Fallback to creating a new order
+      } else {
+        const suppliedGuestToken =
+          typeof body.guestAccessToken === 'string' ? body.guestAccessToken.trim() : ''
+        const storedGuestToken =
+          typeof found.guestAccessToken === 'string' ? found.guestAccessToken : ''
+        const tokenMatches =
+          Boolean(suppliedGuestToken && storedGuestToken) &&
+          safeTokenCompare(suppliedGuestToken, storedGuestToken) &&
+          (!storedGuestToken.includes('.') ||
+            verifySignedGuestToken(String(found.orderNumber || ''), suppliedGuestToken))
+
+        if (!tokenMatches) {
+          return NextResponse.json(
+            { error: 'Forbidden: valid guestAccessToken required to update this order.' },
+            { status: 403 },
+          )
+        }
+      }
+
+      if (
+        found.paymentStatus === 'unpaid' ||
+        found.paymentStatus === 'pending' ||
+        found.orderStatus === 'awaiting_confirmation'
+      ) {
+        existingOrder = found
       }
     }
 
     // Generate unique human-readable order number (LVX-YYYY-XXXX) or reuse existing
     const orderNumber =
       existingOrder?.orderNumber ||
-      `LVX-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`
+      `LVX-${new Date().getFullYear()}-${randomInt(1000, 10000)}`
 
     const isFree = Number(finalGrandTotal) <= 0
     let paymentData: any = {}
@@ -352,38 +421,6 @@ export async function POST(req: Request) {
       state: shippingAddress?.state || '',
       postalCode: rawPincode || '00000',
       country: shippingAddress?.country || 'India',
-    }
-
-    // Authenticate user from session headers or payload
-    const requestHeaders = await headers()
-    let authUser: any = null
-    try {
-      const authRes = await payload.auth({ headers: requestHeaders })
-      authUser = authRes.user
-    } catch {}
-
-    // Associate order with customer user account if signed in or match by email
-    let customerUserId = authUser?.id || body.customerId
-    if (!customerUserId && customerEmail) {
-      try {
-        const userMatches = await payload.find({
-          collection: 'users',
-          where: { email: { equals: customerEmail.toLowerCase().trim() } },
-          limit: 1,
-        })
-        if (userMatches.docs.length > 0) {
-          customerUserId = userMatches.docs[0].id
-        }
-      } catch (e) { }
-    }
-
-    // MANDATORY AUTHENTICATION GATE:
-    // Reject order placement if customer is not logged in / not an authenticated user
-    if (!customerUserId) {
-      return NextResponse.json(
-        { error: 'Login required. You must be signed in to your LOVIXA account to place an order.' },
-        { status: 401 }
-      )
     }
 
     // Generate WhatsApp Message & Click-to-Chat Deep Link
@@ -433,8 +470,8 @@ export async function POST(req: Request) {
 
     const whatsappUrl = buildWhatsAppClickToChatUrl(businessWhatsAppNumber, whatsappMessage)
 
-    // Generate cryptographic guest access token for secure receipt and tracking
-    const guestAccessToken = existingOrder?.guestAccessToken || randomBytes(32).toString('hex')
+    // Signed cryptographic guest access token bound to orderNumber
+    const guestAccessToken = existingOrder?.guestAccessToken || issueSignedGuestToken(orderNumber)
 
     // Assemble complete order document
     const orderData = {

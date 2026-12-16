@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import os from 'os'
 import { getPayloadCached } from '@/lib/cms/get-payload-cached'
+import { isAdmin } from '@/access/cms'
+import { safeTokenCompare } from '@/lib/checkout/guest-token'
 import {
   isS3Configured,
   isAzureConfigured,
@@ -874,6 +876,25 @@ function renderHtmlDashboard(data: HealthData): string {
  * - Browser (text/html): Renders rich, interactive telemetry & monitoring dashboard.
  * - API Probes / Orchestrators (application/json): Returns machine-readable JSON status.
  */
+async function isDetailedHealthAuthorized(request: NextRequest, payload: any): Promise<boolean> {
+  const secret = process.env.SETUP_SECRET || process.env.REVALIDATE_SECRET
+  if (secret) {
+    const headerSecret =
+      request.headers.get('x-health-secret') ||
+      request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ||
+      ''
+    if (headerSecret && safeTokenCompare(headerSecret, secret)) {
+      return true
+    }
+  }
+  try {
+    const { user } = await payload.auth({ headers: request.headers })
+    return isAdmin({ req: { user } as any }) === true
+  } catch {
+    return false
+  }
+}
+
 export async function GET(request: NextRequest) {
   const startTime = Date.now()
   const acceptHeader = request.headers.get('accept') || ''
@@ -881,6 +902,21 @@ export async function GET(request: NextRequest) {
 
   try {
     const payload = await getPayloadCached()
+    const authorized = await isDetailedHealthAuthorized(request, payload)
+
+    if (!authorized) {
+      // Minimal public liveness signal — no internal metrics, counts, DB engine, or stack details
+      await payload.count({ collection: 'pages', overrideAccess: true })
+      return NextResponse.json(
+        { status: 'healthy', timestamp: new Date().toISOString() },
+        {
+          status: 200,
+          headers: {
+            'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0',
+          },
+        },
+      )
+    }
 
     // Execute non-blocking telemetry & collection count queries in parallel
     const [usersRes, pagesRes, mediaRes, formsRes] = await Promise.allSettled([
@@ -969,6 +1005,23 @@ export async function GET(request: NextRequest) {
       },
     })
   } catch (error) {
+    // Public callers only get minimal unhealthy status; detailed telemetry requires authorization
+    const secret = process.env.SETUP_SECRET || process.env.REVALIDATE_SECRET
+    const headerSecret =
+      request.headers.get('x-health-secret') ||
+      request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ||
+      ''
+    if (!secret || !headerSecret || !safeTokenCompare(headerSecret, secret)) {
+      return NextResponse.json(
+        { status: 'unhealthy', timestamp: new Date().toISOString() },
+        {
+          status: 503,
+          headers: {
+            'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0',
+          },
+        },
+      )
+    }
     const responseTimeMs = Date.now() - startTime
     const errorMessage = error instanceof Error ? error.message : 'Database connectivity check failed'
     const mem = process.memoryUsage()

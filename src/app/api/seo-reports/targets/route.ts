@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getPayloadCached } from '@/lib/cms/get-payload-cached'
+import { requireSeoReportStaff } from '@/lib/seo-report/auth'
 import { listAllSeoReportTargets } from '@/lib/seo-report/targets'
 
 /**
@@ -10,10 +11,8 @@ import { listAllSeoReportTargets } from '@/lib/seo-report/targets'
  */
 export async function GET(request: NextRequest) {
   const payload = await getPayloadCached()
-  const { user } = await payload.auth({ headers: request.headers })
-  if (!user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const auth = await requireSeoReportStaff(payload, request.headers)
+  if (auth.errorResponse) return auth.errorResponse
 
   const targets = await listAllSeoReportTargets(payload)
   return NextResponse.json({

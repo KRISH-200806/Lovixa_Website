@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@/payload.config'
 import { headers } from 'next/headers'
+import { verifySignedGuestToken } from '@/lib/checkout/guest-token'
 
 export async function GET(req: Request) {
   try {
@@ -67,8 +68,14 @@ export async function GET(req: Request) {
         )
       }
 
-      // Guest order lookup: Requires either unguessable guestAccessToken OR verified phone + email combo
+      // Guest order lookup: Requires either verified guestAccessToken OR verified phone + email combo
       if (guestToken) {
+        if (guestToken.includes('.') && !verifySignedGuestToken(orderNumber, guestToken)) {
+          return NextResponse.json(
+            { error: 'Unauthorized. Invalid guest access token signature.' },
+            { status: 403 }
+          )
+        }
         where = {
           and: [
             { orderNumber: { equals: orderNumber } },

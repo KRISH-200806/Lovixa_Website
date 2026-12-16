@@ -54,5 +54,8 @@ export function verifyRazorpaySignature({
     .update(text)
     .digest('hex')
 
-  return expectedSignature === signature
+  const expectedBuf = Buffer.from(expectedSignature, 'utf8')
+  const actualBuf = Buffer.from(signature || '', 'utf8')
+  if (expectedBuf.length !== actualBuf.length) return false
+  return crypto.timingSafeEqual(expectedBuf, actualBuf)
 }

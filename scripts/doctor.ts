@@ -37,7 +37,7 @@ const isMongo = Boolean(
 )
 
 if (isMongo) {
-  checkEnv('MONGODB_URI', false)
+  checkEnv('MONGODB_URI', true)
 } else {
   checkEnv('DATABASE_URL', true)
 }

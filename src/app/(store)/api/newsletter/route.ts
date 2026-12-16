@@ -1,8 +1,17 @@
 import { NextResponse } from 'next/server'
 import { getPayloadCached } from '@/lib/cms/get-payload-cached'
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
 
 export async function POST(req: Request) {
   try {
+    const clientIp = getClientIp(req)
+    if (!checkRateLimit(`newsletter_${clientIp}`, { limit: 10, windowMs: 15 * 60 * 1000 })) {
+      return NextResponse.json(
+        { error: 'Too many subscription requests. Please try again later.' },
+        { status: 429 },
+      )
+    }
+
     const { email } = await req.json()
 
     if (!email || typeof email !== 'string' || !email.includes('@')) {

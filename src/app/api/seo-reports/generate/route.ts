@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import type { BasePayload } from 'payload'
 import { getPayloadCached } from '@/lib/cms/get-payload-cached'
+import { requireSeoReportStaff } from '@/lib/seo-report/auth'
 import { normalizeTarget } from '@/lib/seo-report/normalize'
 import { findSeoReportTarget, listAllSeoReportTargets, WHOLE_SITE_TARGET_SLUG, type SeoReportTarget } from '@/lib/seo-report/targets'
 import { runSeoReport } from '@/lib/seo-report/engine'
@@ -72,10 +73,9 @@ async function generateOneReport(payload: BasePayload, userId: User['id'], targe
 
 export async function POST(request: NextRequest) {
   const payload = await getPayloadCached()
-  const { user } = await payload.auth({ headers: request.headers })
-  if (!user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const auth = await requireSeoReportStaff(payload, request.headers)
+  if (auth.errorResponse) return auth.errorResponse
+  const user = auth.user
 
   let body: { targetType?: 'global' | 'collection'; targetSlug?: string }
   try {

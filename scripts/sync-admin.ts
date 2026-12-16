@@ -4,9 +4,13 @@ import config from '../src/payload.config'
 
 async function syncAdmin() {
   console.log('🔄 LOVIXA Admin User Sync Script')
-  const email = process.env.ADMIN_EMAIL?.trim() || 'lovixacosmetic@gmail.com'
-  const password = process.env.ADMIN_PASSWORD?.trim() || 'LovixaCosmetic@2026!'
+  const email = process.env.ADMIN_EMAIL?.trim()
+  const password = process.env.ADMIN_PASSWORD?.trim()
   const name = process.env.ADMIN_NAME?.trim() || 'LOVIXA Store Administrator'
+
+  if (!email || !password) {
+    throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD must be set in environment variables before running sync-admin.')
+  }
 
   console.log(`Target Admin Email: ${email}`)
   console.log(`Target Admin Name: ${name}`)

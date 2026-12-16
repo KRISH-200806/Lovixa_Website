@@ -3,9 +3,18 @@ import { getPayload } from 'payload'
 import configPromise from '@/payload.config'
 import { cookies } from 'next/headers'
 import { isDisposableEmail } from '@/lib/disposableEmail'
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
 
 export async function POST(req: NextRequest) {
   try {
+    const clientIp = getClientIp(req)
+    if (!checkRateLimit(`register_${clientIp}`, { limit: 5, windowMs: 15 * 60 * 1000 })) {
+      return NextResponse.json(
+        { error: 'Too many registration attempts. Please try again later.' },
+        { status: 429 },
+      )
+    }
+
     const body = await req.json()
     const { email, password, name, phone } = body
 

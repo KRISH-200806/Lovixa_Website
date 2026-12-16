@@ -12,6 +12,11 @@ export default function StoreError({
 }) {
   useEffect(() => {
     console.error('Storefront error boundary:', error)
+    if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
+      void import('@sentry/nextjs').then((Sentry) => {
+        Sentry.captureException(error)
+      })
+    }
   }, [error])
 
   return (

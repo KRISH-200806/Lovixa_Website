@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getPayloadCached } from '@/lib/cms/get-payload-cached'
+import { requireSeoReportStaff } from '@/lib/seo-report/auth'
 import type { CheckStatus } from '@/lib/seo-report/types'
 
 const VALID_STATUSES: CheckStatus[] = ['pass', 'fail', 'warn', 'na']
@@ -7,10 +8,8 @@ const VALID_STATUSES: CheckStatus[] = ['pass', 'fail', 'warn', 'na']
 /** Persists one admin-attested (manual) checklist answer onto a saved SEO Report. */
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const payload = await getPayloadCached()
-  const { user } = await payload.auth({ headers: request.headers })
-  if (!user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const auth = await requireSeoReportStaff(payload, request.headers)
+  if (auth.errorResponse) return auth.errorResponse
 
   const { id } = await params
 

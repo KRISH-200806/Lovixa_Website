@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getPayloadCached } from '@/lib/cms/get-payload-cached'
+import { requireSeoReportStaff } from '@/lib/seo-report/auth'
 import { buildReportDoc, type SeoReportDocLike } from '@/lib/seo-report/export/build-report-doc'
 import { toMarkdown } from '@/lib/seo-report/export/to-markdown'
 import { toPdf } from '@/lib/seo-report/export/to-pdf'
@@ -8,10 +9,8 @@ import { toDocx } from '@/lib/seo-report/export/to-docx'
 /** Exports a saved SEO Report as Markdown, PDF, or DOCX. */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const payload = await getPayloadCached()
-  const { user } = await payload.auth({ headers: request.headers })
-  if (!user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const auth = await requireSeoReportStaff(payload, request.headers)
+  if (auth.errorResponse) return auth.errorResponse
 
   const { id } = await params
   const format = request.nextUrl.searchParams.get('format') ?? 'md'

@@ -13,6 +13,11 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     console.error('Global root error boundary:', error)
+    if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
+      void import('@sentry/nextjs').then((Sentry) => {
+        Sentry.captureException(error)
+      })
+    }
   }, [error])
 
   return (

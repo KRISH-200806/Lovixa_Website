@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getPayloadCached } from '@/lib/cms/get-payload-cached'
+import { requireSeoReportStaff } from '@/lib/seo-report/auth'
 import { getLiveSeoRulesConfig } from '@/lib/seo-report/remoteRules'
 
 /**
@@ -8,10 +9,8 @@ import { getLiveSeoRulesConfig } from '@/lib/seo-report/remoteRules'
  */
 export async function POST(request: NextRequest) {
   const payload = await getPayloadCached()
-  const { user } = await payload.auth({ headers: request.headers })
-  if (!user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const auth = await requireSeoReportStaff(payload, request.headers)
+  if (auth.errorResponse) return auth.errorResponse
 
   try {
     const config = await getLiveSeoRulesConfig()

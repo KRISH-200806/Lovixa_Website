@@ -78,12 +78,27 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Order not found for verification' }, { status: 404 })
     }
 
+    if (
+      existingOrder.paymentStatus === 'paid' ||
+      existingOrder.paymentIntentId === razorpayPaymentId
+    ) {
+      return NextResponse.json({
+        success: true,
+        deduplicated: true,
+        orderNumber: existingOrder.orderNumber,
+        orderId: existingOrder.id,
+        paymentStatus: 'paid',
+      })
+    }
+
     // 3. Update existing order to 'paid' (Idempotent single order record)
     const updatedOrder = await payload.update({
       collection: 'orders',
       id: existingOrder.id,
+      overrideAccess: true,
       data: {
         paymentStatus: 'paid',
+        orderStatus: 'confirmed',
         paymentIntentId: razorpayPaymentId,
       },
     })

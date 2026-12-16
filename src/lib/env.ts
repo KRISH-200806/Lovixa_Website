@@ -18,7 +18,13 @@
  */
 import { z } from 'zod'
 
-const PLACEHOLDER_SECRET = 'CHANGE_ME_GENERATE_WITH_openssl_rand_hex_32'
+const PLACEHOLDER_SECRETS = new Set([
+  'CHANGE_ME_GENERATE_WITH_openssl_rand_hex_32',
+  'your_super_secret_payload_encryption_key_here',
+  'your_super_secret_revalidate_token_here',
+  'your_super_secret_setup_diagnostics_token_here',
+  'fallback-secret-for-development-only-replace-in-prod',
+])
 
 const REQUIRED_SECRETS = ['PAYLOAD_SECRET', 'REVALIDATE_SECRET', 'SETUP_SECRET'] as const
 
@@ -39,14 +45,19 @@ const requiredString = (message: string) =>
   z.preprocess((val) => (typeof val === 'string' ? val : ''), z.string().min(1, message))
 
 const envSchema = z.object({
-  DATABASE_URL: requiredString('is not set — see .env.example.'),
+  DB_URL: requiredString('MONGODB_URI or DATABASE_URL is not set — see .env.example.'),
   PAYLOAD_SECRET: requiredString('is not set — see .env.example.'),
   REVALIDATE_SECRET: requiredString('is not set — see .env.example.'),
   SETUP_SECRET: requiredString('is not set — see .env.example.'),
 })
 
 export function validateEnv(dbKind: DbKind = 'postgres'): void {
-  const result = envSchema.safeParse(process.env)
+  const result = envSchema.safeParse({
+    DB_URL: dbKind === 'mongodb' ? process.env.MONGODB_URI || process.env.DATABASE_URL : process.env.DATABASE_URL,
+    PAYLOAD_SECRET: process.env.PAYLOAD_SECRET,
+    REVALIDATE_SECRET: process.env.REVALIDATE_SECRET,
+    SETUP_SECRET: process.env.SETUP_SECRET,
+  })
 
   const issues: string[] = []
   if (!result.success) {
@@ -59,8 +70,8 @@ export function validateEnv(dbKind: DbKind = 'postgres'): void {
 
   if (env) {
     for (const key of REQUIRED_SECRETS) {
-      if (env[key] === PLACEHOLDER_SECRET) {
-        issues.push(`  - ${key}: is still the .env.example placeholder — generate a real value with \`openssl rand -hex 32\`.`)
+      if (PLACEHOLDER_SECRETS.has(env[key])) {
+        issues.push(`  - ${key}: is still an insecure placeholder — generate a real value with \`openssl rand -hex 32\`.`)
       }
     }
 
@@ -83,16 +94,16 @@ export function validateEnv(dbKind: DbKind = 'postgres'): void {
     // still on @payloadcms/db-postgres. Without this check that surfaces as
     // an opaque driver-level error (ENOTFOUND, auth failure, etc.) instead
     // of naming the actual problem.
-    if (env.DATABASE_URL.length > 0) {
+    if (env.DB_URL.length > 0) {
       const expected = DB_URL_SCHEMES[dbKind]
-      const matchesExpected = expected.patterns.some((re) => re.test(env.DATABASE_URL))
+      const matchesExpected = expected.patterns.some((re) => re.test(env.DB_URL))
       if (!matchesExpected) {
         const other = (Object.keys(DB_URL_SCHEMES) as DbKind[]).find(
-          (kind) => kind !== dbKind && DB_URL_SCHEMES[kind].patterns.some((re) => re.test(env.DATABASE_URL)),
+          (kind) => kind !== dbKind && DB_URL_SCHEMES[kind].patterns.some((re) => re.test(env.DB_URL)),
         )
         const looksLike = other ? ` It looks like a ${other} connection string.` : ''
         issues.push(
-          `  - DATABASE_URL: this project is configured for ${dbKind} (payload.config.ts), but the URL doesn't look like a ${dbKind} connection string.${looksLike} Expected shape: ${expected.example}`,
+          `  - ${dbKind === 'mongodb' ? 'MONGODB_URI' : 'DATABASE_URL'}: this project is configured for ${dbKind} (payload.config.ts), but the URL doesn't look like a ${dbKind} connection string.${looksLike} Expected shape: ${expected.example}`,
         )
       }
     }
