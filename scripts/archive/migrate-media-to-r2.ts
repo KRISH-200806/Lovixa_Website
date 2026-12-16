@@ -26,7 +26,7 @@ import {
   HeadBucketCommand,
   GetObjectCommand,
 } from '@aws-sdk/client-s3'
-import { getR2Config, buildR2PublicUrl } from '../src/lib/storage/r2-config'
+import { getR2Config, buildR2PublicUrl } from '../../src/lib/storage/r2-config'
 
 loadDotenv()
 

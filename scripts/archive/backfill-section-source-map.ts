@@ -4,7 +4,7 @@
  */
 import 'dotenv/config'
 import { getPayload } from 'payload'
-import config from '../src/payload.config'
+import config from '../../src/payload.config'
 
 const SOURCE_TABLES = ['home'] as const
 

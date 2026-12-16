@@ -1,9 +1,9 @@
 import 'dotenv/config'
 import { getPayload } from 'payload'
-import config from '../src/payload.config'
-import { CORE_CMS_PAGE_SLUGS } from '../src/lib/cms/slug'
-import { planPageMigration } from '../src/lib/cms/pages-migration'
-import type { PageBlockData, PageDocument } from '../src/lib/cms/pages-utils'
+import config from '../../src/payload.config'
+import { CORE_CMS_PAGE_SLUGS } from '../../src/lib/cms/slug'
+import { planPageMigration } from '../../src/lib/cms/pages-migration'
+import type { PageBlockData, PageDocument } from '../../src/lib/cms/pages-utils'
 
 const isDryRun = process.argv.includes('--dry-run')
 const LOCALES = ['en', 'es', 'de', 'fr', 'ar', 'hi', 'gu', 'ja'] as const

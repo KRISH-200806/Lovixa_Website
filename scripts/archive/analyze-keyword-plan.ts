@@ -22,7 +22,7 @@
  */
 import fs from 'fs'
 import path from 'path'
-import type { KeywordPlan, KeywordPlanEntry } from '../src/lib/keyword-plan/types'
+import type { KeywordPlan, KeywordPlanEntry } from '../../src/lib/keyword-plan/types'
 
 const SOURCE_PATH = path.resolve(process.cwd(), 'keyword-plan.md')
 const OUT_DIR = path.resolve(process.cwd(), 'src/lib/keyword-plan')

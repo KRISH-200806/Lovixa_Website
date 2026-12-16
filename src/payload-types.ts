@@ -83,7 +83,6 @@ export interface Config {
     'form-submissions': FormSubmission;
     'seo-reports': SeoReport;
     'keyword-links': KeywordLink;
-    'section-source-map': SectionSourceMap;
     redirects: Redirect;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -108,7 +107,6 @@ export interface Config {
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     'seo-reports': SeoReportsSelect<false> | SeoReportsSelect<true>;
     'keyword-links': KeywordLinksSelect<false> | KeywordLinksSelect<true>;
-    'section-source-map': SectionSourceMapSelect<false> | SectionSourceMapSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -126,8 +124,6 @@ export interface Config {
     footer: Footer;
     'ui-copy': UiCopy;
     'blog-settings': BlogSetting;
-    'theme-settings': ThemeSetting;
-    'language-settings': LanguageSetting;
   };
   globalsSelect: {
     homepage: HomepageSelect<false> | HomepageSelect<true>;
@@ -138,10 +134,8 @@ export interface Config {
     footer: FooterSelect<false> | FooterSelect<true>;
     'ui-copy': UiCopySelect<false> | UiCopySelect<true>;
     'blog-settings': BlogSettingsSelect<false> | BlogSettingsSelect<true>;
-    'theme-settings': ThemeSettingsSelect<false> | ThemeSettingsSelect<true>;
-    'language-settings': LanguageSettingsSelect<false> | LanguageSettingsSelect<true>;
   };
-  locale: 'en' | 'es' | 'de' | 'fr' | 'ar' | 'hi' | 'gu' | 'ja';
+  locale: 'en';
   user: User & {
     collection: 'users';
   };
@@ -1593,30 +1587,6 @@ export interface KeywordLink {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "section-source-map".
- */
-export interface SectionSourceMap {
-  id: string;
-  sourceTable: string;
-  sourceId: string;
-  sourceField?: string | null;
-  sectionId: string;
-  sectionType: string;
-  position: number;
-  sectionData?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
@@ -1720,10 +1690,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'keyword-links';
         value: string | KeywordLink;
-      } | null)
-    | ({
-        relationTo: 'section-source-map';
-        value: string | SectionSourceMap;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -2821,21 +2787,6 @@ export interface KeywordLinksSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "section-source-map_select".
- */
-export interface SectionSourceMapSelect<T extends boolean = true> {
-  sourceTable?: T;
-  sourceId?: T;
-  sourceField?: T;
-  sectionId?: T;
-  sectionType?: T;
-  position?: T;
-  sectionData?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects_select".
  */
 export interface RedirectsSelect<T extends boolean = true> {
@@ -3528,38 +3479,6 @@ export interface BlogSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "theme-settings".
- */
-export interface ThemeSetting {
-  id: string;
-  primaryColor?: string | null;
-  accentColor?: string | null;
-  backgroundColor?: string | null;
-  textColor?: string | null;
-  fontFamily?: ('inter' | 'geist' | 'outfit') | null;
-  borderRadius?: ('0px' | '0.5rem' | '0.75rem' | '9999px') | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "language-settings".
- */
-export interface LanguageSetting {
-  id: string;
-  defaultLocale?: string | null;
-  supportedLocales?:
-    | {
-        code: string;
-        label: string;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "homepage_select".
  */
 export interface HomepageSelect<T extends boolean = true> {
@@ -4150,38 +4069,6 @@ export interface BlogSettingsSelect<T extends boolean = true> {
         buttonLink?: T;
         shareHeading?: T;
         shareText?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "theme-settings_select".
- */
-export interface ThemeSettingsSelect<T extends boolean = true> {
-  primaryColor?: T;
-  accentColor?: T;
-  backgroundColor?: T;
-  textColor?: T;
-  fontFamily?: T;
-  borderRadius?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "language-settings_select".
- */
-export interface LanguageSettingsSelect<T extends boolean = true> {
-  defaultLocale?: T;
-  supportedLocales?:
-    | T
-    | {
-        code?: T;
-        label?: T;
-        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;

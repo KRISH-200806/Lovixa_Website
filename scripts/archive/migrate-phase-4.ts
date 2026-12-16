@@ -1,6 +1,6 @@
 import 'dotenv/config'
 import { getPayload } from 'payload'
-import config from '../src/payload.config'
+import config from '../../src/payload.config'
 import {
   buildAnnouncementBarPhase4Patch,
   buildBlogPostPhase4Patch,
@@ -9,7 +9,7 @@ import {
   buildProductPhase4Patch,
   buildSeoSettingsPhase4Patch,
   type ClaimReplacementRecord,
-} from '../src/lib/cms/phase-4-migration'
+} from '../../src/lib/cms/phase-4-migration'
 
 async function main() {
   const payload = await getPayload({ config })

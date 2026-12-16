@@ -1,8 +1,8 @@
 import 'dotenv/config'
 import { getPayload } from 'payload'
-import config from '../src/payload.config'
-import { planAboutMigration } from '../src/lib/cms/about-migration'
-import type { PageDocument } from '../src/lib/cms/pages'
+import config from '../../src/payload.config'
+import { planAboutMigration } from '../../src/lib/cms/about-migration'
+import type { PageDocument } from '../../src/lib/cms/pages'
 
 const isDryRun = process.argv.includes('--dry-run')
 

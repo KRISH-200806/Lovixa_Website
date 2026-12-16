@@ -1,12 +1,12 @@
 import 'dotenv/config'
 import { getPayload } from 'payload'
-import config from '../src/payload.config'
+import config from '../../src/payload.config'
 import {
   ARCHIVE_PAGE_DEFAULTS_MAP,
   buildArchivePageMigrationData,
   buildBlogSettingsStep2EPatch,
   buildUiCopyStep2EPatch,
-} from '../src/lib/cms/archive-cms'
+} from '../../src/lib/cms/archive-cms'
 
 const isDryRun = process.argv.includes('--dry-run')
 

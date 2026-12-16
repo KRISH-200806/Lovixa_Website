@@ -28,7 +28,6 @@ import { AuditLogs } from './collections/AuditLogs'
 import { FormSubmissions } from './collections/FormSubmissions'
 import { SeoReports } from './collections/SeoReports'
 import { KeywordLinks } from './collections/KeywordLinks'
-import { SectionSourceMap } from './collections/SectionSourceMap'
 import { InventoryTransactions } from './collections/InventoryTransactions'
 import { Pages } from './collections/Pages'
 import { BlogPosts } from './collections/BlogPosts'
@@ -37,8 +36,6 @@ import { BlogPosts } from './collections/BlogPosts'
 import { StoreSettings } from './globals/StoreSettings'
 import { Header } from './globals/Header'
 import { Footer } from './globals/Footer'
-import { ThemeSettings } from './globals/ThemeSettings'
-import { LanguageSettings } from './globals/LanguageSettings'
 import { Homepage } from './globals/Homepage'
 import { SEOSettings } from './globals/SEOSettings'
 import { AnnouncementBar } from './globals/AnnouncementBar'
@@ -86,13 +83,6 @@ export default buildConfig({
   localization: {
     locales: [
       { label: 'English (US)', code: 'en' },
-      { label: 'Español (Spanish)', code: 'es' },
-      { label: 'Deutsch (German)', code: 'de' },
-      { label: 'Français (French)', code: 'fr' },
-      { label: 'العربية (Arabic)', code: 'ar', rtl: true },
-      { label: 'हिन्दी (Hindi)', code: 'hi' },
-      { label: 'ગુજરાતી (Gujarati)', code: 'gu' },
-      { label: '日本語 (Japanese)', code: 'ja' },
     ],
     defaultLocale: 'en',
     fallback: true,
@@ -115,7 +105,6 @@ export default buildConfig({
     FormSubmissions,
     SeoReports,
     KeywordLinks,
-    SectionSourceMap,
   ],
   globals: [
     Homepage,
@@ -126,8 +115,6 @@ export default buildConfig({
     Footer,
     UiCopy,
     BlogSettings,
-    ThemeSettings,
-    LanguageSettings,
   ],
   editor: lexicalEditor({}),
   graphQL: {

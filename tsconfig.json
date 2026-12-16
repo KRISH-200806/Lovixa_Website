@@ -24,5 +24,5 @@
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", ".next", "FW-Ecommerce-Starter-Kit-Nextjs-Payload"]
+  "exclude": ["node_modules", ".next", "FW-Ecommerce-Starter-Kit-Nextjs-Payload", "scripts/archive"]
 }

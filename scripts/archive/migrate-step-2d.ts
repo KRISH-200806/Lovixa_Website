@@ -1,11 +1,11 @@
 import 'dotenv/config'
 import { getPayload } from 'payload'
-import config from '../src/payload.config'
+import config from '../../src/payload.config'
 import {
   buildCategoryStep2DPatch,
   buildHomepageStep2DPatch,
   buildProductStep2DPatch,
-} from '../src/lib/cms/catalog-migration'
+} from '../../src/lib/cms/catalog-migration'
 
 const isDryRun = process.argv.includes('--dry-run')
 
