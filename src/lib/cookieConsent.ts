@@ -8,7 +8,7 @@
  * etc.) — see starter-kit/21-analytics.md.
  */
 
-export const CONSENT_REQUIRED = process.env.NEXT_PUBLIC_REQUIRE_COOKIE_CONSENT === 'true'
+export const CONSENT_REQUIRED = process.env.NEXT_PUBLIC_REQUIRE_COOKIE_CONSENT !== 'false'
 
 export const CONSENT_STORAGE_KEY = 'cookie-consent'
 export const CONSENT_CHANGE_EVENT = 'cookie-consent-change'

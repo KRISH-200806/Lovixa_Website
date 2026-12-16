@@ -38,8 +38,8 @@ const CONCERNS: HairConcern[] = [
     ],
     productTitle: 'LOVIXA Hair Care Duo (Shampoo + Oil)',
     productImage: '/images/lovixa-duo.jpg',
-    price: 549,
-    compareAtPrice: 699,
+    price: 649,
+    compareAtPrice: 999,
     slug: 'lovixa-hair-care-duo',
     productId: 'prod_duo',
   },
@@ -57,8 +57,8 @@ const CONCERNS: HairConcern[] = [
     ],
     productTitle: 'LOVIXA Hair Care Duo (Shampoo + Oil)',
     productImage: '/images/lovixa-duo.jpg',
-    price: 549,
-    compareAtPrice: 699,
+    price: 649,
+    compareAtPrice: 999,
     slug: 'lovixa-hair-care-duo',
     productId: 'prod_duo',
   },
@@ -76,8 +76,8 @@ const CONCERNS: HairConcern[] = [
     ],
     productTitle: 'LOVIXA Hair Care Duo (Shampoo + Oil)',
     productImage: '/images/lovixa-duo.jpg',
-    price: 549,
-    compareAtPrice: 699,
+    price: 649,
+    compareAtPrice: 999,
     slug: 'lovixa-hair-care-duo',
     productId: 'prod_duo',
   },
@@ -95,8 +95,8 @@ const CONCERNS: HairConcern[] = [
     ],
     productTitle: 'LOVIXA Hair Care Duo (Shampoo + Oil)',
     productImage: '/images/lovixa-duo.jpg',
-    price: 549,
-    compareAtPrice: 699,
+    price: 649,
+    compareAtPrice: 999,
     slug: 'lovixa-hair-care-duo',
     productId: 'prod_duo',
   },
@@ -114,8 +114,8 @@ const CONCERNS: HairConcern[] = [
     ],
     productTitle: 'LOVIXA Hair Care Duo (Shampoo + Oil)',
     productImage: '/images/lovixa-duo.jpg',
-    price: 549,
-    compareAtPrice: 699,
+    price: 649,
+    compareAtPrice: 999,
     slug: 'lovixa-hair-care-duo',
     productId: 'prod_duo',
   },
@@ -133,8 +133,8 @@ const CONCERNS: HairConcern[] = [
     ],
     productTitle: 'LOVIXA Hair Care Duo (Shampoo + Oil)',
     productImage: '/images/lovixa-duo.jpg',
-    price: 549,
-    compareAtPrice: 699,
+    price: 649,
+    compareAtPrice: 999,
     slug: 'lovixa-hair-care-duo',
     productId: 'prod_duo',
   },
@@ -409,12 +409,22 @@ export function LovixaConcerns({ data }: Props) {
                     <span className="text-sm font-black text-[#2B1822]">
                       {formatPrice(selectedConcern.price)}
                     </span>
-                    <span className="text-[11px] text-[#2B1822]/40 line-through">
-                      {formatPrice(selectedConcern.compareAtPrice)}
-                    </span>
-                    <span className="text-[10px] font-bold text-[#6B2D5C] bg-[#E8C4D4]/40 px-2 py-0.5 rounded-full">
-                      SAVE 15%
-                    </span>
+                    {selectedConcern.compareAtPrice > selectedConcern.price && (
+                      <>
+                        <span className="text-[11px] text-stone-600 line-through">
+                          {formatPrice(selectedConcern.compareAtPrice)}
+                        </span>
+                        <span className="text-[10px] font-bold text-[#6B2D5C] bg-[#E8C4D4]/40 px-2 py-0.5 rounded-full">
+                          SAVE{' '}
+                          {Math.round(
+                            ((selectedConcern.compareAtPrice - selectedConcern.price) /
+                              selectedConcern.compareAtPrice) *
+                              100,
+                          )}
+                          %
+                        </span>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>

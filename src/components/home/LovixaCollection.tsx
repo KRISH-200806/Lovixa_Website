@@ -14,8 +14,8 @@ const DEFAULT_TOP_PICKS: StorefrontProduct[] = [
     image: '/images/lovixa-shampoo.jpg',
     rating: 0,
     reviewCount: 0,
-    price: 299,
-    compareAtPrice: 399,
+    price: 399,
+    compareAtPrice: 699,
     size: '200ml Botanical Bottle',
   },
   {
@@ -38,8 +38,8 @@ const DEFAULT_TOP_PICKS: StorefrontProduct[] = [
     image: '/images/lovixa-duo.jpg',
     rating: 0,
     reviewCount: 0,
-    price: 549,
-    compareAtPrice: 699,
+    price: 649,
+    compareAtPrice: 999,
     size: '200ml + 100ml Full Set',
   },
 ]

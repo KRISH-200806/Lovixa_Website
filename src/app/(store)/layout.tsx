@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import Script from 'next/script'
 import { Outfit } from 'next/font/google'
+import { ConsentBannerAndScripts } from '@/components/consent/ConsentBannerAndScripts'
 import { AnnouncementBar } from '@/components/layout/AnnouncementBar'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
@@ -91,41 +91,10 @@ export default async function StoreLayout({
         suppressHydrationWarning
         className={`${outfit.className} min-h-screen flex flex-col bg-[#FBF6F8] text-[#2B1822] antialiased selection:bg-[#6B2D5C] selection:text-white`}
       >
-        {/* Dynamic Google Analytics (GA4) */}
-        {seo.googleAnalyticsId && (
-          <>
-            <Script
-              src={`https://www.googletagmanager.com/gtag/js?id=${seo.googleAnalyticsId}`}
-              strategy="lazyOnload"
-            />
-            <Script id="google-analytics" strategy="lazyOnload">
-              {`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', '${seo.googleAnalyticsId}');
-              `}
-            </Script>
-          </>
-        )}
-
-        {/* Dynamic Meta Pixel */}
-        {seo.metaPixelId && (
-          <Script id="meta-pixel" strategy="lazyOnload">
-            {`
-              !function(f,b,e,v,n,t,s)
-              {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-              n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-              if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-              n.queue=[];t=b.createElement(e);t.async=!0;
-              t.src=v;s=b.getElementsByTagName(e)[0];
-              s.parentNode.insertBefore(t,s)}(window, document,'script',
-              'https://connect.facebook.net/en_US/fbevents.js');
-              fbq('init', '${seo.metaPixelId}');
-              fbq('track', 'PageView');
-            `}
-          </Script>
-        )}
+        <ConsentBannerAndScripts
+          googleAnalyticsId={seo.googleAnalyticsId}
+          metaPixelId={seo.metaPixelId}
+        />
 
         <AuthProvider>
           <StoreSettingsProvider initialSettings={storeSettings as unknown as StoreSettingsData}>

@@ -15,26 +15,26 @@ describe('Catalog, Search, Filter, Cart, & Wishlist Suite (PROD, SEARCH, CART, W
       assert.ok(duo, 'LOVIXA Hair Care Duo must exist')
     })
 
-    it('PROD-003: Verifies selling prices match owner-approved catalog (₹299, ₹299, ₹549)', () => {
+    it('PROD-003: Verifies selling prices match authoritative catalog (₹399, ₹299, ₹649)', () => {
       const shampoo = COSMETIC_PRODUCTS.find((p) => p.slug === 'lovixa-shampoo')!
       const oil = COSMETIC_PRODUCTS.find((p) => p.slug === 'lovixa-hair-oil')!
       const duo = COSMETIC_PRODUCTS.find((p) => p.slug === 'lovixa-hair-care-duo')!
 
-      assert.equal(shampoo.price, 299)
-      assert.equal(shampoo.compareAtPrice, 399)
+      assert.equal(shampoo.price, 399)
+      assert.equal(shampoo.compareAtPrice, 699)
 
       assert.equal(oil.price, 299)
       assert.equal(oil.compareAtPrice, 399)
 
-      assert.equal(duo.price, 549)
-      assert.equal(duo.compareAtPrice, 699)
+      assert.equal(duo.price, 649)
+      assert.equal(duo.compareAtPrice, 999)
     })
 
     it('PROD-017: Verifies combo bundle pricing provides genuine customer savings', () => {
-      const shampoo = 299
+      const shampoo = 399
       const oil = 299
-      const separateTotal = shampoo + oil // ₹598
-      const comboPrice = 549 // ₹549
+      const separateTotal = shampoo + oil // ₹698
+      const comboPrice = 649 // ₹649
 
       const customerSavings = separateTotal - comboPrice
       assert.equal(customerSavings, 49, 'Duo combo must offer ₹49 direct savings over buying separately')
@@ -67,18 +67,18 @@ describe('Catalog, Search, Filter, Cart, & Wishlist Suite (PROD, SEARCH, CART, W
     it('SEARCH-007: Numeric price sorting low-to-high and high-to-low', () => {
       const lowToHigh = [...COSMETIC_PRODUCTS].sort((a, b) => a.price - b.price)
       assert.equal(lowToHigh[0].price, 299)
-      assert.equal(lowToHigh[lowToHigh.length - 1].price, 549)
+      assert.equal(lowToHigh[lowToHigh.length - 1].price, 649)
 
       const highToLow = [...COSMETIC_PRODUCTS].sort((a, b) => b.price - a.price)
-      assert.equal(highToLow[0].price, 549)
+      assert.equal(highToLow[0].price, 649)
       assert.equal(highToLow[highToLow.length - 1].price, 299)
     })
 
     it('SEARCH-005: Price filter boundary excludes products above maximum threshold', () => {
-      const maxPrice = 300
+      const maxPrice = 400
       const filtered = COSMETIC_PRODUCTS.filter((p) => p.price <= maxPrice)
-      assert.equal(filtered.length, 2, 'Should only include ₹299 items (Shampoo & Oil)')
-      assert.ok(filtered.every((p) => p.price <= 300))
+      assert.equal(filtered.length, 2, 'Should include Hair Oil (₹299) and Shampoo (₹399)')
+      assert.ok(filtered.every((p) => p.price <= 400))
     })
   })
 

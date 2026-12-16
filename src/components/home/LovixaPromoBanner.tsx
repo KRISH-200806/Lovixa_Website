@@ -35,9 +35,12 @@ export function LovixaPromoBanner({ data }: Props) {
           'Cold-pressed Bhringraj & Rosemary botanical-rich hair care',
           'Botanical-Rich Formula • Zero Harsh Sulfates • Silicone Free',
         ]
-  const offerPrice = typeof data?.offerPrice === 'number' && data.offerPrice >= 100 ? data.offerPrice : 549
-  const comparePrice = typeof data?.comparePrice === 'number' && data.comparePrice >= 100 ? data.comparePrice : 699
-  const discountTag = data?.discountTag || 'Save 21%'
+  const offerPrice = typeof data?.offerPrice === 'number' && data.offerPrice >= 100 ? data.offerPrice : 649
+  const comparePrice = typeof data?.comparePrice === 'number' && data.comparePrice >= 100 ? data.comparePrice : 999
+  const computedSavingsPct =
+    comparePrice > offerPrice ? Math.round(((comparePrice - offerPrice) / comparePrice) * 100) : 0
+  const discountTag =
+    data?.discountTag || (computedSavingsPct > 0 ? `Save ${computedSavingsPct}%` : '')
   const ctaText = data?.ctaText || 'ADD COMPLETE DUO TO BAG'
   const image = data?.image || '/images/lovixa-duo.jpg'
   const shippingText =
@@ -140,13 +143,15 @@ export function LovixaPromoBanner({ data }: Props) {
                     {formatPrice(offerPrice)}
                   </span>
                   {comparePrice > offerPrice && (
-                    <span className="text-sm text-stone-400 line-through">
+                    <span className="text-sm text-stone-600 line-through">
                       {formatPrice(comparePrice)}
                     </span>
                   )}
-                  <span className="text-xs font-bold text-[#6B2D5C] bg-[#E8C4D4]/40 border border-[#E8C4D4]/60 px-2.5 py-0.5 rounded-full">
-                    {discountTag}
-                  </span>
+                  {discountTag && (
+                    <span className="text-xs font-bold text-[#6B2D5C] bg-[#E8C4D4]/40 border border-[#E8C4D4]/60 px-2.5 py-0.5 rounded-full">
+                      {discountTag}
+                    </span>
+                  )}
                 </div>
 
                 {/* Rich Plum Action Button */}

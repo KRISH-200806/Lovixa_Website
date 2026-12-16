@@ -275,9 +275,9 @@ export const Homepage: GlobalConfig = {
       fields: [
         { name: 'sectionTitle', type: 'text', label: 'Section Heading', defaultValue: 'The Complete Hair Care Duo' },
         { name: 'sectionSubtitle', type: 'text', label: 'Section Subtitle', defaultValue: 'Pair our Botanical Shampoo & Nourishing Hair Oil for clarifying scalp freshness and all-day frizz control' },
-        { name: 'badge', type: 'text', label: 'Badge', defaultValue: 'SAVE 15% COMBO DEAL' },
+        { name: 'badge', type: 'text', label: 'Badge', defaultValue: 'SAVE 35% COMBO DEAL' },
         { name: 'ritualTitle', type: 'text', label: 'Ritual Step Tag', defaultValue: '2-STEP DAILY RITUAL' },
-        { name: 'productTitle', type: 'text', label: 'Product Bundle Title', defaultValue: 'Botanical Shampoo (500ml) + Hair Oil (50ml)' },
+        { name: 'productTitle', type: 'text', label: 'Product Bundle Title', defaultValue: 'Botanical Shampoo (200ml) + Hair Oil (100ml)' },
         { name: 'description', type: 'textarea', label: 'Description', defaultValue: 'The ultimate Ayurvedic hair ritual. Deeply purifies scalp pores with gentle plant surfactants while locking in root nutrients for lasting softness and hair fall resistance.' },
         {
           name: 'features',
@@ -287,9 +287,9 @@ export const Homepage: GlobalConfig = {
             { name: 'text', type: 'text', required: true, label: 'Feature Point' },
           ],
         },
-        { name: 'offerPrice', type: 'number', label: 'Offer Price', defaultValue: 46.0 },
-        { name: 'comparePrice', type: 'number', label: 'Original Price', defaultValue: 52.0 },
-        { name: 'discountTag', type: 'text', label: 'Discount Tag', defaultValue: 'Save 15%' },
+        { name: 'offerPrice', type: 'number', label: 'Offer Price', defaultValue: 649 },
+        { name: 'comparePrice', type: 'number', label: 'Original Price', defaultValue: 999 },
+        { name: 'discountTag', type: 'text', label: 'Discount Tag', defaultValue: 'Save 35%' },
         { name: 'ctaText', type: 'text', label: 'Button CTA Text', defaultValue: 'ADD COMPLETE DUO TO BAG' },
         {
           name: 'ctaLink',

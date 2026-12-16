@@ -148,22 +148,43 @@ describe('Phase 3D Coupons Access Control & Validation Security', () => {
       }
     })
 
-    it('supports campaign fallback codes identically for validate and checkout', () => {
-      const ok15 = evaluateCouponValidation({
+    it('requires active CMS coupon docs and rejects unseeded fallback codes cleanly', () => {
+      const noDoc15 = evaluateCouponValidation({
         couponDoc: null,
         rawCode: 'LOVIXA15',
         subtotal: 1000,
       })
-      assert.equal(ok15.ok, true)
-      if (ok15.ok) assert.equal(ok15.data.discount, 150)
+      assert.equal(noDoc15.ok, false)
+      if (!noDoc15.ok) assert.equal(noDoc15.status, 404)
 
-      const low20 = evaluateCouponValidation({
-        couponDoc: null,
+      const okCms15 = evaluateCouponValidation({
+        couponDoc: {
+          code: 'LOVIXA15',
+          discountType: 'percentage',
+          discountValue: 15,
+          maxDiscountAmount: 300,
+          isActive: true,
+        },
+        rawCode: 'LOVIXA15',
+        subtotal: 1000,
+      })
+      assert.equal(okCms15.ok, true)
+      if (okCms15.ok) assert.equal(okCms15.data.discount, 150)
+
+      const lowCms20 = evaluateCouponValidation({
+        couponDoc: {
+          code: 'LOVIXA20',
+          discountType: 'percentage',
+          discountValue: 20,
+          minOrderAmount: 1499,
+          maxDiscountAmount: 500,
+          isActive: true,
+        },
         rawCode: 'LOVIXA20',
         subtotal: 500,
       })
-      assert.equal(low20.ok, false)
-      if (!low20.ok) assert.equal(low20.status, 400)
+      assert.equal(lowCms20.ok, false)
+      if (!lowCms20.ok) assert.equal(lowCms20.status, 400)
     })
 
     it('wires validate and checkout routes with overrideAccess: true and shared evaluation', () => {

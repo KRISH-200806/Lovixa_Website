@@ -959,7 +959,7 @@ export default function CheckoutPage() {
                     <div className="flex gap-2">
                       <input
                         type="text"
-                        placeholder="Enter code (e.g. WELCOME10)"
+                        placeholder="Enter promo code"
                         value={promoInput}
                         onChange={(e) => {
                           setPromoInput(e.target.value)

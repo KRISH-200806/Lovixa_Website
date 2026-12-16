@@ -41,45 +41,10 @@ export type CouponEvaluationResult =
       error: string
     }
 
-const CAMPAIGN_FALLBACKS: Record<
-  string,
-  {
-    discountValue: number
-    minOrderAmount: number
-    maxDiscountAmount: number | null
-    message: string
-  }
-> = {
-  LOVIXA15: {
-    discountValue: 15,
-    minOrderAmount: 0,
-    maxDiscountAmount: 300,
-    message: '15% LOVIXA VIP Welcome discount applied!',
-  },
-  WELCOME10: {
-    discountValue: 10,
-    minOrderAmount: 0,
-    maxDiscountAmount: 200,
-    message: '10% Welcome discount applied!',
-  },
-  GLOW15: {
-    discountValue: 15,
-    minOrderAmount: 0,
-    maxDiscountAmount: 300,
-    message: '15% Seasonal Glow discount applied!',
-  },
-  LOVIXA20: {
-    discountValue: 20,
-    minOrderAmount: 999,
-    maxDiscountAmount: 500,
-    message: '20% VIP Ritual discount applied!',
-  },
-}
-
 /**
  * Shared authoritative coupon validation used by `/api/coupons/validate` and `/api/checkout`.
- * Returns only safe public summary fields without leaking redemption history (`usedBy`),
- * counters, internal IDs, or any unrelated coupon codes.
+ * Evaluates CMS `Coupons` docs only (no hardcoded fallback codes) and returns safe summary fields
+ * without leaking redemption history (`usedBy`), counters, internal IDs, or unrelated coupons.
  */
 export function evaluateCouponValidation(params: {
   couponDoc?: CouponDocLike | null
@@ -181,39 +146,6 @@ export function evaluateCouponValidation(params: {
         minOrderAmount: minOrder,
         maxDiscountAmount: maxCap,
         message,
-      },
-    }
-  }
-
-  const fallback = CAMPAIGN_FALLBACKS[cleanCode]
-  if (fallback) {
-    if (fallback.minOrderAmount > 0 && numericSubtotal < fallback.minOrderAmount) {
-      return {
-        ok: false,
-        status: 400,
-        error: `Minimum order amount of ₹${fallback.minOrderAmount} required for coupon ${cleanCode}.`,
-      }
-    }
-
-    let discount = (numericSubtotal * fallback.discountValue) / 100
-    if (fallback.maxDiscountAmount && discount > fallback.maxDiscountAmount) {
-      discount = fallback.maxDiscountAmount
-    }
-    discount = Math.round(discount * 100) / 100
-
-    return {
-      ok: true,
-      couponDoc: null,
-      isFreeShipping: false,
-      data: {
-        valid: true,
-        code: cleanCode,
-        discountType: 'percentage',
-        discountValue: fallback.discountValue,
-        discount,
-        minOrderAmount: fallback.minOrderAmount,
-        maxDiscountAmount: fallback.maxDiscountAmount,
-        message: fallback.message,
       },
     }
   }
