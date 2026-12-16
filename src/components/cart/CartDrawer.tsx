@@ -216,7 +216,7 @@ export function CartDrawer(props: CartDrawerProps) {
                       </div>
 
                       {item.optionsSummary && (
-                        <p className="text-[11px] text-[#2B1822]/60 mt-0.5 truncate font-sans">
+                        <p className="text-[11px] text-[#2B1822]/75 mt-0.5 truncate font-sans">
                           {item.optionsSummary}
                         </p>
                       )}
@@ -226,7 +226,7 @@ export function CartDrawer(props: CartDrawerProps) {
                           {formatPrice(item.price)}
                         </span>
                         {item.compareAtPrice && item.compareAtPrice > item.price && (
-                          <span className="text-[11px] text-stone-400 line-through font-sans">
+                          <span className="text-[11px] text-stone-600 line-through font-sans">
                             {formatPrice(item.compareAtPrice)}
                           </span>
                         )}

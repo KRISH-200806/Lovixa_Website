@@ -66,4 +66,22 @@ describe('Phase 5 Performance, Caching, Security Headers & Streaming Skeletons',
     const cmsShell = readRel('src/components/blocks/CmsPageShell.tsx')
     assert.match(cmsShell, /<Suspense fallback={<EditorialPageSkeleton \/>}>/)
   })
+
+  it('6. Provides accessible form labels and sufficient contrast on catalog/card/footer tokens', () => {
+    const catalogSrc = readRel('src/app/(store)/products/ProductsCatalog.tsx')
+    assert.match(catalogSrc, /aria-label="Maximum price filter"/)
+    assert.match(catalogSrc, /id="catalog-sort"/)
+    assert.match(catalogSrc, /aria-label="Sort products"/)
+
+    const heroSrc = readRel('src/components/home/LovixaHero.tsx')
+    assert.match(heroSrc, /text-\[#2B1822\]\/75/)
+    assert.equal(heroSrc.includes('text-[#2B1822]/60'), false)
+
+    const announcementSrc = readRel('src/components/layout/AnnouncementBar.tsx')
+    assert.match(announcementSrc, /text-\[#E8C4D4\]\/90/)
+    assert.match(announcementSrc, /contain:\s*'layout style'/)
+
+    const cardSrc = readRel('src/components/products/ProductCard.tsx')
+    assert.equal(cardSrc.includes('text-stone-400 line-through'), false)
+  })
 })

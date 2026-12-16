@@ -128,7 +128,7 @@ export function BlogListClient({
           {/* Tag Pills (if available) */}
           {allTags.length > 0 && (
             <div className="flex items-center gap-2 flex-wrap pt-1 border-t border-[#E8C4D4]/40">
-              <span className="text-[11px] font-bold text-[#2B1822]/60 uppercase tracking-wider flex items-center gap-1 mr-1">
+              <span className="text-[11px] font-bold text-[#2B1822]/75 uppercase tracking-wider flex items-center gap-1 mr-1">
                 <Tag className="w-3 h-3 text-[#6B2D5C]" />
                 <span>Topics:</span>
               </span>
@@ -190,7 +190,7 @@ export function BlogListClient({
 
                   <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
                     <div className="space-y-2">
-                      <div className="flex items-center gap-3 text-[11px] text-[#2B1822]/60 font-sans">
+                      <div className="flex items-center gap-3 text-[11px] text-[#2B1822]/75 font-sans">
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3 h-3 text-[#6B2D5C]" />
                           <span>{formattedDate}</span>
@@ -212,7 +212,7 @@ export function BlogListClient({
                     </div>
 
                     <div className="pt-3 border-t border-[#E8C4D4]/30 flex items-center justify-between">
-                      <span className="text-[11px] text-[#2B1822]/60 font-sans">
+                      <span className="text-[11px] text-[#2B1822]/75 font-sans">
                         By {post.author || 'LOVIXA Team'}
                       </span>
                       <Link

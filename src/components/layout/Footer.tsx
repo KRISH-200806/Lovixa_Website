@@ -108,7 +108,7 @@ function RuPayBadge() {
   return (
     <div className="h-6 px-2 py-0.5 bg-white border border-stone-200 rounded flex items-center justify-center gap-0.5 shadow-xs">
       <span className="font-sans font-extrabold text-[10px] text-[#097939] tracking-tight">Ru</span>
-      <span className="font-sans font-extrabold text-[10px] text-[#EF4123] tracking-tight">Pay</span>
+      <span className="font-sans font-extrabold text-[10px] text-[#C82E15] tracking-tight">Pay</span>
     </div>
   )
 }
@@ -117,7 +117,7 @@ function PaytmBadge() {
   return (
     <div className="h-6 px-2 py-0.5 bg-white border border-stone-200 rounded flex items-center justify-center shadow-xs">
       <span className="font-sans font-extrabold text-[10px] text-[#002E6E] tracking-tight">Pay</span>
-      <span className="font-sans font-extrabold text-[10px] text-[#00BAF2] tracking-tight">tm</span>
+      <span className="font-sans font-extrabold text-[10px] text-[#0073A8] tracking-tight">tm</span>
     </div>
   )
 }

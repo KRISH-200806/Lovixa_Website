@@ -326,7 +326,7 @@ export function LovixaHero({
                     <p className="text-xs sm:text-sm font-semibold font-sans text-[#2B1822] truncate leading-tight">
                       {pillar.title}
                     </p>
-                    <p className="text-[10px] sm:text-xs text-[#2B1822]/60 font-medium font-sans truncate">
+                    <p className="text-[10px] sm:text-xs text-[#2B1822]/75 font-medium font-sans truncate">
                       {pillar.desc}
                     </p>
                   </div>

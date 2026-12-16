@@ -18,7 +18,7 @@ export function LastUpdatedStamp({
   })
 
   return (
-    <p className={`text-[11px] text-[#2B1822]/60 font-sans ${className}`}>
+    <p className={`text-[11px] text-[#2B1822]/75 font-sans ${className}`}>
       Last updated:{' '}
       <time dateTime={parsed.toISOString()}>{formatted}</time>
     </p>

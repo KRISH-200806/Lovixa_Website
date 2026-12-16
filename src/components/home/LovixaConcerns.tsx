@@ -300,7 +300,7 @@ export function LovixaConcerns({ data }: Props) {
                   <h3 className="font-sans font-semibold text-sm sm:text-base text-[#2B1822] leading-snug tracking-tight group-hover:text-[#6B2D5C] transition-colors">
                     {item.title}
                   </h3>
-                  <span className="text-[11px] sm:text-xs text-[#2B1822]/60 font-medium mt-1 block">
+                  <span className="text-[11px] sm:text-xs text-[#2B1822]/75 font-medium mt-1 block">
                     {item.subtitle}
                   </span>
                 </div>
@@ -355,7 +355,7 @@ export function LovixaConcerns({ data }: Props) {
               <button
                 onClick={() => setSelectedConcern(null)}
                 aria-label="Close modal"
-                className="w-8 h-8 rounded-full bg-white border border-[#E8C4D4]/60 text-[#2B1822]/60 hover:text-[#2B1822] flex items-center justify-center cursor-pointer transition"
+                className="w-8 h-8 rounded-full bg-white border border-[#E8C4D4]/60 text-[#2B1822]/75 hover:text-[#2B1822] flex items-center justify-center cursor-pointer transition"
               >
                 <X className="w-4 h-4" />
               </button>

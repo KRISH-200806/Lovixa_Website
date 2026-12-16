@@ -103,17 +103,18 @@ export default function CartPage() {
           priority
         />
 
-        {items.length > 0 && (
-          <div className="flex justify-end pb-4 pt-6">
-            <button
-              onClick={clearCart}
-              className="text-xs text-stone-500 hover:text-rose-600 transition-colors flex items-center gap-1 font-sans cursor-pointer px-3 py-1 rounded-full hover:bg-rose-50"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>Empty Bag ({items.length})</span>
-            </button>
-          </div>
-        )}
+        <div className="min-h-[420px]">
+          {items.length > 0 && (
+            <div className="flex justify-end pb-4 pt-6">
+              <button
+                onClick={clearCart}
+                className="text-xs text-stone-600 hover:text-rose-600 transition-colors flex items-center gap-1 font-sans cursor-pointer px-3 py-1 rounded-full hover:bg-rose-50"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Empty Bag ({items.length})</span>
+              </button>
+            </div>
+          )}
 
         {items.length === 0 ? (
           /* Empty Cart State */
@@ -381,7 +382,8 @@ export default function CartPage() {
               </div>
             </div>
           </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   )

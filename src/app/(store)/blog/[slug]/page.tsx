@@ -236,7 +236,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
       <article className="bg-[#FBF6F8] min-h-[75vh] py-6 sm:py-10 text-[#2B1822]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           {/* Breadcrumbs Navigation */}
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-sans text-[#2B1822]/60 flex-wrap">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-sans text-[#2B1822]/75 flex-wrap">
             <Link href="/" className="hover:text-[#6B2D5C] transition-colors">
               Home
             </Link>
@@ -294,7 +294,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
           </header>
 
           {/* Featured Cover Image */}
-          <div className="relative max-w-xl mx-auto aspect-square rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E8C4D4]/60 shadow-sm bg-[#F9EFF4]">
+          <div className="relative w-full max-w-xl mx-auto aspect-square rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E8C4D4]/60 shadow-sm bg-[#F9EFF4]">
             <Image
               src={coverImage}
               alt={post.featuredImageAlt || post.title}

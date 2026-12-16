@@ -151,12 +151,12 @@ export function ProductCard(props: ProductCardProps) {
                   />
                 ))}
               </div>
-              <span className="text-[11px] text-stone-500 font-medium">
+              <span className="text-[11px] text-stone-600 font-medium">
                 {rating.toFixed(1)} ({reviewCount})
               </span>
             </div>
           ) : sizeLabel ? (
-            <p className="text-[11px] text-stone-500 font-medium pt-0.5">
+            <p className="text-[11px] text-stone-600 font-medium pt-0.5">
               {sizeLabel}
             </p>
           ) : null}
@@ -165,7 +165,7 @@ export function ProductCard(props: ProductCardProps) {
         {/* Price Row: strikethrough then bold offer price */}
         <div className="flex items-baseline gap-2.5 pt-1">
           {compareAtPrice && compareAtPrice > price && (
-            <span className="text-xs sm:text-sm text-stone-400 line-through">
+            <span className="text-xs sm:text-sm text-stone-600 line-through">
               {formatPrice(compareAtPrice)}
             </span>
           )}

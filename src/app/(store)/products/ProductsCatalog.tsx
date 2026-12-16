@@ -342,12 +342,13 @@ export function ProductsCatalog({
                   max="1000"
                   step="50"
                   value={filters.maxPrice}
+                  aria-label="Maximum price filter"
                   onChange={(e) =>
                     setFilters((prev) => ({ ...prev, maxPrice: Number(e.target.value) }))
                   }
                   className="w-full accent-[#6B2D5C] cursor-pointer"
                 />
-                <div className="flex justify-between text-[11px] text-stone-500">
+                <div className="flex justify-between text-[11px] text-stone-600">
                   <span>₹200</span>
                   <span>₹1,000</span>
                 </div>
@@ -491,10 +492,12 @@ export function ProductsCatalog({
               </button>
 
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase text-stone-500 hidden sm:inline">
+                <label htmlFor="catalog-sort" className="text-xs font-bold uppercase text-stone-600 hidden sm:inline">
                   SORT BY:
-                </span>
+                </label>
                 <select
+                  id="catalog-sort"
+                  aria-label="Sort products"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
                   className="border border-[#E8C4D4]/80 rounded-full px-3.5 py-1.5 text-xs font-medium text-[#2B1822] focus:outline-none focus:border-[#6B2D5C] cursor-pointer bg-white"
@@ -506,7 +509,7 @@ export function ProductsCatalog({
                 </select>
               </div>
 
-              <span className="text-xs text-stone-500 font-medium">
+              <span className="text-xs text-stone-600 font-medium">
                 {filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'}
               </span>
             </div>
@@ -632,6 +635,7 @@ export function ProductsCatalog({
                   max="1000"
                   step="50"
                   value={filters.maxPrice}
+                  aria-label="Maximum price filter"
                   onChange={(e) => setFilters((prev) => ({ ...prev, maxPrice: Number(e.target.value) }))}
                   className="w-full accent-[#6B2D5C]"
                 />

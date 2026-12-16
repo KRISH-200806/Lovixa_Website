@@ -62,7 +62,7 @@ export function FreeShippingBar({
             Add <strong className="text-[#6B2D5C]">{formatPrice(remaining)}</strong> more for FREE shipping
           </span>
         )}
-        <span className="font-bold text-[#2B1822]/60 font-sans">{percentage}%</span>
+        <span className="font-bold text-[#2B1822]/75 font-sans">{percentage}%</span>
       </div>
 
       {/* Progress Track */}

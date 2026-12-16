@@ -35,7 +35,7 @@ export function PageHeaderBanner({
   return (
     <div className={`w-full ${className}`}>
       {/* Breadcrumb Navigation */}
-      <nav aria-label="Breadcrumb" className="mb-4 flex items-center flex-wrap gap-2 text-xs text-stone-500 font-sans">
+      <nav aria-label="Breadcrumb" className="mb-4 flex items-center flex-wrap gap-2 text-xs text-stone-600 font-sans">
         <Link href="/" className="hover:text-[#6B2D5C] transition-colors">
           Home
         </Link>
@@ -43,13 +43,13 @@ export function PageHeaderBanner({
           const isLast = idx === breadcrumbs.length - 1
           return (
             <span key={idx} className="flex items-center gap-2">
-              <span className="text-stone-300">/</span>
+              <span className="text-stone-500">/</span>
               {crumb.href && !isLast ? (
                 <Link href={crumb.href} className="hover:text-[#6B2D5C] transition-colors">
                   {crumb.label}
                 </Link>
               ) : (
-                <span className={isLast ? 'text-[#2B1822] font-semibold' : 'text-stone-400'}>
+                <span className={isLast ? 'text-[#2B1822] font-semibold' : 'text-stone-600'}>
                   {crumb.label}
                 </span>
               )}

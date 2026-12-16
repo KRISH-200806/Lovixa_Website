@@ -26,7 +26,7 @@ export function BlogShareButtons({ url, title }: BlogShareButtonsProps) {
 
   return (
     <div className="flex items-center gap-2">
-      <span className="text-[11px] font-bold text-[#2B1822]/60 uppercase tracking-wider hidden sm:inline mr-1">
+      <span className="text-[11px] font-bold text-[#2B1822]/75 uppercase tracking-wider hidden sm:inline mr-1">
         Share:
       </span>
 

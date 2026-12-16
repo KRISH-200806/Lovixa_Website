@@ -159,7 +159,7 @@ export function ProductDetailClient({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
       {/* Breadcrumb Navigation */}
-      <nav aria-label="Breadcrumb" className="mb-6 sm:mb-8 flex items-center gap-2 text-xs text-stone-500 font-sans flex-wrap">
+      <nav aria-label="Breadcrumb" className="mb-6 sm:mb-8 flex items-center gap-2 text-xs text-stone-600 font-sans flex-wrap">
         <Link href="/" className="hover:text-[#6B2D5C] transition-colors">
           Home
         </Link>
@@ -194,7 +194,7 @@ export function ProductDetailClient({
                 LOVIXA COSMETIC
               </span>
               {displaySize && (
-                <span className="text-xs text-stone-500 font-semibold font-sans">
+                <span className="text-xs text-stone-600 font-semibold font-sans">
                   {displaySize}
                 </span>
               )}
@@ -220,7 +220,7 @@ export function ProductDetailClient({
                   ))}
                 </div>
                 <span className="font-bold text-[#2B1822]">{product.rating.toFixed(1)}</span>
-                <span className="text-stone-400">
+                <span className="text-stone-600">
                   ({verifiedReviews.length} {verifiedReviews.length === 1 ? 'review' : 'reviews'})
                 </span>
               </div>
@@ -233,7 +233,7 @@ export function ProductDetailClient({
               {formatPrice(currentPrice)}
             </span>
             {currentCompareAt && currentCompareAt > currentPrice && (
-              <span className="text-sm sm:text-base text-stone-400 line-through">
+              <span className="text-sm sm:text-base text-stone-600 line-through">
                 {formatPrice(currentCompareAt)}
               </span>
             )}
@@ -570,7 +570,7 @@ export function ProductDetailClient({
                               </span>
                             )}
                             {product.batchResultsSource && (
-                              <span className="text-[10px] text-[#2B1822]/60">
+                              <span className="text-[10px] text-[#2B1822]/75">
                                 {product.batchResultsSource}
                               </span>
                             )}
@@ -746,7 +746,7 @@ export function ProductDetailClient({
                 Pair with Complementary Care
               </h2>
             </div>
-            <p className="text-xs text-[#2B1822]/60 max-w-sm font-sans">
+            <p className="text-xs text-[#2B1822]/75 max-w-sm font-sans">
               Designed to work harmoniously together for soft, nourished hair.
             </p>
           </div>
@@ -783,7 +783,7 @@ export function ProductDetailClient({
                       {formatPrice(comp.price)}
                     </span>
                     {comp.compareAtPrice && (
-                      <span className="text-xs text-stone-400 line-through">
+                      <span className="text-xs text-stone-600 line-through">
                         {formatPrice(comp.compareAtPrice)}
                       </span>
                     )}

@@ -439,7 +439,7 @@ function renderSingleBlock(block: PageBlockData, idx: number, pageTitle?: string
           <section key={key} id={anchorId} className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
             {lastUpdated && (
               <div className="border-b border-[#E8C4D4]/60 pb-4">
-                <p className="text-xs text-[#2B1822]/60 font-sans">Last Updated: {lastUpdated}</p>
+                <p className="text-xs text-[#2B1822]/75 font-sans">Last Updated: {lastUpdated}</p>
               </div>
             )}
             {heading && (
@@ -470,7 +470,7 @@ function renderSingleBlock(block: PageBlockData, idx: number, pageTitle?: string
         <section key={key} id={anchorId} className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 pt-2 pb-10">
           {lastUpdated && (
             <div className="space-y-1 border-b border-[#E8C4D4]/60 pb-6">
-              <p className="text-xs text-[#2B1822]/60 font-sans">
+              <p className="text-xs text-[#2B1822]/75 font-sans">
                 Last Updated: {lastUpdated}
               </p>
             </div>

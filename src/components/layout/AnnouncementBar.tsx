@@ -34,8 +34,9 @@ export function AnnouncementBar({ data }: { data?: LayoutAnnouncementBarData }) 
         backgroundColor: active.backgroundColor,
         color: active.textColor,
         borderColor: active.borderColor,
+        contain: 'layout style',
       }}
-      className="text-[11px] sm:text-xs font-semibold h-9 sm:h-10 flex items-center border-b relative z-50 overflow-hidden select-none"
+      className="text-[11px] sm:text-xs font-semibold h-9 sm:h-10 min-h-[36px] flex items-center border-b relative z-50 overflow-hidden select-none"
     >
       <div className="w-full flex items-center overflow-hidden">
         {/* Continuous looping marquee */}
@@ -65,7 +66,7 @@ export function AnnouncementBar({ data }: { data?: LayoutAnnouncementBarData }) 
                         <span>{item.text}</span>
                       </Link>
                     )}
-                    <span className="text-[#E8C4D4]/60 ml-4">•</span>
+                    <span className="text-[#E8C4D4]/90 ml-4">•</span>
                   </div>
                 )
               })}
