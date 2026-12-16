@@ -87,10 +87,10 @@ export function Header({
   // Quick live search matching against live CMS catalog products
   const searchResults = searchQuery.trim()
     ? liveCatalog.filter(
-        (p) =>
-          p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          p.category.toLowerCase().includes(searchQuery.toLowerCase()),
-      )
+      (p) =>
+        p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.category.toLowerCase().includes(searchQuery.toLowerCase()),
+    )
     : []
 
   const storeSettings = useStoreSettings()
@@ -125,7 +125,6 @@ export function Header({
                 src={logoSrc}
                 alt={logoAlt}
                 fill
-                priority
                 className="object-contain object-left"
                 sizes="(max-width: 640px) 112px, (max-width: 768px) 144px, 160px"
               />
@@ -303,13 +302,12 @@ export function Header({
                 <NavAnchor
                   href={item.link}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`block text-base ${
-                    item.highlight
-                      ? 'font-semibold text-[#6B2D5C]'
-                      : idx === 0
+                  className={`block text-base ${item.highlight
+                    ? 'font-semibold text-[#6B2D5C]'
+                    : idx === 0
                       ? 'font-semibold text-[#2B1822] hover:text-[#6B2D5C]'
                       : 'font-medium text-[#2B1822] hover:text-[#6B2D5C]'
-                  }`}
+                    }`}
                 >
                   {item.mobileLabel || item.label}
                 </NavAnchor>
@@ -479,6 +477,7 @@ export function Header({
                                 src={item.image}
                                 alt={item.title}
                                 fill
+                                sizes="56px"
                                 className="object-cover group-hover:scale-105 transition-transform"
                               />
                             </div>
@@ -529,6 +528,7 @@ export function Header({
                               src={item.image}
                               alt={item.title}
                               fill
+                              sizes="48px"
                               className="object-cover group-hover:scale-105 transition-transform"
                             />
                           </div>

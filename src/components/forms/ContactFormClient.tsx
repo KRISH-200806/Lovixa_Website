@@ -409,7 +409,6 @@ export function ContactFormClient({
                 src={showcaseImg}
                 alt={showcaseImgAlt}
                 fill
-                priority
                 className="object-cover"
                 sizes="(max-width: 1024px) 100vw, 50vw"
               />

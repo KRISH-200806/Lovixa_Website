@@ -151,6 +151,7 @@ export function LovixaHero({
 
   const [current, setCurrent] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
+  const [autoplayReady, setAutoplayReady] = useState(false)
 
   const totalSlides = activeSlides.length
 
@@ -158,11 +159,31 @@ export function LovixaHero({
     setCurrent((prev) => (prev + 1) % totalSlides)
   }, [totalSlides])
 
+  // Defer autoplay until well after window load / mobile LCP so slide 0 never swaps mid-load
   useEffect(() => {
-    if (isPaused || totalSlides <= 1) return
+    if (totalSlides <= 1) return
+    let timerId: ReturnType<typeof setTimeout> | undefined
+    const scheduleAutoplay = () => {
+      timerId = setTimeout(() => setAutoplayReady(true), 9000)
+    }
+
+    if (document.readyState === 'complete') {
+      scheduleAutoplay()
+    } else {
+      window.addEventListener('load', scheduleAutoplay, { once: true })
+    }
+
+    return () => {
+      window.removeEventListener('load', scheduleAutoplay)
+      if (timerId) clearTimeout(timerId)
+    }
+  }, [totalSlides])
+
+  useEffect(() => {
+    if (!autoplayReady || isPaused || totalSlides <= 1) return
     const timer = setInterval(nextSlide, 5500)
     return () => clearInterval(timer)
-  }, [isPaused, nextSlide, totalSlides])
+  }, [autoplayReady, isPaused, nextSlide, totalSlides])
 
   return (
     <section

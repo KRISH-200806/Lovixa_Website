@@ -338,6 +338,7 @@ export function LovixaConcerns({ data }: Props) {
                     src={selectedConcern.image}
                     alt={selectedConcern.title}
                     fill
+                    sizes="48px"
                     className="object-cover rounded-full"
                   />
                 </div>
@@ -393,6 +394,7 @@ export function LovixaConcerns({ data }: Props) {
                     src={selectedConcern.productImage}
                     alt={selectedConcern.productTitle}
                     fill
+                    sizes="64px"
                     className="object-cover"
                   />
                 </div>

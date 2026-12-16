@@ -315,7 +315,6 @@ export function AuthModal() {
               alt="LOVIXA COSMETIC"
               width={130}
               height={38}
-              priority
               className="h-7 w-auto object-contain"
             />
           </div>
