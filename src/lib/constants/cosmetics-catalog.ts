@@ -229,7 +229,7 @@ export const COSMETIC_INGREDIENTS = [
   },
   {
     title: 'Gentle Plant Cleansing Base',
-    subtitle: 'Balanced pH Care',
+    subtitle: 'Mild Scalp Care',
     description: 'Mild plant-derived surfactants that wash away daily dust while preserving essential protective scalp lipids.',
     iconName: 'ShieldCheck',
   },

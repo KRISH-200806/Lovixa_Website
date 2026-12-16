@@ -21,8 +21,8 @@ const anonReq = { req: { user: null } } as any
 
 describe('Step 2C Pages Blocks & About Page Pilot', () => {
   describe('1. Block Config Registry & Anchor ID Validation', () => {
-    it('registers all 10 reusable blocks with unique slugs, interfaceNames, labels, and anchorId', () => {
-      assert.equal(PAGE_BLOCKS.length, 10)
+    it('registers all 16 reusable blocks with unique slugs, interfaceNames, labels, and anchorId', () => {
+      assert.equal(PAGE_BLOCKS.length, 16)
       const slugs = new Set<string>()
       const interfaces = new Set<string>()
 

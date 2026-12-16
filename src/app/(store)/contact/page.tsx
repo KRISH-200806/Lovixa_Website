@@ -66,6 +66,7 @@ export default async function ContactPage() {
       'Connect with LOVIXA COSMETIC for product guidance and order support.',
     url: '/contact',
     type: 'ContactPage',
+    ...(page?.updatedAt ? { dateModified: page.updatedAt } : {}),
   })
 
   const breadcrumbsJsonLd = generateBreadcrumbJsonLd([
@@ -81,6 +82,7 @@ export default async function ContactPage() {
       isDraftPreview={isDraftPreview}
       previewRedirectPath="/contact"
       jsonLdScripts={[contactJsonLd, breadcrumbsJsonLd]}
+      updatedAt={page?.updatedAt}
     />
   )
 }

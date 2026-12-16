@@ -82,13 +82,12 @@ export function PageHeaderBanner({
           )}
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-semibold text-[#2B1822] tracking-tight leading-tight">
             {title}
-            {highlightTitle && (
-              <>
-                <br />
-                <span className="text-[#6B2D5C] italic font-normal">{highlightTitle}</span>
-              </>
-            )}
           </h1>
+          {highlightTitle && highlightTitle.trim().toLowerCase() !== title.trim().toLowerCase() && (
+            <p className="text-lg sm:text-2xl font-serif text-[#6B2D5C] italic font-normal leading-tight mt-1">
+              {highlightTitle}
+            </p>
+          )}
           {subtitle && (
             <p className="mt-2 text-xs sm:text-sm text-stone-600 font-sans leading-relaxed line-clamp-2">
               {subtitle}

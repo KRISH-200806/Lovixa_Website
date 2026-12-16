@@ -2,6 +2,10 @@ import type { CollectionConfig } from 'payload'
 import { publicReadPublishedPosts } from '@/access/cms'
 import { syncSlugChangeRedirect } from '@/lib/cms/slug-redirects'
 import { validateCmsUrl } from '@/lib/cms/validate-link'
+import {
+  validateSeoDescriptionLength,
+  validateSeoTitleLength,
+} from '@/lib/seo/validation'
 
 export const BlogPosts: CollectionConfig = {
   slug: 'blog-posts',
@@ -89,6 +93,14 @@ export const BlogPosts: CollectionConfig = {
               type: 'text',
               required: true,
               label: 'Article Title',
+            },
+            {
+              name: 'h1Title',
+              type: 'text',
+              label: 'Display H1 Heading (Optional Override)',
+              admin: {
+                description: 'Optional visible H1 wording distinct from SEO Meta Title. Falls back to Article Title.',
+              },
             },
             {
               name: 'slug',
@@ -255,6 +267,18 @@ export const BlogPosts: CollectionConfig = {
                 { name: 'answer', type: 'textarea', required: true, label: 'Answer' },
               ],
             },
+            {
+              name: 'howToSteps',
+              type: 'array',
+              label: 'Step-by-Step Guide (Optional — Emits HowTo Schema)',
+              admin: {
+                description: 'Use ONLY for genuine step-by-step routines/instructions (minimum 2 steps to emit HowTo schema).',
+              },
+              fields: [
+                { name: 'name', type: 'text', required: true, label: 'Step Title' },
+                { name: 'instruction', type: 'textarea', required: true, label: 'Step Instruction' },
+              ],
+            },
           ],
         },
         {
@@ -265,8 +289,20 @@ export const BlogPosts: CollectionConfig = {
               type: 'group',
               label: 'Search Engine Optimization',
               fields: [
-                { name: 'metaTitle', type: 'text', label: 'Meta Title' },
-                { name: 'metaDescription', type: 'textarea', label: 'Meta Description' },
+                {
+                  name: 'metaTitle',
+                  type: 'text',
+                  label: 'Meta Title (<= 60 chars)',
+                  validate: (val: unknown) => validateSeoTitleLength(val),
+                  admin: { description: 'Recommended <= 60 characters and distinct from the article H1.' },
+                },
+                {
+                  name: 'metaDescription',
+                  type: 'textarea',
+                  label: 'Meta Description (<= 155 chars)',
+                  validate: (val: unknown) => validateSeoDescriptionLength(val),
+                  admin: { description: 'Recommended <= 155 characters.' },
+                },
                 { name: 'focusKeywords', type: 'text', label: 'Focus Keywords (Comma separated)' },
                 { name: 'canonicalUrl', type: 'text', label: 'Canonical URL' },
                 { name: 'ogTitle', type: 'text', label: 'OpenGraph Social Title' },

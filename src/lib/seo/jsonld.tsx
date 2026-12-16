@@ -1,9 +1,4 @@
-/**
- * schema.org JSON-LD builders + injector. Structured data is the primary lever
- * for GEO/AEO — AI answer engines (Google AI Overviews, ChatGPT browsing,
- * Perplexity) extract from JSON-LD and clear semantic content far more
- * reliably than from prose alone. See starter-kit/17-seo-geo-aeo.md.
- */
+import React from 'react'
 import { SITE_NAME, SITE_URL } from '@/lib/seo-constants'
 
 export interface FaqItem {
@@ -13,7 +8,11 @@ export interface FaqItem {
 
 export interface BreadcrumbItem {
   name: string
-  path: string // relative, e.g. '/services/commercial-roofing'
+  path: string
+}
+
+export function safeJsonLdStringify(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c')
 }
 
 export function organizationSchema(opts?: { logoPath?: string; sameAs?: string[] }) {
@@ -22,9 +21,6 @@ export function organizationSchema(opts?: { logoPath?: string; sameAs?: string[]
     '@type': 'Organization',
     name: SITE_NAME,
     url: SITE_URL,
-    // logoPath may already be absolute (any cloud storage adapter returns a
-    // full https:// URL) or root-relative (local disk storage) — only
-    // prefix SITE_URL in the relative case. See getMediaUrl().
     ...(opts?.logoPath
       ? { logo: opts.logoPath.startsWith('http') ? opts.logoPath : `${SITE_URL}${opts.logoPath}` }
       : {}),
@@ -32,12 +28,6 @@ export function organizationSchema(opts?: { logoPath?: string; sameAs?: string[]
   }
 }
 
-/**
- * No `potentialAction`/`SearchAction` here on purpose — that tells Google a
- * `/search?q=` route exists and works; this kit doesn't ship a search route.
- * If a project adds one, add the SearchAction back pointing at it (see
- * https://schema.org/SearchAction) — don't advertise a route that 404s.
- */
 export function websiteSchema() {
   return {
     '@context': 'https://schema.org',
@@ -60,11 +50,6 @@ export function breadcrumbSchema(items: BreadcrumbItem[]) {
   }
 }
 
-/**
- * FAQPage schema — the single highest-leverage GEO/AEO structured data type.
- * Answer engines lift `acceptedAnswer.text` directly into generated answers.
- * Keep answers self-contained, direct, and factually complete — no "see above".
- */
 export function faqPageSchema(items: FaqItem[]) {
   return {
     '@context': 'https://schema.org',
@@ -101,17 +86,24 @@ export function articleSchema(opts: {
   }
 }
 
-/** Renders one or more schema objects as `<script type="application/ld+json">` tags. */
-export function JsonLd({ data }: { data: object | object[] }) {
-  const items = Array.isArray(data) ? data : [data]
+export type JsonLdNode = object | null | undefined | false
+
+/**
+ * Single centralized server-side JSON-LD renderer.
+ * Safely escapes `<` as `\u003c` to prevent closing-tag injection inside `<script>`.
+ */
+export function JsonLd({ data }: { data: JsonLdNode | JsonLdNode[] }) {
+  const rawList = Array.isArray(data) ? data : [data]
+  const items = rawList.filter((item): item is object => Boolean(item && typeof item === 'object'))
+  if (items.length === 0) return null
+
   return (
     <>
       {items.map((item, i) => (
-        // eslint-disable-next-line react/no-danger
         <script
           key={i}
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(item) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(item) }}
         />
       ))}
     </>

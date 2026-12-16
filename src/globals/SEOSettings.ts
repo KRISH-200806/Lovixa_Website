@@ -1,4 +1,8 @@
 import type { GlobalConfig } from 'payload'
+import {
+  validateSeoDescriptionLength,
+  validateSeoTitleLength,
+} from '@/lib/seo/validation'
 
 export const SEOSettings: GlobalConfig = {
   slug: 'seo-settings',
@@ -29,8 +33,13 @@ export const SEOSettings: GlobalConfig = {
       name: 'siteTitle',
       type: 'text',
       required: true,
-      defaultValue: 'LOVIXA Cosmetic | Pure Botanical Hair Wellness & Shampoo',
-      label: 'Default Site Title',
+      defaultValue: 'LOVIXA COSMETIC | Botanical Shampoo & Hair Oil',
+      label: 'Default Site Title (<= 60 chars)',
+      validate: (val: unknown) => validateSeoTitleLength(val),
+      admin: {
+        description:
+          'Rendered as homepage <title>. Keep <= 60 characters and distinct from the homepage H1 heading.',
+      },
     },
     {
       name: 'titleSeparator',
@@ -43,7 +52,11 @@ export const SEOSettings: GlobalConfig = {
       type: 'textarea',
       required: true,
       defaultValue: 'Shop LOVIXA botanical hair care essentials online in India — Rosemary & Methi Dana Shampoo (200ml), nourishing Hair Oil (100ml), and Hair Care Duo.',
-      label: 'Default Meta Description',
+      label: 'Default Meta Description (<= 155 chars)',
+      validate: (val: unknown) => validateSeoDescriptionLength(val),
+      admin: {
+        description: 'Recommended length: 120–155 characters.',
+      },
     },
     {
       name: 'keywords',
@@ -113,6 +126,24 @@ export const SEOSettings: GlobalConfig = {
         { name: 'addressCountry', type: 'text', defaultValue: 'IN' },
         { name: 'instagramUrl', type: 'text', defaultValue: 'https://www.instagram.com/lovixa_cosmetic' },
         { name: 'facebookUrl', type: 'text', defaultValue: 'https://www.facebook.com/p/Lovixa-Harbel-Care-61574511437687/' },
+        {
+          name: 'isPhysicalStore',
+          type: 'checkbox',
+          defaultValue: false,
+          label: 'Physical Retail Studio Open to Walk-In Customers',
+          admin: {
+            description:
+              'Keep unchecked if Surat address is registered office/fulfillment only. Check ONLY when verified walk-in store hours are provided (emits LocalBusiness schema).',
+          },
+        },
+        {
+          name: 'openingHours',
+          type: 'text',
+          label: 'Store Opening Hours (e.g. Mo-Sa 10:00-18:00)',
+          admin: {
+            description: 'Used in LocalBusiness schema only when Physical Retail Studio is enabled.',
+          },
+        },
       ],
     },
   ],

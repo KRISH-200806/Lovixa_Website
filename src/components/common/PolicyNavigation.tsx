@@ -40,9 +40,9 @@ export function PolicyNavigation({
 
   return (
     <div className="pt-8 border-t border-[#E8C4D4]/60">
-      <h3 className="text-xs uppercase tracking-widest text-[#6B2D5C] font-bold font-sans mb-3">
+      <h2 className="text-xs uppercase tracking-widest text-[#6B2D5C] font-bold font-sans mb-3">
         {activeHeading}
-      </h3>
+      </h2>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
         {activeLinks.map((item) => {
           const isActive = pathname === item.link

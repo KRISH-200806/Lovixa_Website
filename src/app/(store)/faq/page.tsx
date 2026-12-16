@@ -7,7 +7,7 @@ import { getPublicPageResolution, type FAQItem } from '@/lib/cms/pages'
 import { isVerifiedAdminDraftPreview } from '@/lib/cms/preview'
 import { getStorefrontSEOSettings } from '@/lib/cms/products'
 import { buildPageMetadata } from '@/lib/seo-meta'
-import { generateBreadcrumbJsonLd, generateFaqJsonLd } from '@/lib/seo/schema'
+import { generateBreadcrumbJsonLd, generateFaqJsonLd, generateWebPageJsonLd } from '@/lib/seo/schema'
 
 export const revalidate = 300
 
@@ -67,6 +67,15 @@ export default async function FAQPage() {
         ? page.faqItems
         : DEFAULT_FAQS
 
+  const webPageSchema = generateWebPageJsonLd({
+    name: page?.title || 'Frequently Asked Questions — LOVIXA COSMETIC',
+    description:
+      page?.seo?.metaDescription ||
+      page?.subtitle ||
+      'Answers to your questions regarding LOVIXA formulations, orders, and delivery.',
+    url: '/faq',
+    ...(page?.updatedAt ? { dateModified: page.updatedAt } : {}),
+  })
   const faqSchema = generateFaqJsonLd(faqItems)
   const breadcrumbsJsonLd = generateBreadcrumbJsonLd([
     { name: 'Home', item: '/' },
@@ -80,7 +89,8 @@ export default async function FAQPage() {
       pageStatus={page?._status}
       isDraftPreview={isDraftPreview}
       previewRedirectPath="/faq"
-      jsonLdScripts={[faqSchema, breadcrumbsJsonLd]}
+      jsonLdScripts={[webPageSchema, faqSchema, breadcrumbsJsonLd]}
+      updatedAt={page?.updatedAt}
       wrapperClassName="bg-[#FBF6F8] min-h-[75vh] py-6 sm:py-10 text-[#2B1822]"
     />
   )

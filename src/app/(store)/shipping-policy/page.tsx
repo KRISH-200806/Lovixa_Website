@@ -64,6 +64,7 @@ export default async function ShippingPolicyPage() {
       page?.subtitle ||
       'Detailed shipping guidelines, dispatch timeframes, and pan-India delivery details for LOVIXA orders.',
     url: '/shipping-policy',
+    ...(page?.updatedAt ? { dateModified: page.updatedAt } : {}),
   })
 
   const breadcrumbsJsonLd = generateBreadcrumbJsonLd([
@@ -79,6 +80,8 @@ export default async function ShippingPolicyPage() {
       isDraftPreview={isDraftPreview}
       previewRedirectPath="/shipping-policy"
       jsonLdScripts={[webPageJsonLd, breadcrumbsJsonLd]}
+      updatedAt={page?.updatedAt}
+      showLastUpdated={false}
       wrapperClassName="bg-[#FBF6F8] min-h-[75vh] py-6 sm:py-10 text-[#2B1822]"
     />
   )

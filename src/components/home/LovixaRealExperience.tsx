@@ -25,78 +25,7 @@ interface ExperienceReel {
   discount: string
 }
 
-const REELS: ExperienceReel[] = [
-  {
-    id: 'reel_1',
-    title: 'My 14-Day Shampoo Transformation',
-    customerName: 'Priya S., Mumbai',
-    views: '2.5k',
-    videoThumbnail: '/images/reel-1.jpg',
-    productId: 'prod_shampoo',
-    productTitle: 'LOVIXA Botanical Refreshing Shampoo',
-    productImage: '/images/lovixa-shampoo.jpg',
-    productSlug: 'lovixa-shampoo',
-    price: 299,
-    compareAtPrice: 399,
-    discount: '25% OFF',
-  },
-  {
-    id: 'reel_2',
-    title: 'How I Apply Hair Oil for Root Growth',
-    customerName: 'Ananya M., Delhi',
-    views: '3.8k',
-    videoThumbnail: '/images/reel-2.jpg',
-    productId: 'prod_oil',
-    productTitle: 'LOVIXA 14 Herbs Rosemary Hair Oil (100ml)',
-    productImage: '/images/lovixa-hairoil.jpg',
-    productSlug: 'lovixa-hair-oil',
-    price: 299,
-    compareAtPrice: 399,
-    discount: '25% OFF',
-  },
-  {
-    id: 'reel_3',
-    title: 'Say Goodbye to Frizz & Scalp Flakes',
-    customerName: 'Kavita R., Ahmedabad',
-    views: '1.9k',
-    videoThumbnail: '/images/lovixa-insta-1.jpg',
-    productId: 'prod_duo',
-    productTitle: 'LOVIXA Complete Hair Care Duo Set',
-    productImage: '/images/lovixa-duo.jpg',
-    productSlug: 'lovixa-hair-care-duo',
-    price: 549,
-    compareAtPrice: 699,
-    discount: '21% OFF',
-  },
-  {
-    id: 'reel_4',
-    title: 'The Best Ayurvedic Scalp Massage Ritual',
-    customerName: 'Sneha P., Bengaluru',
-    views: '4.2k',
-    videoThumbnail: '/images/lovixa-insta-2.jpg',
-    productId: 'prod_oil',
-    productTitle: 'LOVIXA 14 Herbs Rosemary Hair Oil (100ml)',
-    productImage: '/images/lovixa-hairoil.jpg',
-    productSlug: 'lovixa-hair-oil',
-    price: 299,
-    compareAtPrice: 399,
-    discount: '25% OFF',
-  },
-  {
-    id: 'reel_5',
-    title: 'Unboxing My Daily Essentials Kit',
-    customerName: 'Rhea D., Pune',
-    views: '2.1k',
-    videoThumbnail: '/images/lovixa-insta-3.jpg',
-    productId: 'prod_duo',
-    productTitle: 'LOVIXA Hair Care Duo (200ml Shampoo + 100ml Oil)',
-    productImage: '/images/lovixa-duo.jpg',
-    productSlug: 'lovixa-hair-care-duo',
-    price: 549,
-    compareAtPrice: 699,
-    discount: '21% OFF',
-  },
-]
+const REELS: ExperienceReel[] = []
 
 interface Props {
   data?: StorefrontRealExperienceData
@@ -108,14 +37,18 @@ export function LovixaRealExperience({ data }: Props) {
   const [addedSlug, setAddedSlug] = useState<string | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
 
-  const heading = data?.heading || 'Real Rituals, Visible Transformations'
+  const heading = data?.heading || 'Real Rituals & Community Moments'
   const subtitle =
     data?.subtitle ||
-    'Authentic hair journeys, daily rituals, and unfiltered results shared by our loyal community'
+    'Consented routines and product rituals shared by our community'
   const viewAllText = data?.viewAllText || 'VIEW ALL'
   const viewAllLink =
     data?.viewAllLink && isValidCmsHref(data.viewAllLink) ? data.viewAllLink : '/products'
   const reels: any[] = data?.reels && data.reels.length > 0 ? data.reels : REELS
+
+  if (!reels || reels.length === 0) {
+    return null
+  }
 
   const handleAddToCart = (item: any) => {
     addItem({

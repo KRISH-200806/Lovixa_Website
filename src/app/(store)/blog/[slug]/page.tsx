@@ -14,14 +14,18 @@ import { getBlogPostBySlug, getBlogPosts, getRelatedBlogPosts } from '@/lib/cms/
 import { getBlogSettingsData } from '@/lib/cms/layout'
 import { resolveBlogPostCta } from '@/lib/cms/blog-settings-defaults'
 import { getStorefrontProducts, getStorefrontSEOSettings } from '@/lib/cms/products'
+import { getStoreSettings } from '@/lib/cms/queries'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { BlogShareButtons } from '@/components/blog/BlogShareButtons'
+import { LastUpdatedStamp } from '@/components/common/LastUpdatedStamp'
+import { JsonLd } from '@/lib/seo/jsonld'
 import { buildPageMetadata } from '@/lib/seo-meta'
-import { buildCanonicalUrl } from '@/lib/seo-constants'
+import { DEFAULT_LOGO_PATH, buildCanonicalUrl } from '@/lib/seo-constants'
 import {
   generateBlogPostingJsonLd,
   generateBreadcrumbJsonLd,
   generateFaqJsonLd,
+  generateHowToJsonLd,
 } from '@/lib/seo/schema'
 
 export const revalidate = 300
@@ -93,11 +97,23 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
     notFound()
   }
 
-  const [relatedPosts, featuredProducts, blogSettings] = await Promise.all([
+  const [relatedPosts, featuredProducts, blogSettings, storeSettings] = await Promise.all([
     getRelatedBlogPosts(slug, post.category, 3),
     getStorefrontProducts({ limit: 3 }),
     getBlogSettingsData(),
+    getStoreSettings(),
   ])
+  const typedBranding = ((storeSettings || {}) as {
+    branding?: { logo?: { url?: string | null } | string | null; logoUrl?: string | null } | null
+  }).branding
+  const cmsLogoUrl =
+    (typedBranding?.logo &&
+    typeof typedBranding.logo === 'object' &&
+    typeof typedBranding.logo.url === 'string'
+      ? typedBranding.logo.url
+      : null) ||
+    typedBranding?.logoUrl ||
+    DEFAULT_LOGO_PATH
   const postCta = resolveBlogPostCta(post.ctaOverride, blogSettings.postCta)
 
   const coverImage =
@@ -126,6 +142,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
     description: post.excerpt,
     url: articleUrl,
     image: coverImage,
+    logo: cmsLogoUrl,
     datePublished: post.publishedAt || post.createdAt,
     dateModified: post.updatedAt || post.publishedAt || post.createdAt,
     authorName: post.author || 'LOVIXA Botanical Research Team',
@@ -144,22 +161,25 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
       ? generateFaqJsonLd(post.faqSection)
       : null
 
+  const howToSteps = Array.isArray(post.howToSteps)
+    ? post.howToSteps
+        .map((s) => ({ name: s.name, text: s.instruction }))
+        .filter((s) => Boolean(s.text))
+    : []
+  const howToSchema =
+    howToSteps.length >= 2
+      ? generateHowToJsonLd({
+          name: post.title,
+          description: post.excerpt,
+          url: articleUrl,
+          image: coverImage,
+          steps: howToSteps,
+        })
+      : null
+
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      {faqSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-        />
-      )}
+      <JsonLd data={[articleSchema, breadcrumbSchema, faqSchema, howToSchema]} />
 
       <article className="bg-[#FBF6F8] min-h-[75vh] py-6 sm:py-10 text-[#2B1822]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
@@ -184,7 +204,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
             </div>
 
             <h1 className="text-2xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#2B1822] leading-tight">
-              {post.title}
+              {post.h1Title || post.title}
             </h1>
 
             <p className="text-base sm:text-lg text-[#2B1822]/80 leading-relaxed font-sans">
@@ -208,6 +228,12 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
                   <Clock className="w-3.5 h-3.5 text-[#6B2D5C]" />
                   <span>{post.readTime || '4 min read'}</span>
                 </span>
+                {(post.updatedAt || post.publishedAt || post.createdAt) && (
+                  <>
+                    <span>•</span>
+                    <LastUpdatedStamp date={post.updatedAt || post.publishedAt || post.createdAt} />
+                  </>
+                )}
               </div>
 
               {/* Share Component */}

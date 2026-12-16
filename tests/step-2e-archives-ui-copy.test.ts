@@ -45,7 +45,7 @@ describe('Step 2E Archives, Blog Settings, UI Copy & Cleanup', () => {
       const blogResolved = resolveArchivePageData(null, BLOG_ARCHIVE_DEFAULTS)
       assert.equal(
         blogResolved.seo.title,
-        'Hair Wellness Journal & Botanical Care Guides | LOVIXA COSMETIC',
+        'Hair Wellness Journal & Botanical Guides | LOVIXA COSMETIC',
       )
       assert.equal(blogResolved.seo.image, '/images/lovixa-og.jpg')
       assert.equal(blogResolved.banner.title, 'The Hair Care Journal,')

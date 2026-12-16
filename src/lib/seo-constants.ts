@@ -98,7 +98,9 @@ export function toAbsoluteMediaUrl(
 
 export const SITE_URL = getCanonicalBaseUrl()
 export const SITE_NAME = 'LOVIXA COSMETIC'
-export const DEFAULT_HOME_TITLE = 'LOVIXA Cosmetic | Pure Botanical Hair Wellness & Shampoo'
+export const DEFAULT_HOME_TITLE = 'LOVIXA COSMETIC | Botanical Shampoo & Hair Oil'
+export const DEFAULT_HOME_H1_HEADING = 'Ayurvedic Hair Wellness'
+export const DEFAULT_HOME_H1_HIGHLIGHT = 'Crafted for Daily Scalp Care'
 export const SITE_DESCRIPTION =
   'Shop LOVIXA botanical hair care essentials online in India — Rosemary & Methi Dana Shampoo (200ml), nourishing Hair Oil (100ml), and Hair Care Duo.'
 export const SITE_KEYWORDS = [
@@ -112,5 +114,6 @@ export const SITE_KEYWORDS = [
   'sulfate free shampoo',
 ]
 export const DEFAULT_OG_IMAGE_PATH = '/images/lovixa-og.jpg'
+export const DEFAULT_LOGO_PATH = '/images/lovixa-logo.webp'
 export const THEME_COLOR = '#2B1822'
 export const BRAND_COLOR = '#6B2D5C'

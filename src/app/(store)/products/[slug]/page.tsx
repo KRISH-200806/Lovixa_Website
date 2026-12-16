@@ -13,7 +13,9 @@ import { ProductDetailSkeleton } from '@/components/skeletons/StoreSkeletons'
 import {
   generateProductJsonLd,
   generateBreadcrumbJsonLd,
+  generateHowToJsonLd,
 } from '@/lib/seo/schema'
+import { JsonLd } from '@/lib/seo/jsonld'
 import { buildProductPageMetadata } from '@/lib/seo-meta'
 import { buildCanonicalUrl } from '@/lib/seo-constants'
 
@@ -63,20 +65,50 @@ async function ProductDetailContent({
   const imageUrls = product.images?.map((img) => img.url) || []
   const approvedReviews = product.approvedReviews || []
 
+  const hasMultipleVariants = Array.isArray(product.variants) && product.variants.length > 1
+  const defaultVariant =
+    product.variants && product.variants.length > 0 ? product.variants[0] : undefined
+  const activePrice =
+    hasMultipleVariants && defaultVariant?.price != null ? defaultVariant.price : product.price
+  const activeStock =
+    hasMultipleVariants && defaultVariant?.inventory != null
+      ? defaultVariant.inventory
+      : (product.stock ?? 50)
+  const activeSku = defaultVariant?.sku || product.sku || product.slug
+
   const productJsonLd = generateProductJsonLd({
     title: product.title,
     description: product.seo?.metaDescription || product.shortDescription || product.title,
     images: imageUrls,
-    sku: product.variants?.[0]?.sku || product.sku || product.slug,
-    price: product.price,
+    sku: activeSku,
+    price: activePrice,
     currency: 'INR',
-    availability: (product.stock ?? 0) > 0 ? 'InStock' : 'OutOfStock',
+    availability: activeStock > 0 ? 'InStock' : 'OutOfStock',
     brandName: product.brand || 'LOVIXA COSMETIC',
     ratingValue: approvedReviews.length > 0 ? product.rating : undefined,
     reviewCount: approvedReviews.length > 0 ? approvedReviews.length : undefined,
     reviews: approvedReviews.length > 0 ? approvedReviews : undefined,
     url: productUrl,
   })
+
+  const howToSteps = Array.isArray(product.ritualSteps)
+    ? product.ritualSteps
+        .map((st) => ({
+          name: st?.title || undefined,
+          text: st?.instruction || '',
+        }))
+        .filter((s) => Boolean(s.text))
+    : []
+  const howToJsonLd =
+    howToSteps.length >= 2
+      ? generateHowToJsonLd({
+          name: `How to Use ${product.title}`,
+          description: product.takeaway || product.shortDescription || product.title,
+          url: productUrl,
+          image: imageUrls[0],
+          steps: howToSteps,
+        })
+      : null
 
   const primaryCategory = product.category
     ? categories.find((c) => c.slug === product.category || c.name === product.category)
@@ -100,15 +132,7 @@ async function ProductDetailContent({
 
   return (
     <>
-      {/* Schema.org Product & Breadcrumbs Structured Data */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }}
-      />
+      <JsonLd data={[productJsonLd, breadcrumbsJsonLd, howToJsonLd]} />
 
       <ProductDetailClient
         product={product}

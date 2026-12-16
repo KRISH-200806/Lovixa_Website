@@ -1,4 +1,5 @@
 import {
+  DEFAULT_LOGO_PATH,
   SITE_NAME,
   buildCanonicalUrl,
   getCanonicalBaseUrl,
@@ -126,7 +127,7 @@ export function generateOrganizationJsonLd({
   name = SITE_NAME,
   legalName,
   url,
-  logo = '/images/lovixa-logo.png',
+  logo = DEFAULT_LOGO_PATH,
   contactEmail = 'lovixacosmetic@gmail.com',
   contactPhone = '+91 97124 60509',
   streetAddress = 'Yogi Chowk Rd, Jai Bhawani Society, Punagam, Varachha',
@@ -228,11 +229,13 @@ export function generateCollectionPageJsonLd({
   description,
   url,
   items,
+  dateModified,
 }: {
   name: string
   description: string
   url: string
   items?: Array<{ name: string; url: string }>
+  dateModified?: string
 }) {
   const canonicalUrl = buildCanonicalUrl(url, url)
   return {
@@ -241,6 +244,7 @@ export function generateCollectionPageJsonLd({
     name,
     description,
     url: canonicalUrl,
+    ...(dateModified ? { dateModified } : {}),
     ...(items && items.length > 0
       ? {
           mainEntity: {
@@ -262,24 +266,81 @@ export function generateWebPageJsonLd({
   description,
   url,
   type = 'WebPage',
+  datePublished,
+  dateModified,
+  image,
 }: {
   name: string
   description: string
   url: string
   type?: 'WebPage' | 'AboutPage' | 'ContactPage'
+  datePublished?: string
+  dateModified?: string
+  image?: string
 }) {
   const canonicalUrl = buildCanonicalUrl(url, url)
+  const baseUrl = getCanonicalBaseUrl()
+  const absoluteImage = image ? toAbsoluteMediaUrl(image, baseUrl) : ''
   return {
     '@context': 'https://schema.org',
     '@type': type,
     name,
     description,
     url: canonicalUrl,
+    ...(absoluteImage ? { primaryImageOfPage: { '@type': 'ImageObject', url: absoluteImage } } : {}),
+    ...(datePublished ? { datePublished } : {}),
+    ...(dateModified ? { dateModified } : {}),
     isPartOf: {
       '@type': 'WebSite',
+      '@id': `${baseUrl}/#website`,
       name: SITE_NAME,
-      url: getCanonicalBaseUrl(),
+      url: baseUrl,
     },
+  }
+}
+
+export function generateHowToJsonLd({
+  name,
+  description,
+  url,
+  image,
+  totalTime,
+  steps,
+}: {
+  name: string
+  description: string
+  url: string
+  image?: string
+  totalTime?: string
+  steps: Array<{ name?: string; text: string }>
+}) {
+  const cleanSteps = steps
+    .map((s) => ({
+      name: s.name?.trim(),
+      text: s.text?.trim(),
+    }))
+    .filter((s) => Boolean(s.text))
+
+  if (cleanSteps.length < 2) return null
+
+  const baseUrl = getCanonicalBaseUrl()
+  const canonicalUrl = buildCanonicalUrl(url, url, baseUrl)
+  const absoluteImage = image ? toAbsoluteMediaUrl(image, baseUrl) : ''
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name,
+    description,
+    url: canonicalUrl,
+    ...(absoluteImage ? { image: absoluteImage } : {}),
+    ...(totalTime ? { totalTime } : {}),
+    step: cleanSteps.map((s, idx) => ({
+      '@type': 'HowToStep',
+      position: idx + 1,
+      ...(s.name ? { name: s.name } : {}),
+      text: s.text,
+    })),
   }
 }
 
@@ -288,6 +349,7 @@ export function generateBlogPostingJsonLd({
   description,
   url,
   image,
+  logo = DEFAULT_LOGO_PATH,
   datePublished,
   dateModified,
   authorName = 'LOVIXA Botanical Research Team',
@@ -299,6 +361,7 @@ export function generateBlogPostingJsonLd({
   description: string
   url: string
   image?: string
+  logo?: string
   datePublished?: string
   dateModified?: string
   authorName?: string
@@ -309,6 +372,7 @@ export function generateBlogPostingJsonLd({
   const canonicalUrl = buildCanonicalUrl(url, url)
   const baseUrl = getCanonicalBaseUrl()
   const absoluteImage = toAbsoluteMediaUrl(image || '/images/lovixa-og.jpg', baseUrl)
+  const absoluteLogo = toAbsoluteMediaUrl(logo || DEFAULT_LOGO_PATH, baseUrl)
   const isOrgAuthor = /lovixa|team|editorial|research/i.test(authorName)
 
   return {
@@ -333,7 +397,7 @@ export function generateBlogPostingJsonLd({
       url: baseUrl,
       logo: {
         '@type': 'ImageObject',
-        url: toAbsoluteMediaUrl('/images/lovixa-logo.webp', baseUrl),
+        url: absoluteLogo,
       },
     },
     ...(articleSection ? { articleSection } : {}),

@@ -115,12 +115,12 @@ export const DEFAULT_ANNOUNCEMENT_BAR: LayoutAnnouncementBarData = {
     },
     {
       iconType: 'sparkles',
-      text: '100% AYURVEDIC COLD-PRESSED BOTANICAL HAIR CARE',
+      text: 'BOTANICAL-RICH COLD-PRESSED HAIR CARE',
       link: '/#why-choose',
     },
     {
       iconType: 'shield',
-      text: 'DERMATOLOGICALLY TESTED • ZERO HARSH SULFATES • CRUELTY-FREE',
+      text: 'GENTLE ON SENSITIVE SCALP • ZERO HARSH SULFATES • CRUELTY-FREE',
       link: '/#why-choose',
     },
   ],

@@ -45,6 +45,12 @@ import { AnnouncementBar } from './globals/AnnouncementBar'
 import { UiCopy } from './globals/UiCopy'
 import { BlogSettings } from './globals/BlogSettings'
 import { getR2Config, buildR2PublicUrl } from './lib/storage/r2-config'
+import {
+  fitSeoDescription,
+  fitSeoTitle,
+  validateSeoDescriptionLength,
+  validateSeoTitleLength,
+} from './lib/seo/validation'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -143,15 +149,53 @@ export default buildConfig({
       collections: ['products', 'categories', 'pages', 'blog-posts'],
       uploadsCollection: 'media',
       tabbedUI: true,
+      fields: ({ defaultFields }) =>
+        defaultFields.map((field) => {
+          if ('name' in field && field.type === 'text' && field.name === 'title') {
+            return {
+              ...field,
+              validate: (val: unknown) => validateSeoTitleLength(val),
+              admin: {
+                ...field.admin,
+                description: 'Recommended <= 60 characters. Use wording distinct from the visible H1.',
+              },
+            }
+          }
+          if ('name' in field && field.type === 'textarea' && field.name === 'description') {
+            return {
+              ...field,
+              validate: (val: unknown) => validateSeoDescriptionLength(val),
+              admin: {
+                ...field.admin,
+                description: 'Recommended <= 155 characters for search snippet display.',
+              },
+            }
+          }
+          return field
+        }),
       generateTitle: ({ doc }) => {
         const data = (doc || {}) as Record<string, unknown>
-        const title = typeof data.title === 'string' ? data.title.trim() : typeof data.name === 'string' ? data.name.trim() : ''
-        return title ? `${title} | LOVIXA COSMETIC` : 'LOVIXA COSMETIC | Botanical Hair Care'
+        const title =
+          typeof data.title === 'string'
+            ? data.title.trim()
+            : typeof data.name === 'string'
+              ? data.name.trim()
+              : ''
+        return fitSeoTitle(title || 'Botanical Hair Care')
       },
       generateDescription: ({ doc }) => {
         const data = (doc || {}) as Record<string, unknown>
-        const shortDesc = typeof data.shortDescription === 'string' ? data.shortDescription.trim() : typeof data.description === 'string' ? data.description.trim() : ''
-        return shortDesc || 'Embrace Your Natural Beauty with LOVIXA Ayurvedic & Botanical Hair Care Essentials.'
+        const shortDesc =
+          typeof data.shortDescription === 'string'
+            ? data.shortDescription.trim()
+            : typeof data.description === 'string'
+              ? data.description.trim()
+              : typeof data.excerpt === 'string'
+                ? data.excerpt.trim()
+                : ''
+        return fitSeoDescription(
+          shortDesc || 'Shop LOVIXA botanical hair wellness essentials crafted for everyday hair care.',
+        )
       },
     }),
     redirectsPlugin({

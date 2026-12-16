@@ -2,6 +2,10 @@ import type { CollectionConfig } from 'payload'
 import { docTag, listTag } from '@/lib/cms/cache-tags'
 import { stripSystemFieldsBeforeOperation } from '@/hooks/stripSystemFields'
 import { syncSlugChangeRedirect } from '@/lib/cms/slug-redirects'
+import {
+  validateSeoDescriptionLength,
+  validateSeoTitleLength,
+} from '@/lib/seo/validation'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
@@ -85,6 +89,14 @@ export const Categories: CollectionConfig = {
       required: true,
     },
     {
+      name: 'h1Title',
+      type: 'text',
+      label: 'Display H1 Heading (Optional Override)',
+      admin: {
+        description: 'Optional visible H1 wording distinct from SEO Meta Title. Falls back to Category Name.',
+      },
+    },
+    {
       name: 'highlightTitle',
       type: 'text',
       label: 'Hero Highlight Subtitle',
@@ -146,8 +158,20 @@ export const Categories: CollectionConfig = {
       type: 'group',
       label: 'SEO Metadata',
       fields: [
-        { name: 'metaTitle', type: 'text', label: 'SEO Title' },
-        { name: 'metaDescription', type: 'textarea', label: 'Meta Description' },
+        {
+          name: 'metaTitle',
+          type: 'text',
+          label: 'SEO Title (<= 60 chars)',
+          validate: (val: unknown) => validateSeoTitleLength(val),
+          admin: { description: 'Recommended <= 60 characters and distinct from the category H1.' },
+        },
+        {
+          name: 'metaDescription',
+          type: 'textarea',
+          label: 'Meta Description (<= 155 chars)',
+          validate: (val: unknown) => validateSeoDescriptionLength(val),
+          admin: { description: 'Recommended <= 155 characters.' },
+        },
         { name: 'canonicalUrl', type: 'text', label: 'Canonical URL' },
         { name: 'ogImage', type: 'upload', relationTo: 'media', label: 'Meta / Open Graph Image' },
         { name: 'noIndex', type: 'checkbox', label: 'Disallow Indexing (noindex)', defaultValue: false },

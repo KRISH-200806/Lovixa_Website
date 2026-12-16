@@ -7,8 +7,8 @@
  */
 
 export const DEFAULT_HERO_TRUST_PILLARS = [
-  { iconType: 'leaf', title: '100% Botanical Extracts', desc: 'Sulfate & Paraben Free' },
-  { iconType: 'shield', title: 'Dermatologist Tested', desc: 'Gentle on Sensitive Scalp' },
+  { iconType: 'leaf', title: 'Botanical-Rich Formula', desc: 'Sulfate & Paraben Free' },
+  { iconType: 'shield', title: 'Gentle on Sensitive Scalp', desc: 'Mild Everyday Cleanser' },
   { iconType: 'droplets', title: 'Cold-Pressed Nutrition', desc: 'Deep Root Conditioning' },
   { iconType: 'truck', title: 'Free Pan-India Delivery', desc: 'On All Prepaid Orders' },
   { iconType: 'rotate', title: '7-Day Easy Resolution', desc: 'Hassle-Free Damaged Transit Care' },
@@ -69,23 +69,23 @@ export const LEGACY_PRODUCT_DATA: Record<string, LegacyProductMigrationPayload> 
       'Sulfate- & paraben-free Rosemary and Methi Dana cleanser crafted in India for men and women with natural, untreated hair dealing with oily scalp buildup, flakes, or frizz (not intended for keratin- or chemically-straightened hair).',
     bestFor: 'Oily scalp buildup, dandruff flakes & gentle alternate-day cleansing',
     cadence: 'Alternate days (3–4x weekly)',
-    batchResultsHeading: '21-Day Routine & Batch Testing Notes',
-    batchResultsSource: 'Source: LOVIXA Surat Formulation Lab Notes (2026)',
+    batchResultsHeading: 'Suggested 21-Day Routine',
+    batchResultsSource: '',
     batchResults: [
       {
-        label: 'Week 1 (Washes 1–3)',
+        label: 'Phase 1 (Washes 1–3)',
         value: 'Washes 1–3',
-        note: 'Refreshing Rosemary scalp cleanse that lifts surface sebum cleanly with zero waxy silicone buildup.',
+        note: 'Begin alternate-day cleansing with rosemary and methi dana extract to wash away surface oil cleanly.',
       },
       {
-        label: 'Week 2 (Washes 4–6)',
+        label: 'Phase 2 (Washes 4–6)',
         value: 'Washes 4–6',
-        note: 'Improved wet-comb slip and calmer scalp comfort between alternate-day washes.',
+        note: 'Continue steady alternate-day washing while pairing pre-wash oil on ends and lengths.',
       },
       {
-        label: 'Week 3 (Day 21)',
+        label: 'Phase 3 (Day 21)',
         value: 'Day 21',
-        note: 'Balanced scalp oil rhythm with lighter, more manageable roots across natural untreated hair.',
+        note: 'Maintain a consistent wash-day cadence tailored for natural, untreated hair.',
       },
     ],
     actives: [
@@ -105,7 +105,7 @@ export const LEGACY_PRODUCT_DATA: Record<string, LegacyProductMigrationPayload> 
     benefits: [
       { claim: 'Gentle everyday clarifying without dryness or straw-like feel', highlight: true },
       { claim: 'Leaves hair soft, manageable, and naturally buoyant', highlight: true },
-      { claim: 'Balanced scalp-friendly pH formulation', highlight: false },
+      { claim: 'Gentle botanical cleansing tailored for regular scalp comfort', highlight: false },
       { claim: 'Free from harsh SLS/SLES sulfates, parabens, and mineral oil', highlight: true },
     ],
     ritualSteps: [
@@ -137,23 +137,23 @@ export const LEGACY_PRODUCT_DATA: Record<string, LegacyProductMigrationPayload> 
       '14-herb cold-pressed Rosemary, Bhringraj & Amla root elixir designed in India for men and women with natural hair facing hair fall breakage, thinning zones, and dry ends (not intended for keratin-treated hair).',
     bestFor: 'Hair fall breakage, thinning zones, dry scalp & frizzy ends',
     cadence: '2–3x weekly (20–30 mins pre-wash or overnight)',
-    batchResultsHeading: '21-Day Routine & Batch Testing Notes',
-    batchResultsSource: 'Source: LOVIXA Surat Formulation Lab Notes (2026)',
+    batchResultsHeading: 'Suggested 21-Day Routine',
+    batchResultsSource: '',
     batchResults: [
       {
-        label: 'Week 1 (Massages 1–3)',
+        label: 'Phase 1 (Massages 1–3)',
         value: 'Massages 1–3',
-        note: 'Even root distribution via the comb nozzle and clean single-lather rinse-off with sulfate-free shampoo.',
+        note: 'Distribute oil evenly through roots using the comb applicator nozzle before a single shampoo wash.',
       },
       {
-        label: 'Week 2 (Massages 4–6)',
+        label: 'Phase 2 (Massages 4–6)',
         value: 'Massages 4–6',
-        note: 'Softer mid-lengths and less tangling when combing damp hair after pre-wash oiling.',
+        note: 'Keep mid-lengths lightly coated 20–30 minutes pre-wash to soften dry ends while detangling.',
       },
       {
-        label: 'Week 3 (Day 21)',
+        label: 'Phase 3 (Day 21)',
         value: 'Day 21',
-        note: 'Reduced dry-end flyaways and stronger-feeling roots during regular brushing.',
+        note: 'Establish a steady 2–3x weekly pre-wash oiling routine for conditioning roots and ends.',
       },
     ],
     actives: [
@@ -173,7 +173,7 @@ export const LEGACY_PRODUCT_DATA: Record<string, LegacyProductMigrationPayload> 
     benefits: [
       { claim: 'Deep root-to-tip nourishment for stronger, silky strands', highlight: true },
       { claim: 'Non-greasy, lightweight texture that washes out in one gentle lather', highlight: true },
-      { claim: 'Helps reduce brushing breakage and restore healthy natural shine', highlight: false },
+      { claim: 'Conditions hair strands for smoother combing and natural shine', highlight: false },
       { claim: 'Integrated comb applicator nozzle reaches roots cleanly without waste', highlight: true },
     ],
     ritualSteps: [
@@ -203,25 +203,25 @@ export const LEGACY_PRODUCT_DATA: Record<string, LegacyProductMigrationPayload> 
   'lovixa-hair-care-duo': {
     takeaway:
       'Complete 2-step Ayurvedic hair care routine pairing cold-pressed 14-Herb Rosemary Oil with sulfate-free Rosemary & Methi Dana Shampoo for natural hair fall, frizz, and scalp balance (not intended for keratin-treated hair).',
-    bestFor: 'Full root-to-tip breakage, frizz control & 21-day scalp balance',
+    bestFor: 'Coordinated oiling + gentle cleansing routine for natural hair',
     cadence: 'Full 2-step ritual (3x weekly for 21 days)',
-    batchResultsHeading: '21-Day Routine & Batch Testing Notes',
-    batchResultsSource: 'Source: LOVIXA Surat Formulation Lab Notes (2026)',
+    batchResultsHeading: 'Suggested 21-Day Routine',
+    batchResultsSource: '',
     batchResults: [
       {
-        label: 'Week 1 (Washes 1–3)',
+        label: 'Phase 1 (Washes 1–3)',
         value: 'Washes 1–3',
-        note: 'Refreshing Rosemary scalp cleanse after oiling with zero waxy silicone buildup.',
+        note: 'Pair 4–5 drops of cold-pressed Hair Oil pre-wash with gentle Rosemary Shampoo cleansing.',
       },
       {
-        label: 'Week 2 (Washes 4–6)',
+        label: 'Phase 2 (Washes 4–6)',
         value: 'Washes 4–6',
-        note: 'Improved wet-comb slip and noticeably softer mid-lengths after overnight oiling.',
+        note: 'Follow consistent 20–30 minute pre-wash oiling before gentle alternate-day washes.',
       },
       {
-        label: 'Week 3 (Day 21)',
+        label: 'Phase 3 (Day 21)',
         value: 'Day 21',
-        note: 'Balanced scalp oil rhythm and lower mechanical breakage during brushing across natural hair types.',
+        note: 'Continue steady 3x weekly 2-step conditioning and cleansing for manageable everyday hair.',
       },
     ],
     actives: [
@@ -423,7 +423,7 @@ export function buildProductStep2DPatch(
   if (isEmptyString(productDoc.batchResultsHeading)) {
     patch.batchResultsHeading = legacy.batchResultsHeading
   }
-  if (isEmptyString(productDoc.batchResultsSource)) {
+  if (isEmptyString(productDoc.batchResultsSource) && legacy.batchResultsSource.trim().length > 0) {
     patch.batchResultsSource = legacy.batchResultsSource
   }
   if (isEmptyArray(productDoc.batchResults)) {

@@ -3,6 +3,10 @@ import { publicReadPublishedProducts } from '@/access/cms'
 import { docTag, listTag } from '@/lib/cms/cache-tags'
 import { syncSlugChangeRedirect } from '@/lib/cms/slug-redirects'
 import { stripSystemFieldsBeforeOperation } from '@/hooks/stripSystemFields'
+import {
+  validateSeoDescriptionLength,
+  validateSeoTitleLength,
+} from '@/lib/seo/validation'
 
 export const Products: CollectionConfig = {
   slug: 'products',
@@ -112,6 +116,15 @@ export const Products: CollectionConfig = {
       name: 'title',
       type: 'text',
       required: true,
+    },
+    {
+      name: 'h1Title',
+      type: 'text',
+      label: 'Display H1 Heading (Optional Override)',
+      admin: {
+        description:
+          'Optional visible page H1 so H1 can differ in phrasing from the SEO Meta Title. Falls back to Product Title.',
+      },
     },
     {
       name: 'slug',
@@ -415,8 +428,24 @@ export const Products: CollectionConfig = {
       type: 'group',
       label: 'Product SEO & Social Metadata',
       fields: [
-        { name: 'metaTitle', type: 'text', label: 'SEO Title Tag' },
-        { name: 'metaDescription', type: 'textarea', label: 'Meta Description' },
+        {
+          name: 'metaTitle',
+          type: 'text',
+          label: 'SEO Title Tag (<= 60 chars)',
+          validate: (val: unknown) => validateSeoTitleLength(val),
+          admin: {
+            description: 'Keep <= 60 characters and distinct from the product Display H1.',
+          },
+        },
+        {
+          name: 'metaDescription',
+          type: 'textarea',
+          label: 'Meta Description (<= 155 chars)',
+          validate: (val: unknown) => validateSeoDescriptionLength(val),
+          admin: {
+            description: 'Recommended <= 155 characters.',
+          },
+        },
         { name: 'focusKeywords', type: 'text', label: 'Focus & Secondary Keywords' },
         { name: 'canonicalUrl', type: 'text', label: 'Canonical URL' },
         { name: 'ogImage', type: 'upload', relationTo: 'media', label: 'Meta / Open Graph Image' },

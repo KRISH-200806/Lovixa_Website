@@ -20,6 +20,7 @@
     "migrate:pages-blocks": "tsx scripts/migrate-pages-to-blocks.ts",
     "migrate:step-2d": "tsx scripts/migrate-step-2d.ts",
     "migrate:step-2e": "tsx scripts/migrate-step-2e.ts",
+    "migrate:phase-4": "tsx scripts/migrate-phase-4.ts",
     "sync:admin": "tsx scripts/sync-admin.ts",
     "payload:migrate": "payload migrate",
     "payload:migrate:create": "payload migrate:create",

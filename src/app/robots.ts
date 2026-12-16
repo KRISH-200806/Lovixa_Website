@@ -18,6 +18,15 @@ export default function robots(): MetadataRoute.Robots {
     '/seo-report',
   ]
 
+  const aiAgents = [
+    'OAI-SearchBot',
+    'PerplexityBot',
+    'ChatGPT-User',
+    'ClaudeBot',
+    'GPTBot',
+    'Google-Extended',
+  ]
+
   return {
     rules: [
       {
@@ -30,6 +39,11 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
         disallow: disallowPaths,
       },
+      ...aiAgents.map((userAgent) => ({
+        userAgent,
+        allow: '/',
+        disallow: disallowPaths,
+      })),
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
   }

@@ -66,6 +66,7 @@ export default async function AboutPage() {
       'Discover LOVIXA COSMETIC — thoughtful, nature-inspired formulations crafted for gentle hair care.',
     url: '/about',
     type: 'AboutPage',
+    ...(page?.updatedAt ? { dateModified: page.updatedAt } : {}),
   })
 
   const breadcrumbsJsonLd = generateBreadcrumbJsonLd([
@@ -81,6 +82,7 @@ export default async function AboutPage() {
       isDraftPreview={isDraftPreview}
       previewRedirectPath="/about"
       jsonLdScripts={[aboutPageJsonLd, breadcrumbsJsonLd]}
+      updatedAt={page?.updatedAt}
     />
   )
 }

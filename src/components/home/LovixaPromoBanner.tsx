@@ -31,9 +31,9 @@ export function LovixaPromoBanner({ data }: Props) {
     data?.features && data.features.length > 0
       ? data.features
       : [
-          'Gentle daily cleanse maintains natural scalp moisture barrier',
-          'Cold-pressed Bhringraj & Rosemary strengthen follicle grip',
-          '100% Ayurvedic • Zero Sulfates • Dermatologically Approved',
+          'Gentle daily cleanse keeps scalp moisture comfortable',
+          'Cold-pressed Bhringraj & Rosemary botanical-rich hair care',
+          'Botanical-Rich Formula • Zero Harsh Sulfates • Silicone Free',
         ]
   const offerPrice = typeof data?.offerPrice === 'number' && data.offerPrice >= 100 ? data.offerPrice : 549
   const comparePrice = typeof data?.comparePrice === 'number' && data.comparePrice >= 100 ? data.comparePrice : 699
@@ -42,7 +42,7 @@ export function LovixaPromoBanner({ data }: Props) {
   const image = data?.image || '/images/lovixa-duo.jpg'
   const shippingText =
     data?.freeShippingText || data?.shippingText || 'Pan-India Express Dispatch'
-  const trustText = data?.trustText || '100% Authentic Ayurvedic'
+  const trustText = data?.trustText || 'Botanical-Rich Hair Care'
 
   const duoProduct = {
     id: 'prod_duo',

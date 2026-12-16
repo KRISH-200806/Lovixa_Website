@@ -9,6 +9,9 @@ import { LovixaCategories } from '@/components/home/LovixaCategories'
 import { LovixaBrandStory } from '@/components/home/LovixaBrandStory'
 import { LovixaFAQ } from '@/components/home/LovixaFAQ'
 import { LovixaCommunity } from '@/components/home/LovixaCommunity'
+import { EeatCredibilitySection, QuickSummarySection } from '@/components/aeo/AeoSections'
+import { LastUpdatedStamp } from '@/components/common/LastUpdatedStamp'
+import { JsonLd } from '@/lib/seo/jsonld'
 import {
   getStorefrontHomepage,
   getStorefrontProducts,
@@ -19,16 +22,16 @@ import { getStoreSettings } from '@/lib/cms/queries'
 import {
   generateOrganizationJsonLd,
   generateWebSiteJsonLd,
+  generateWebPageJsonLd,
   generateFaqJsonLd,
   generateBreadcrumbJsonLd,
-  generateBlogPostingJsonLd,
   generateProductJsonLd,
 } from '@/lib/seo/schema'
 import {
   DEFAULT_HOME_TITLE,
+  DEFAULT_LOGO_PATH,
   DEFAULT_OG_IMAGE_PATH,
   SITE_DESCRIPTION,
-  SITE_KEYWORDS,
   SITE_NAME,
   getCanonicalBaseUrl,
   toAbsoluteMediaUrl,
@@ -103,14 +106,24 @@ export default async function HomePage() {
     getStoreSettings(),
   ])
 
-  interface StoreSettingsSocialInfo {
+  interface StoreSettingsInfo {
     socialLinks?: Array<{ url?: string | null }> | null
     whatsappCheckout?: { businessNumber?: string | null } | null
     contact?: { whatsappNumber?: string | null; email?: string | null; phone?: string | null } | null
+    branding?: { logo?: { url?: string | null } | string | null; logoUrl?: string | null } | null
   }
-  const typedStoreSettings = (storeSettings || {}) as StoreSettingsSocialInfo
+  const typedStoreSettings = (storeSettings || {}) as StoreSettingsInfo
 
   const canonicalBase = getCanonicalBaseUrl(seo.canonicalBaseUrl)
+  const cmsLogoUrl =
+    (typedStoreSettings.branding?.logo &&
+    typeof typedStoreSettings.branding.logo === 'object' &&
+    typeof typedStoreSettings.branding.logo.url === 'string'
+      ? typedStoreSettings.branding.logo.url
+      : null) ||
+    typedStoreSettings.branding?.logoUrl ||
+    DEFAULT_LOGO_PATH
+
   const socialLinks: string[] = []
   if (seo.organization?.instagramUrl) socialLinks.push(seo.organization.instagramUrl)
   if (seo.organization?.facebookUrl) socialLinks.push(seo.organization.facebookUrl)
@@ -127,10 +140,20 @@ export default async function HomePage() {
     if (cleanWa) socialLinks.push(`https://wa.me/${cleanWa}`)
   }
 
+  const resolvedTitle =
+    seo.siteTitle && !seo.siteTitle.includes('Coming Soon')
+      ? seo.siteTitle
+      : DEFAULT_HOME_TITLE
+  const resolvedDescription =
+    seo.defaultMetaDescription && !seo.defaultMetaDescription.includes('launching soon')
+      ? seo.defaultMetaDescription
+      : SITE_DESCRIPTION
+
   const organizationJsonLd = generateOrganizationJsonLd({
     name: seo.organization?.name || SITE_NAME,
     legalName: seo.organization?.legalName || undefined,
     url: canonicalBase,
+    logo: cmsLogoUrl,
     contactEmail: seo.organization?.contactEmail || typedStoreSettings.contact?.email || 'lovixacosmetic@gmail.com',
     contactPhone: seo.organization?.contactPhone || typedStoreSettings.contact?.phone || '+91 97124 60509',
     streetAddress: seo.organization?.streetAddress || undefined,
@@ -144,6 +167,14 @@ export default async function HomePage() {
     url: canonicalBase,
     name: seo.organization?.name || SITE_NAME,
   })
+  const webPageJsonLd = generateWebPageJsonLd({
+    name: resolvedTitle,
+    description: resolvedDescription,
+    url: canonicalBase,
+    type: 'WebPage',
+    image: seo.ogImage || DEFAULT_OG_IMAGE_PATH,
+    ...(homepageData.updatedAt ? { dateModified: homepageData.updatedAt } : {}),
+  })
   const faqJsonLd =
     homepageData.faqs?.items && homepageData.faqs.items.length > 0
       ? generateFaqJsonLd(homepageData.faqs.items)
@@ -152,25 +183,6 @@ export default async function HomePage() {
   const breadcrumbJsonLd = generateBreadcrumbJsonLd([
     { name: 'Home', item: '/' },
   ])
-
-  const blogPostingJsonLd = generateBlogPostingJsonLd({
-    headline:
-      seo.siteTitle && !seo.siteTitle.includes('Coming Soon')
-        ? seo.siteTitle
-        : DEFAULT_HOME_TITLE,
-    description:
-      seo.defaultMetaDescription && !seo.defaultMetaDescription.includes('launching soon')
-        ? seo.defaultMetaDescription
-        : SITE_DESCRIPTION,
-    url: canonicalBase,
-    image: seo.ogImage || DEFAULT_OG_IMAGE_PATH,
-    datePublished: '2026-03-15T00:00:00.000Z',
-    dateModified: '2026-12-14T00:00:00.000Z',
-    authorName: 'LOVIXA Botanical Formulation Team',
-    articleSection: 'Ayurvedic Hair Wellness',
-    keywords: SITE_KEYWORDS,
-    wordCount: 1450,
-  })
 
   const collectionProducts = resolveHomepageCollectionProducts(
     homepageData.featuredProducts,
@@ -188,7 +200,7 @@ export default async function HomePage() {
             image: '/images/lovixa-shampoo.jpg',
             slug: 'lovixa-shampoo',
             sku: 'LVX-SHMP-200',
-            price: 299,
+            price: 399,
           },
           {
             title: 'LOVIXA Rosemary Hair Oil – 100ml',
@@ -206,7 +218,7 @@ export default async function HomePage() {
             image: '/images/lovixa-duo.jpg',
             slug: 'lovixa-hair-care-duo',
             sku: 'LVX-DUO-300',
-            price: 549,
+            price: 649,
           },
         ]
 
@@ -226,39 +238,29 @@ export default async function HomePage() {
 
   return (
     <div className="bg-[#FBF6F8] min-h-screen">
-      {/* Schema.org Structured Data */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+      <JsonLd
+        data={[
+          organizationJsonLd,
+          websiteJsonLd,
+          webPageJsonLd,
+          breadcrumbJsonLd,
+          ...productJsonLdList,
+          faqJsonLd,
+        ]}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostingJsonLd) }}
-      />
-      {productJsonLdList.map((productSchema, idx) => (
-        <script
-          key={`product-ld-${idx}`}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
-        />
-      ))}
-      {faqJsonLd && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-        />
-      )}
 
       {/* 01. HERO BANNER — Dynamic CMS hero carousel */}
       <LovixaHero slides={homepageData.heroSlides} trustPillars={homepageData.heroTrustPillars} />
+
+      {/* 01B. AEO DIRECT SUMMARY ANSWER */}
+      {homepageData.quickSummary?.enabled !== false && (
+        <QuickSummarySection
+          anchorId="in-short"
+          eyebrow={homepageData.quickSummary?.eyebrow}
+          heading={homepageData.quickSummary?.heading}
+          summaryText={homepageData.quickSummary?.summaryText}
+        />
+      )}
 
       {/* 02. TOP HAIRCARE PICKS — Dynamic top picks from CMS */}
       <LovixaCollection products={collectionProducts} section={homepageData.collectionSection} />
@@ -272,7 +274,7 @@ export default async function HomePage() {
       {/* 05. COMBO BUNDLE DEAL — Signature 1 + 1 Hair Care Routine Kit */}
       <LovixaPromoBanner data={homepageData.promoBanner} />
 
-      {/* 06. REAL EXPERIENCE — Real Verified Customer Reels & Community */}
+      {/* 06. REAL EXPERIENCE — Consented Customer Reels & Community (Hidden when empty) */}
       <LovixaRealExperience data={homepageData.realExperience} />
 
       {/* 07. BEYOND ONE KIND OF CARE — Category Pedestals */}
@@ -281,11 +283,28 @@ export default async function HomePage() {
       {/* 08. THE LOVIXA PHILOSOPHY — Brand Story & Trust Badges */}
       <LovixaBrandStory data={homepageData.brandStory} />
 
+      {/* 08B. E-E-A-T PROVENANCE & ORIGIN */}
+      <EeatCredibilitySection
+        anchorId="provenance"
+        heading={homepageData.eeatSection?.heading}
+        founderName={homepageData.eeatSection?.founderName}
+        founderRole={homepageData.eeatSection?.founderRole}
+        founderNote={homepageData.eeatSection?.founderNote}
+        sourcingSummary={homepageData.eeatSection?.sourcingNote}
+        manufacturingOrigin={homepageData.eeatSection?.manufacturingNote}
+      />
+
       {/* 09. FAQ SECTION — Customer Care & Hair Routine Guidance */}
       <LovixaFAQ data={homepageData.faqs} />
 
       {/* 10. COMMUNITY & VIP CLUB — Instagram Lookbook + 15% VIP Club */}
       <LovixaCommunity data={homepageData.community} />
+
+      {homepageData.updatedAt && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 text-right">
+          <LastUpdatedStamp date={homepageData.updatedAt} />
+        </div>
+      )}
     </div>
   )
 }

@@ -41,7 +41,7 @@ export const PRODUCTS_ARCHIVE_DEFAULTS: ArchivePageDefaults = {
   seo: {
     title: 'Herbal Hair Care Collection | LOVIXA COSMETIC',
     description:
-      'Shop LOVIXA Rosemary & Methi Dana Shampoo (200ml), Rosemary Hair Oil (100ml), and Hair Care Duo online in India. Gentle herbal formulations for everyday hair care.',
+      'Shop LOVIXA Rosemary & Methi Dana Shampoo (200ml), Rosemary Hair Oil (100ml), and Hair Care Duo online in India.',
     keywords: [
       'LOVIXA hair care collection',
       'herbal shampoo India',
@@ -69,7 +69,7 @@ export const BLOG_ARCHIVE_DEFAULTS: ArchivePageDefaults = {
     breadcrumbs: [{ label: 'Hair Wellness Journal' }],
   },
   seo: {
-    title: 'Hair Wellness Journal & Botanical Care Guides | LOVIXA COSMETIC',
+    title: 'Hair Wellness Journal & Botanical Guides | LOVIXA COSMETIC',
     description:
       'Explore Ayurvedic hair care rituals, Rosemary & Methi Dana care tips, scalp wellness guides, and gentle botanical routines from LOVIXA COSMETIC.',
     keywords: [

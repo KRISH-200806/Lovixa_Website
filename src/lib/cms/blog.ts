@@ -8,9 +8,16 @@ export interface BlogPostFAQ {
   answer: string
 }
 
+export interface BlogPostHowToStep {
+  id?: string
+  name: string
+  instruction: string
+}
+
 export interface BlogPostDocument {
   id: string
   title: string
+  h1Title?: string
   slug: string
   status?: 'published' | 'draft' | 'scheduled'
   isPublished?: boolean
@@ -35,6 +42,7 @@ export interface BlogPostDocument {
     buttonLink?: string | null
   }
   faqSection?: BlogPostFAQ[]
+  howToSteps?: BlogPostHowToStep[]
   seo?: {
     metaTitle?: string
     metaDescription?: string

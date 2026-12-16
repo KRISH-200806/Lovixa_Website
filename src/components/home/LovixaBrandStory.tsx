@@ -7,25 +7,25 @@ import type { StorefrontBrandStoryData } from '@/lib/cms/products'
 const DEFAULT_SEALS = [
   {
     iconType: 'leaf' as const,
-    title: '100% Ayurvedic',
+    title: 'Botanical-Rich Formula',
     subtitle: 'Cold-Pressed Herbs',
-    desc: 'Pure extracts of Bhringraj, Amla & Rosemary brewed naturally.',
+    desc: 'Extracts of Bhringraj, Amla & Rosemary blended for everyday hair care.',
   },
   {
     iconType: 'award' as const,
-    title: 'AYUSH Certified',
-    subtitle: 'Lab-Tested Purity',
-    desc: 'Adheres to stringent quality and botanical standardization protocols.',
+    title: 'Batch Quality Care',
+    subtitle: 'Thoughtful Standards',
+    desc: 'Prepared in small batches with careful botanical inspection.',
   },
   {
     iconType: 'shield' as const,
-    title: 'Dermatologist Safe',
+    title: 'Gentle on Sensitive Scalp',
     subtitle: 'Zero Harsh Sulfates',
-    desc: 'Free of SLS/SLES, parabens & synthetic silicones for sensitive scalps.',
+    desc: 'Free of SLS/SLES, parabens & synthetic silicones for everyday comfort.',
   },
   {
     iconType: 'heart' as const,
-    title: '100% Cruelty-Free',
+    title: 'Cruelty-Free',
     subtitle: 'Vegan & Ethical',
     desc: 'Crafted with respect for nature. Never tested on animals.',
   },
@@ -53,7 +53,7 @@ export function LovixaBrandStory({ data }: Props) {
   const heading = data?.heading || 'The LOVIXA Botanical Heritage'
   const storyText =
     data?.storyText ||
-    'At LOVIXA, we believe your hair care goes beyond what you see in the mirror — and deserves mindful self-care that goes deeper to the roots. We bring you thoughtful, time-honored Ayurvedic botanical solutions that nurture your scalp with trust, cold-pressed purity, and dermatologically tested clinical efficacy.'
+    'At LOVIXA, we believe hair care goes beyond surface shine and deserves steady, gentle daily care. We bring botanical-rich solutions crafted to keep your scalp comfortable and strands manageable without harsh sulfates or parabens.'
   const seals = data?.seals && data.seals.length > 0 ? data.seals : DEFAULT_SEALS
 
   return (

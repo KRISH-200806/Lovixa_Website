@@ -9,6 +9,8 @@ import {
   getStorefrontSEOSettings,
 } from '@/lib/cms/products'
 import { PageHeaderBanner } from '@/components/common/PageHeaderBanner'
+import { LastUpdatedStamp } from '@/components/common/LastUpdatedStamp'
+import { JsonLd } from '@/lib/seo/jsonld'
 import { ProductsCatalog } from '@/app/(store)/products/ProductsCatalog'
 import { ProductsCatalogSkeleton } from '@/components/skeletons/StoreSkeletons'
 import {
@@ -92,6 +94,7 @@ export default async function CategoryPage({
       category.description ||
       `Explore LOVIXA ${category.name} herbal hair care essentials.`,
     url: collectionUrl,
+    ...(category.updatedAt ? { dateModified: category.updatedAt } : {}),
     items: products.map((p) => ({
       name: p.title,
       url: `/products/${p.slug}`,
@@ -106,21 +109,13 @@ export default async function CategoryPage({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 bg-white min-h-[70vh]">
-      {/* Schema.org Collection & Breadcrumbs */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }}
-      />
+      <JsonLd data={[collectionJsonLd, breadcrumbsJsonLd]} />
 
       {/* Dynamic Category Hero Banner */}
       <PageHeaderBanner
         breadcrumbs={breadcrumbs}
         badge={category.badge || 'LOVIXA BOTANICAL'}
-        title={category.name}
+        title={category.h1Title || category.name}
         highlightTitle={category.highlightTitle || 'Thoughtfully Formulated Rituals'}
         subtitle={category.description || 'Gentle botanical formulations inspired by nature and backed by wellness science.'}
         imageSrc={category.image || '/images/lovixa-hero-banner-products.jpg'}
@@ -161,6 +156,8 @@ export default async function CategoryPage({
       <Suspense fallback={<ProductsCatalogSkeleton showBanner={false} />}>
         <ProductsCatalog initialProducts={products} categories={allCategories} />
       </Suspense>
+
+      {category.updatedAt && <LastUpdatedStamp date={category.updatedAt} className="mt-6" />}
     </div>
   )
 }

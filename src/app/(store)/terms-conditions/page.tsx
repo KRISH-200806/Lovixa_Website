@@ -64,6 +64,7 @@ export default async function TermsConditionsPage() {
       page?.subtitle ||
       'Terms of service and purchasing conditions for LOVIXA COSMETIC website visitors and customers.',
     url: '/terms-conditions',
+    ...(page?.updatedAt ? { dateModified: page.updatedAt } : {}),
   })
 
   const breadcrumbsJsonLd = generateBreadcrumbJsonLd([
@@ -79,6 +80,8 @@ export default async function TermsConditionsPage() {
       isDraftPreview={isDraftPreview}
       previewRedirectPath="/terms-conditions"
       jsonLdScripts={[webPageJsonLd, breadcrumbsJsonLd]}
+      updatedAt={page?.updatedAt}
+      showLastUpdated={false}
       wrapperClassName="bg-[#FBF6F8] min-h-[75vh] py-6 sm:py-10 text-[#2B1822]"
     />
   )

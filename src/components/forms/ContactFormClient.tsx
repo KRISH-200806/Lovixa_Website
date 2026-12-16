@@ -192,9 +192,9 @@ export function ContactFormClient({
               <PhoneCall className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-sans font-bold text-base sm:text-lg text-[#2B1822]">
+              <h2 className="font-sans font-bold text-base sm:text-lg text-[#2B1822]">
                 Customer Care
-              </h3>
+              </h2>
               <a
                 href={`tel:${phone.replace(/\s+/g, '')}`}
                 className="text-xs sm:text-sm text-stone-600 hover:text-[#6B2D5C] transition-colors mt-1 block font-medium font-sans"
@@ -213,9 +213,9 @@ export function ContactFormClient({
               <Mail className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-sans font-bold text-base sm:text-lg text-[#2B1822]">
+              <h2 className="font-sans font-bold text-base sm:text-lg text-[#2B1822]">
                 Email Concierge
-              </h3>
+              </h2>
               <a
                 href={`mailto:${email}`}
                 className="text-xs sm:text-sm text-stone-600 hover:text-[#6B2D5C] transition-colors mt-1 block font-medium truncate font-sans"
@@ -234,9 +234,9 @@ export function ContactFormClient({
               <MapPin className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-sans font-bold text-base sm:text-lg text-[#2B1822]">
+              <h2 className="font-sans font-bold text-base sm:text-lg text-[#2B1822]">
                 Office &amp; Presence
-              </h3>
+              </h2>
               <p className="text-xs sm:text-[13px] text-stone-600 leading-snug mt-1 font-sans">
                 {address}
               </p>
@@ -418,10 +418,10 @@ export function ContactFormClient({
             {/* Direct WhatsApp Concierge Card */}
             <div className="bg-[#E8C4D4]/25 rounded-2xl border border-[#E8C4D4]/60 p-5 flex items-center justify-between gap-4">
               <div className="min-w-0">
-                <h4 className="font-sans font-bold text-xs uppercase tracking-wider text-[#6B2D5C] flex items-center gap-1.5">
+                <h3 className="font-sans font-bold text-xs uppercase tracking-wider text-[#6B2D5C] flex items-center gap-1.5">
                   <MessageCircle className="w-4 h-4 text-[#25D366]" />
                   <span>{whatsappCardHeading}</span>
-                </h4>
+                </h3>
                 <p className="text-xs text-[#2B1822]/70 mt-1 font-sans">
                   {whatsappCardSubtitle}
                 </p>
@@ -447,9 +447,9 @@ export function ContactFormClient({
                   <span className="text-[11px] font-bold tracking-[0.2em] text-[#6B2D5C] uppercase font-sans">
                     {mapEyebrow}
                   </span>
-                  <h3 className="text-xl sm:text-2xl font-bold font-serif text-[#2B1822] mt-0.5">
+                  <h2 className="text-xl sm:text-2xl font-bold font-serif text-[#2B1822] mt-0.5">
                     {mapHeading}
-                  </h3>
+                  </h2>
                   <p className="text-xs sm:text-sm text-[#2B1822]/70 font-sans mt-1">
                     {address}
                   </p>

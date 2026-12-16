@@ -1,4 +1,5 @@
 import { CORE_INDEXABLE_ROUTES, getPublicIndexableInventory } from '@/lib/seo/public-index'
+import { getStoreSettings } from '@/lib/cms/queries'
 import { SITE_DESCRIPTION, SITE_NAME, buildCanonicalUrl } from '@/lib/seo-constants'
 
 export const revalidate = 300
@@ -9,7 +10,10 @@ export const revalidate = 300
  * so published, indexable routes never drift.
  */
 export async function GET() {
-  const inventory = await getPublicIndexableInventory()
+  const [inventory, storeSettings] = await Promise.all([
+    getPublicIndexableInventory(),
+    getStoreSettings(),
+  ])
   const {
     baseUrl,
     homeDescription,
@@ -20,6 +24,31 @@ export async function GET() {
     noIndexPageSlugs,
     unpublishedCorePageSlugs,
   } = inventory
+
+  const storeData = (storeSettings || {}) as {
+    contact?: {
+      phone?: string | null
+      email?: string | null
+      address?: string | null
+      supportHours?: string | null
+      whatsappNumber?: string | null
+    } | null
+    shipping?: {
+      flatRate?: number | null
+      deliveryTimeline?: string | null
+      shippingPolicyNote?: string | null
+    } | null
+  }
+
+  const contactPhone = storeData.contact?.phone || '+91 97124 60509'
+  const contactEmail = storeData.contact?.email || 'lovixacosmetic@gmail.com'
+  const contactAddress =
+    storeData.contact?.address ||
+    'Yogi Chowk Rd, Jai Bhawani Society, Punagam, Varachha, Surat, Gujarat 395011, India'
+  const supportHours = storeData.contact?.supportHours || 'Mon - Sat: 10:00 AM – 6:00 PM'
+  const shippingNote =
+    storeData.shipping?.shippingPolicyNote ||
+    'Pan-India express delivery in 3–5 business days across serviceable pin codes.'
 
   const coreLines: string[] = []
   for (const route of CORE_INDEXABLE_ROUTES) {
@@ -46,7 +75,9 @@ export async function GET() {
 
   const productLines = products.map((prod) => {
     const url = buildCanonicalUrl(`/products/${prod.slug}`, null, baseUrl)
-    return `- [${prod.title}](${url}): ${prod.shortDescription || `${prod.title} — ₹${prod.price}`}`
+    const sizeText = prod.size ? ` (${prod.size})` : ''
+    const priceText = typeof prod.price === 'number' && prod.price > 0 ? ` — ₹${prod.price}` : ''
+    return `- [${prod.title}${sizeText}${priceText}](${url}): ${prod.shortDescription || prod.title}`
   })
 
   const blogLines = blogPosts.map((post) => {
@@ -58,6 +89,15 @@ export async function GET() {
     `# ${SITE_NAME}`,
     '',
     `> ${SITE_DESCRIPTION}`,
+    '',
+    '## Brand & Store Overview',
+    '',
+    `- Brand Name: ${SITE_NAME}`,
+    `- Origin & Dispatch: ${contactAddress}`,
+    `- Focus: Botanical-rich hair care essentials (Rosemary & Methi Dana Shampoo, 14-Herb Rosemary Hair Oil, and Hair Care Duo) for natural, untreated hair.`,
+    `- Customer Support: ${contactPhone} | ${contactEmail} (${supportHours})`,
+    `- Shipping: ${shippingNote}`,
+    `- Sitemap: ${buildCanonicalUrl('/sitemap.xml', null, baseUrl)}`,
     '',
     '## Pages',
     '',

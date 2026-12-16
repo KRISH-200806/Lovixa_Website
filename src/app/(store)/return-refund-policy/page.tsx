@@ -64,6 +64,7 @@ export default async function ReturnRefundPolicyPage() {
       page?.subtitle ||
       'Understand the free transit damage replacement guidelines for LOVIXA products.',
     url: '/return-refund-policy',
+    ...(page?.updatedAt ? { dateModified: page.updatedAt } : {}),
   })
 
   const breadcrumbsJsonLd = generateBreadcrumbJsonLd([
@@ -79,6 +80,8 @@ export default async function ReturnRefundPolicyPage() {
       isDraftPreview={isDraftPreview}
       previewRedirectPath="/return-refund-policy"
       jsonLdScripts={[webPageJsonLd, breadcrumbsJsonLd]}
+      updatedAt={page?.updatedAt}
+      showLastUpdated={false}
       wrapperClassName="bg-[#FBF6F8] min-h-[75vh] py-6 sm:py-10 text-[#2B1822]"
     />
   )

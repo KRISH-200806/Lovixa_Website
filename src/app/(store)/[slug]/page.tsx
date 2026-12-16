@@ -7,7 +7,13 @@ import { isReservedPageSlug } from '@/lib/cms/slug'
 import { isVerifiedAdminDraftPreview } from '@/lib/cms/preview'
 import { getStorefrontSEOSettings } from '@/lib/cms/products'
 import { buildPageMetadata } from '@/lib/seo-meta'
-import { generateBreadcrumbJsonLd, generateWebPageJsonLd } from '@/lib/seo/schema'
+import { fitSeoDescription, fitSeoTitle } from '@/lib/seo/validation'
+import {
+  generateBreadcrumbJsonLd,
+  generateFaqJsonLd,
+  generateHowToJsonLd,
+  generateWebPageJsonLd,
+} from '@/lib/seo/schema'
 
 export const revalidate = 300
 export const dynamicParams = true
@@ -41,11 +47,12 @@ export async function generateMetadata({ params }: DynamicPageProps): Promise<Me
     }
   }
 
-  const title = page.seo?.metaTitle || `${page.title} | LOVIXA COSMETIC`
-  const description =
+  const title = page.seo?.metaTitle || fitSeoTitle(page.title)
+  const description = fitSeoDescription(
     page.seo?.metaDescription ||
-    page.subtitle ||
-    `Read about ${page.title} at LOVIXA COSMETIC — Ayurvedic and Botanical Hair Care Essentials.`
+      page.subtitle ||
+      `Read about ${page.title} at LOVIXA COSMETIC — Botanical Hair Care Essentials.`,
+  )
 
   const ogImageUrl =
     (typeof page.seo?.ogImage === 'object' && page.seo?.ogImage?.url) ||
@@ -90,12 +97,41 @@ export default async function GenericDynamicPage({ params }: DynamicPageProps) {
       page.subtitle ||
       `${page.title} — LOVIXA COSMETIC`,
     url: `/${slug}`,
+    ...(page.updatedAt ? { dateModified: page.updatedAt } : {}),
   })
 
   const breadcrumbsJsonLd = generateBreadcrumbJsonLd([
     { name: 'Home', item: '/' },
     { name: page.title, item: `/${slug}` },
   ])
+
+  const faqBlocks = blocks.filter((b) => b.blockType === 'faqAccordion' && Array.isArray(b.items))
+  const faqItems = faqBlocks.flatMap((b) =>
+    (b.items as Array<{ question?: string; answer?: string }>).filter(
+      (x) => Boolean(x?.question && x?.answer),
+    ),
+  ) as Array<{ question: string; answer: string }>
+  const faqJsonLd = faqItems.length > 0 ? generateFaqJsonLd(faqItems) : null
+
+  const howToBlock = blocks.find(
+    (b) =>
+      b.blockType === 'structuredList' &&
+      b.listType === 'steps' &&
+      b.emitHowToSchema === true &&
+      Array.isArray(b.items) &&
+      b.items.length >= 2,
+  )
+  const howToJsonLd = howToBlock
+    ? generateHowToJsonLd({
+        name: String(howToBlock.heading || page.title),
+        description: String(howToBlock.intro || page.subtitle || page.title),
+        url: `/${slug}`,
+        steps: (howToBlock.items as Array<{ title?: string; description?: string }>).map((item) => ({
+          name: item.title,
+          text: String(item.description || item.title || ''),
+        })),
+      })
+    : null
 
   return (
     <CmsPageShell
@@ -104,7 +140,8 @@ export default async function GenericDynamicPage({ params }: DynamicPageProps) {
       pageStatus={page._status}
       isDraftPreview={isDraftPreview}
       previewRedirectPath={`/${slug}`}
-      jsonLdScripts={[webPageJsonLd, breadcrumbsJsonLd]}
+      jsonLdScripts={[webPageJsonLd, breadcrumbsJsonLd, faqJsonLd, howToJsonLd]}
+      updatedAt={page.updatedAt}
       wrapperClassName="bg-[#FBF6F8] min-h-[75vh] py-6 sm:py-10 text-[#2B1822]"
     />
   )

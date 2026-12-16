@@ -175,6 +175,10 @@ export interface UserAuthOperations {
 export interface Product {
   id: string;
   title: string;
+  /**
+   * Optional visible page H1 so H1 can differ in phrasing from the SEO Meta Title. Falls back to Product Title.
+   */
+  h1Title?: string | null;
   slug: string;
   isPublished?: boolean | null;
   brand?: (string | null) | Brand;
@@ -298,7 +302,13 @@ export interface Product {
    */
   relatedProducts?: (string | Product)[] | null;
   seo?: {
+    /**
+     * Keep <= 60 characters and distinct from the product Display H1.
+     */
     metaTitle?: string | null;
+    /**
+     * Recommended <= 155 characters.
+     */
     metaDescription?: string | null;
     focusKeywords?: string | null;
     canonicalUrl?: string | null;
@@ -306,7 +316,13 @@ export interface Product {
     noIndex?: boolean | null;
   };
   meta?: {
+    /**
+     * Recommended <= 60 characters. Use wording distinct from the visible H1.
+     */
     title?: string | null;
+    /**
+     * Recommended <= 155 characters for search snippet display.
+     */
     description?: string | null;
     /**
      * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
@@ -386,6 +402,10 @@ export interface Category {
   id: string;
   name: string;
   /**
+   * Optional visible H1 wording distinct from SEO Meta Title. Falls back to Category Name.
+   */
+  h1Title?: string | null;
+  /**
    * Italic highlight subtitle rendered below the category name on /collections/[slug].
    */
   highlightTitle?: string | null;
@@ -412,14 +432,26 @@ export interface Category {
       }[]
     | null;
   seo?: {
+    /**
+     * Recommended <= 60 characters and distinct from the category H1.
+     */
     metaTitle?: string | null;
+    /**
+     * Recommended <= 155 characters.
+     */
     metaDescription?: string | null;
     canonicalUrl?: string | null;
     ogImage?: (string | null) | Media;
     noIndex?: boolean | null;
   };
   meta?: {
+    /**
+     * Recommended <= 60 characters. Use wording distinct from the visible H1.
+     */
     title?: string | null;
+    /**
+     * Recommended <= 155 characters for search snippet display.
+     */
     description?: string | null;
     /**
      * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
@@ -705,6 +737,12 @@ export interface Page {
   layout?:
     | (
         | HeroBannerBlockType
+        | QuickSummaryBlock
+        | DefinitionBlock
+        | StructuredListBlock
+        | ComparisonTableBlock
+        | AudienceFitBlock
+        | EeatCredibilityBlock
         | RichTextBlockType
         | SplitStoryBlockType
         | FeatureGridBlockType
@@ -817,7 +855,13 @@ export interface Page {
    */
   isPublished?: boolean | null;
   seo?: {
+    /**
+     * Recommended <= 60 characters and distinct from the hero H1.
+     */
     metaTitle?: string | null;
+    /**
+     * Recommended <= 155 characters.
+     */
     metaDescription?: string | null;
     focusKeywords?: string | null;
     canonicalUrl?: string | null;
@@ -825,7 +869,13 @@ export interface Page {
     noIndex?: boolean | null;
   };
   meta?: {
+    /**
+     * Recommended <= 60 characters. Use wording distinct from the visible H1.
+     */
     title?: string | null;
+    /**
+     * Recommended <= 155 characters for search snippet display.
+     */
     description?: string | null;
     /**
      * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
@@ -880,6 +930,175 @@ export interface HeroBannerBlockType {
   id?: string | null;
   blockName?: string | null;
   blockType: 'heroBanner';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuickSummaryBlock".
+ */
+export interface QuickSummaryBlock {
+  /**
+   * URL-safe anchor for deep links (e.g. #our-purpose). Auto-generated if left blank; must be unique on this page.
+   */
+  anchorId?: string | null;
+  eyebrow?: string | null;
+  heading: string;
+  /**
+   * Concise 40–60 word direct summary rendered immediately below the hero for AEO/GEO.
+   */
+  summaryText: string;
+  highlights?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'quickSummary';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DefinitionBlock".
+ */
+export interface DefinitionBlock {
+  /**
+   * URL-safe anchor for deep links (e.g. #our-purpose). Auto-generated if left blank; must be unique on this page.
+   */
+  anchorId?: string | null;
+  eyebrow?: string | null;
+  termHeading: string;
+  definition: string;
+  contextNote?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'definitionBox';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StructuredListBlock".
+ */
+export interface StructuredListBlock {
+  /**
+   * URL-safe anchor for deep links (e.g. #our-purpose). Auto-generated if left blank; must be unique on this page.
+   */
+  anchorId?: string | null;
+  listType: 'bullets' | 'steps' | 'checklist';
+  /**
+   * Enable ONLY when List Format is "Numbered Steps" and items represent genuine step-by-step instructions (minimum 2 steps).
+   */
+  emitHowToSchema?: boolean | null;
+  eyebrow?: string | null;
+  heading: string;
+  intro?: string | null;
+  items: {
+    title: string;
+    description?: string | null;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'structuredList';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ComparisonTableBlock".
+ */
+export interface ComparisonTableBlock {
+  /**
+   * URL-safe anchor for deep links (e.g. #our-purpose). Auto-generated if left blank; must be unique on this page.
+   */
+  anchorId?: string | null;
+  eyebrow?: string | null;
+  heading: string;
+  caption?: string | null;
+  columns: {
+    label: string;
+    id?: string | null;
+  }[];
+  rows: {
+    label: string;
+    cells: {
+      value: string;
+      id?: string | null;
+    }[];
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'comparisonTable';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AudienceFitBlock".
+ */
+export interface AudienceFitBlock {
+  /**
+   * URL-safe anchor for deep links (e.g. #our-purpose). Auto-generated if left blank; must be unique on this page.
+   */
+  anchorId?: string | null;
+  eyebrow?: string | null;
+  heading: string;
+  bestForHeading?: string | null;
+  bestForItems?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  whenToUseHeading?: string | null;
+  whenToUseItems?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  notSuitableHeading?: string | null;
+  notSuitableNote?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'audienceFit';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EeatCredibilityBlock".
+ */
+export interface EeatCredibilityBlock {
+  /**
+   * URL-safe anchor for deep links (e.g. #our-purpose). Auto-generated if left blank; must be unique on this page.
+   */
+  anchorId?: string | null;
+  eyebrow?: string | null;
+  heading: string;
+  /**
+   * Leave blank or fill with verified founder/formulator details. TODO placeholders stay hidden until populated with real copy.
+   */
+  founderNote?: {
+    authorName?: string | null;
+    authorRole?: string | null;
+    note?: string | null;
+    photo?: (string | null) | Media;
+    photoAlt?: string | null;
+  };
+  /**
+   * Document verified botanical origins without invented claims.
+   */
+  sourcingSummary?: string | null;
+  manufacturingOrigin?: string | null;
+  /**
+   * Leave empty until real, consented customer quotes/photos are supplied.
+   */
+  customerOutcomes?:
+    | {
+        label: string;
+        summary: string;
+        photo?: (string | null) | Media;
+        photoAlt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'eeatCredibility';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1171,6 +1390,10 @@ export interface BlogPost {
   id: string;
   title: string;
   /**
+   * Optional visible H1 wording distinct from SEO Meta Title. Falls back to Article Title.
+   */
+  h1Title?: string | null;
+  /**
    * Unique URL path (e.g. rosemary-oil-benefits-for-hair-growth)
    */
   slug: string;
@@ -1226,8 +1449,24 @@ export interface BlogPost {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Use ONLY for genuine step-by-step routines/instructions (minimum 2 steps to emit HowTo schema).
+   */
+  howToSteps?:
+    | {
+        name: string;
+        instruction: string;
+        id?: string | null;
+      }[]
+    | null;
   seo?: {
+    /**
+     * Recommended <= 60 characters and distinct from the article H1.
+     */
     metaTitle?: string | null;
+    /**
+     * Recommended <= 155 characters.
+     */
     metaDescription?: string | null;
     focusKeywords?: string | null;
     canonicalUrl?: string | null;
@@ -1238,7 +1477,13 @@ export interface BlogPost {
     noIndex?: boolean | null;
   };
   meta?: {
+    /**
+     * Recommended <= 60 characters. Use wording distinct from the visible H1.
+     */
     title?: string | null;
+    /**
+     * Recommended <= 155 characters for search snippet display.
+     */
     description?: string | null;
     /**
      * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
@@ -1532,6 +1777,7 @@ export interface PayloadMigration {
  */
 export interface ProductsSelect<T extends boolean = true> {
   title?: T;
+  h1Title?: T;
   slug?: T;
   isPublished?: T;
   brand?: T;
@@ -1668,6 +1914,7 @@ export interface ProductVariantsSelect<T extends boolean = true> {
  */
 export interface CategoriesSelect<T extends boolean = true> {
   name?: T;
+  h1Title?: T;
   highlightTitle?: T;
   slug?: T;
   description?: T;
@@ -1961,6 +2208,12 @@ export interface PagesSelect<T extends boolean = true> {
     | T
     | {
         heroBanner?: T | HeroBannerBlockTypeSelect<T>;
+        quickSummary?: T | QuickSummaryBlockSelect<T>;
+        definitionBox?: T | DefinitionBlockSelect<T>;
+        structuredList?: T | StructuredListBlockSelect<T>;
+        comparisonTable?: T | ComparisonTableBlockSelect<T>;
+        audienceFit?: T | AudienceFitBlockSelect<T>;
+        eeatCredibility?: T | EeatCredibilityBlockSelect<T>;
         richText?: T | RichTextBlockTypeSelect<T>;
         splitStory?: T | SplitStoryBlockTypeSelect<T>;
         featureGrid?: T | FeatureGridBlockTypeSelect<T>;
@@ -2096,6 +2349,146 @@ export interface HeroBannerBlockTypeSelect<T extends boolean = true> {
   primaryButtonLink?: T;
   secondaryButtonText?: T;
   secondaryButtonLink?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuickSummaryBlock_select".
+ */
+export interface QuickSummaryBlockSelect<T extends boolean = true> {
+  anchorId?: T;
+  eyebrow?: T;
+  heading?: T;
+  summaryText?: T;
+  highlights?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DefinitionBlock_select".
+ */
+export interface DefinitionBlockSelect<T extends boolean = true> {
+  anchorId?: T;
+  eyebrow?: T;
+  termHeading?: T;
+  definition?: T;
+  contextNote?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StructuredListBlock_select".
+ */
+export interface StructuredListBlockSelect<T extends boolean = true> {
+  anchorId?: T;
+  listType?: T;
+  emitHowToSchema?: T;
+  eyebrow?: T;
+  heading?: T;
+  intro?: T;
+  items?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ComparisonTableBlock_select".
+ */
+export interface ComparisonTableBlockSelect<T extends boolean = true> {
+  anchorId?: T;
+  eyebrow?: T;
+  heading?: T;
+  caption?: T;
+  columns?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  rows?:
+    | T
+    | {
+        label?: T;
+        cells?:
+          | T
+          | {
+              value?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AudienceFitBlock_select".
+ */
+export interface AudienceFitBlockSelect<T extends boolean = true> {
+  anchorId?: T;
+  eyebrow?: T;
+  heading?: T;
+  bestForHeading?: T;
+  bestForItems?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  whenToUseHeading?: T;
+  whenToUseItems?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  notSuitableHeading?: T;
+  notSuitableNote?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EeatCredibilityBlock_select".
+ */
+export interface EeatCredibilityBlockSelect<T extends boolean = true> {
+  anchorId?: T;
+  eyebrow?: T;
+  heading?: T;
+  founderNote?:
+    | T
+    | {
+        authorName?: T;
+        authorRole?: T;
+        note?: T;
+        photo?: T;
+        photoAlt?: T;
+      };
+  sourcingSummary?: T;
+  manufacturingOrigin?: T;
+  customerOutcomes?:
+    | T
+    | {
+        label?: T;
+        summary?: T;
+        photo?: T;
+        photoAlt?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -2298,6 +2691,7 @@ export interface CtaBannerBlockTypeSelect<T extends boolean = true> {
  */
 export interface BlogPostsSelect<T extends boolean = true> {
   title?: T;
+  h1Title?: T;
   slug?: T;
   status?: T;
   isPublished?: T;
@@ -2331,6 +2725,13 @@ export interface BlogPostsSelect<T extends boolean = true> {
     | {
         question?: T;
         answer?: T;
+        id?: T;
+      };
+  howToSteps?:
+    | T
+    | {
+        name?: T;
+        instruction?: T;
         id?: T;
       };
   seo?:
@@ -2493,6 +2894,9 @@ export interface Homepage {
   heroSlides?:
     | {
         badge?: string | null;
+        /**
+         * Slide 1 Main Headline + Highlight form the homepage <h1>. Edit separately from SEO Settings Site Title (<title>).
+         */
         heading: string;
         highlightHeading?: string | null;
         subheading?: string | null;
@@ -2516,6 +2920,23 @@ export interface Homepage {
         id?: string | null;
       }[]
     | null;
+  quickSummary?: {
+    enabled?: boolean | null;
+    eyebrow?: string | null;
+    heading?: string | null;
+    summaryText?: string | null;
+  };
+  /**
+   * Fill ONLY verified founder notes, sourcing, manufacturing, or consented customer photos. Fields marked TODO stay hidden on storefront until populated.
+   */
+  eeatSection?: {
+    heading?: string | null;
+    founderName?: string | null;
+    founderRole?: string | null;
+    founderNote?: string | null;
+    sourcingNote?: string | null;
+    manufacturingNote?: string | null;
+  };
   collectionSection?: {
     eyebrow?: string | null;
     heading?: string | null;
@@ -2845,8 +3266,14 @@ export interface AnnouncementBar {
  */
 export interface SeoSetting {
   id: string;
+  /**
+   * Rendered as homepage <title>. Keep <= 60 characters and distinct from the homepage H1 heading.
+   */
   siteTitle: string;
   titleSeparator?: string | null;
+  /**
+   * Recommended length: 120–155 characters.
+   */
   defaultMetaDescription: string;
   /**
    * Target SEO keywords for the Indian & international cosmetics audience
@@ -2877,6 +3304,14 @@ export interface SeoSetting {
     addressCountry?: string | null;
     instagramUrl?: string | null;
     facebookUrl?: string | null;
+    /**
+     * Keep unchecked if Surat address is registered office/fulfillment only. Check ONLY when verified walk-in store hours are provided (emits LocalBusiness schema).
+     */
+    isPhysicalStore?: boolean | null;
+    /**
+     * Used in LocalBusiness schema only when Physical Retail Studio is enabled.
+     */
+    openingHours?: string | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -3150,6 +3585,24 @@ export interface HomepageSelect<T extends boolean = true> {
         title?: T;
         desc?: T;
         id?: T;
+      };
+  quickSummary?:
+    | T
+    | {
+        enabled?: T;
+        eyebrow?: T;
+        heading?: T;
+        summaryText?: T;
+      };
+  eeatSection?:
+    | T
+    | {
+        heading?: T;
+        founderName?: T;
+        founderRole?: T;
+        founderNote?: T;
+        sourcingNote?: T;
+        manufacturingNote?: T;
       };
   collectionSection?:
     | T
@@ -3477,6 +3930,8 @@ export interface SeoSettingsSelect<T extends boolean = true> {
         addressCountry?: T;
         instagramUrl?: T;
         facebookUrl?: T;
+        isPhysicalStore?: T;
+        openingHours?: T;
       };
   updatedAt?: T;
   createdAt?: T;

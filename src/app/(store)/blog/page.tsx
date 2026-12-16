@@ -5,6 +5,8 @@ import { getPageBySlug } from '@/lib/cms/pages'
 import { getBlogSettingsData } from '@/lib/cms/layout'
 import { BLOG_ARCHIVE_DEFAULTS, resolveArchivePageData } from '@/lib/cms/archive-cms'
 import { BlogListClient } from '@/components/blog/BlogListClient'
+import { LastUpdatedStamp } from '@/components/common/LastUpdatedStamp'
+import { JsonLd } from '@/lib/seo/jsonld'
 import { buildPageMetadata } from '@/lib/seo-meta'
 import {
   generateBreadcrumbJsonLd,
@@ -47,6 +49,7 @@ export default async function BlogIndexPage() {
       resolved.seo.description ||
       'Ayurvedic hair care rituals, botanical ingredient guides, and scalp wellness articles.',
     url: '/blog',
+    ...(blogPage?.updatedAt ? { dateModified: blogPage.updatedAt } : {}),
     items: result.docs.map((post) => ({
       name: post.title,
       url: `/blog/${post.slug}`,
@@ -60,19 +63,17 @@ export default async function BlogIndexPage() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }}
-      />
+      <JsonLd data={[collectionJsonLd, breadcrumbsJsonLd]} />
       <BlogListClient
         initialPosts={result.docs}
         banner={resolved.banner}
         blogSettings={blogSettings}
       />
+      {blogPage?.updatedAt && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 bg-[#FBF6F8]">
+          <LastUpdatedStamp date={blogPage.updatedAt} />
+        </div>
+      )}
     </>
   )
 }

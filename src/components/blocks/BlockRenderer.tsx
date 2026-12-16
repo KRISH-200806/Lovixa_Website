@@ -8,6 +8,14 @@ import { PolicyNavigation } from '@/components/common/PolicyNavigation'
 import { JoinLovixaFamily } from '@/components/common/JoinLovixaFamily'
 import { ContactFormClient } from '@/components/forms/ContactFormClient'
 import { FaqAccordionBlockView, type FaqCategoryTab } from '@/components/blocks/FaqAccordionBlockView'
+import {
+  AudienceFitSection,
+  ComparisonTableSection,
+  DefinitionBoxSection,
+  EeatCredibilitySection,
+  QuickSummarySection,
+  StructuredListSection,
+} from '@/components/aeo/AeoSections'
 import { hasRichTextContent, type PageBlockData, type PageDocument } from '@/lib/cms/pages-utils'
 import { isValidCmsHref } from '@/lib/cms/validate-link'
 
@@ -670,9 +678,9 @@ function renderSingleBlock(block: PageBlockData, idx: number, pageTitle?: string
                 </span>
               )}
               {heading && (
-                <h3 className="font-sans font-bold text-xl sm:text-2xl text-[#2B1822]">
+                <h2 className="font-sans font-bold text-xl sm:text-2xl text-[#2B1822]">
                   {heading}
-                </h3>
+                </h2>
               )}
               {subtitle && (
                 <p className="text-xs sm:text-sm text-[#2B1822]/75 font-sans max-w-md mx-auto">
@@ -753,6 +761,166 @@ function renderSingleBlock(block: PageBlockData, idx: number, pageTitle?: string
             </div>
           )}
         </section>
+      )
+    }
+
+    case 'quickSummary': {
+      const highlights = Array.isArray(block.highlights)
+        ? (block.highlights as Array<{ text?: string | null }>)
+        : undefined
+      return (
+        <QuickSummarySection
+          key={key}
+          anchorId={anchorId}
+          eyebrow={asString(block.eyebrow)}
+          heading={asString(block.heading)}
+          summaryText={asString(block.summaryText)}
+          highlights={highlights}
+        />
+      )
+    }
+
+    case 'definitionBox': {
+      return (
+        <DefinitionBoxSection
+          key={key}
+          anchorId={anchorId}
+          eyebrow={asString(block.eyebrow)}
+          termHeading={asString(block.termHeading)}
+          definition={asString(block.definition)}
+          contextNote={asString(block.contextNote)}
+        />
+      )
+    }
+
+    case 'structuredList': {
+      const rawItems = Array.isArray(block.items) ? block.items : []
+      const items = rawItems
+        .map((item) => {
+          const rec = (item || {}) as Record<string, unknown>
+          const title = asString(rec.title)
+          if (!title) return null
+          return { title, description: asString(rec.description) }
+        })
+        .filter((x): x is { title: string; description: string | undefined } => Boolean(x))
+      const listType =
+        block.listType === 'steps' || block.listType === 'checklist' ? block.listType : 'bullets'
+      return (
+        <StructuredListSection
+          key={key}
+          anchorId={anchorId}
+          listType={listType}
+          eyebrow={asString(block.eyebrow)}
+          heading={asString(block.heading)}
+          intro={asString(block.intro)}
+          items={items}
+        />
+      )
+    }
+
+    case 'comparisonTable': {
+      const rawCols = Array.isArray(block.columns) ? block.columns : []
+      const columns = rawCols
+        .map((c) => asString((c as Record<string, unknown>)?.label))
+        .filter((x): x is string => Boolean(x))
+      const rawRows = Array.isArray(block.rows) ? block.rows : []
+      const rows = rawRows
+        .map((r) => {
+          const rec = (r || {}) as Record<string, unknown>
+          const label = asString(rec.label)
+          if (!label) return null
+          const cells = Array.isArray(rec.cells)
+            ? rec.cells.map((cell) => asString((cell as Record<string, unknown>)?.value) || '—')
+            : []
+          return { label, cells }
+        })
+        .filter((x): x is { label: string; cells: string[] } => Boolean(x))
+      return (
+        <ComparisonTableSection
+          key={key}
+          anchorId={anchorId}
+          eyebrow={asString(block.eyebrow)}
+          heading={asString(block.heading)}
+          caption={asString(block.caption)}
+          columns={columns}
+          rows={rows}
+        />
+      )
+    }
+
+    case 'audienceFit': {
+      const bestForItems = Array.isArray(block.bestForItems)
+        ? block.bestForItems
+            .map((x) => asString((x as Record<string, unknown>)?.text))
+            .filter((x): x is string => Boolean(x))
+        : []
+      const whenToUseItems = Array.isArray(block.whenToUseItems)
+        ? block.whenToUseItems
+            .map((x) => asString((x as Record<string, unknown>)?.text))
+            .filter((x): x is string => Boolean(x))
+        : []
+      return (
+        <AudienceFitSection
+          key={key}
+          anchorId={anchorId}
+          eyebrow={asString(block.eyebrow)}
+          heading={asString(block.heading)}
+          bestForHeading={asString(block.bestForHeading)}
+          bestForItems={bestForItems}
+          whenToUseHeading={asString(block.whenToUseHeading)}
+          whenToUseItems={whenToUseItems}
+          notSuitableHeading={asString(block.notSuitableHeading)}
+          notSuitableNote={asString(block.notSuitableNote)}
+        />
+      )
+    }
+
+    case 'eeatCredibility': {
+      const founder = (block.founderNote || {}) as Record<string, unknown>
+      const founderPhotoUrl =
+        founder.photo &&
+        typeof founder.photo === 'object' &&
+        'url' in founder.photo &&
+        typeof (founder.photo as { url?: unknown }).url === 'string'
+          ? (founder.photo as { url: string }).url
+          : undefined
+      const outcomesRaw = Array.isArray(block.customerOutcomes) ? block.customerOutcomes : []
+      const customerOutcomes = outcomesRaw
+        .map((o) => {
+          const rec = (o || {}) as Record<string, unknown>
+          const label = asString(rec.label)
+          const summary = asString(rec.summary)
+          if (!label || !summary) return null
+          const photoUrl =
+            rec.photo &&
+            typeof rec.photo === 'object' &&
+            'url' in rec.photo &&
+            typeof (rec.photo as { url?: unknown }).url === 'string'
+              ? (rec.photo as { url: string }).url
+              : undefined
+          return {
+            label,
+            summary,
+            photoUrl,
+            photoAlt: asString(rec.photoAlt),
+          }
+        })
+        .filter((x): x is NonNullable<typeof x> => Boolean(x))
+      return (
+        <EeatCredibilitySection
+          key={key}
+          anchorId={anchorId}
+          eyebrow={asString(block.eyebrow)}
+          heading={asString(block.heading)}
+          founderName={asString(founder.authorName)}
+          founderRole={asString(founder.authorRole)}
+          founderNote={asString(founder.note)}
+          founderPhotoUrl={founderPhotoUrl}
+          founderPhotoAlt={asString(founder.photoAlt)}
+          sourcingSummary={asString(block.sourcingSummary)}
+          manufacturingOrigin={asString(block.manufacturingOrigin)}
+          customerOutcomes={customerOutcomes}
+        />
       )
     }
 

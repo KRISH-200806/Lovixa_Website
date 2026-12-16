@@ -100,6 +100,7 @@ export interface StorefrontFormulaComparisonRow {
 }
 
 export interface StorefrontProductDetail extends StorefrontProduct {
+  h1Title?: string
   description?: any
   images: Array<{ url: string; alt?: string }>
   variants: StorefrontVariant[]
@@ -133,6 +134,7 @@ export interface StorefrontProductDetail extends StorefrontProduct {
 export interface StorefrontCategory {
   id: string
   name: string
+  h1Title?: string
   highlightTitle?: string
   slug: string
   description?: string
@@ -311,9 +313,28 @@ export interface StorefrontCommunityData {
   galleryImages: StorefrontCommunityLookbookImage[]
 }
 
+export interface StorefrontQuickSummaryData {
+  enabled: boolean
+  eyebrow?: string
+  heading?: string
+  summaryText?: string
+}
+
+export interface StorefrontEeatData {
+  heading?: string
+  founderName?: string
+  founderRole?: string
+  founderNote?: string
+  sourcingNote?: string
+  manufacturingNote?: string
+}
+
 export interface StorefrontHomepageData {
+  updatedAt?: string | null
   heroSlides: StorefrontHeroSlide[]
   heroTrustPillars: StorefrontHeroTrustPillar[]
+  quickSummary?: StorefrontQuickSummaryData
+  eeatSection?: StorefrontEeatData
   collectionSection: StorefrontCollectionSectionData
   featuredProducts?: StorefrontProduct[]
   whyChooseUs: StorefrontWhyChooseData
@@ -729,6 +750,7 @@ export const getStorefrontProductBySlug = cache(async function getStorefrontProd
         return {
           id: String(doc.id),
           title: doc.title || 'Untitled Product',
+          h1Title: doc.h1Title || undefined,
           slug: doc.slug,
           sku: doc.sku || variants[0]?.sku || undefined,
           price: typeof doc.basePrice === 'number' ? doc.basePrice : 0,
@@ -812,6 +834,7 @@ export const getStorefrontCategories = cache(async function getStorefrontCategor
         return result.docs.map((doc: any) => ({
           id: String(doc.id),
           name: doc.name,
+          h1Title: doc.h1Title || undefined,
           highlightTitle: doc.highlightTitle || undefined,
           slug: doc.slug,
           description: doc.description,
@@ -874,13 +897,13 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
   const heroSlides: StorefrontHeroSlide[] =
     globalDoc && Array.isArray(globalDoc.heroSlides) && globalDoc.heroSlides.length > 0
       ? globalDoc.heroSlides.map((s: any, idx: number) => ({
-          badge: s.badge || 'AYURVEDIC BOTANICAL SCIENCE',
+          badge: s.badge || 'BOTANICAL-RICH HAIR CARE',
           heading:
             idx === 0
               ? cleanTitle(
                   s.heading,
                   ['Embrace Your Natural Beauty', 'BEAUTIFUL HAIR BEGINS WITH', 'Pure Botanical Hair Wellness —'],
-                  'Botanical Hair Wellness:',
+                  'Ayurvedic Hair Wellness',
                 )
               : s.heading || 'Nourishing Hair Oil & Shampoo',
           highlightHeading:
@@ -888,10 +911,10 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
               ? cleanTitle(
                   s.highlightHeading,
                   ['Everyday Hair Care Essentials', 'THOUGHTFUL CARE.', 'Ayurvedic Shampoo & Hair Oil'],
-                  'Herbal Shampoo & Hair Oil',
+                  'Crafted for Daily Scalp Care',
                 )
-              : s.highlightHeading || 'Root-to-Tip Rejuvenation',
-          subheading: s.subheading || 'Thoughtfully crafted with time-tested botanical oils and clarifying plant extracts for soft, resilient, naturally radiant hair.',
+              : s.highlightHeading || 'Root-to-Tip Care',
+          subheading: s.subheading || 'Thoughtfully crafted with time-tested botanical oils and clarifying plant extracts for soft, resilient, manageable hair.',
           ctaText: s.ctaText || 'EXPLORE OUR RITUALS',
           ctaLink: s.ctaLink || '/products',
           secondaryCtaText: s.secondaryCtaText || 'OUR BOTANICAL PHILOSOPHY',
@@ -901,10 +924,10 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
         }))
       : [
           {
-            badge: 'AYURVEDIC BOTANICAL SCIENCE',
-            heading: 'Botanical Hair Wellness:',
-            highlightHeading: 'Herbal Shampoo & Hair Oil',
-            subheading: 'Thoughtfully crafted with Rosemary, Methi Dana & cold-pressed botanical oils for gentle scalp care and soft, resilient, naturally radiant hair.',
+            badge: 'BOTANICAL-RICH HAIR CARE',
+            heading: 'Ayurvedic Hair Wellness',
+            highlightHeading: 'Crafted for Daily Scalp Care',
+            subheading: 'Thoughtfully crafted with Rosemary, Methi Dana & cold-pressed botanical oils for gentle scalp care and soft, manageable hair.',
             ctaText: 'EXPLORE OUR RITUALS',
             ctaLink: '/products',
             secondaryCtaText: 'OUR BOTANICAL PHILOSOPHY',
@@ -914,8 +937,8 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
           {
             badge: 'COLD-PRESSED ELIXIRS',
             heading: 'Nourishing Hair Oil & Shampoo',
-            highlightHeading: 'Root-to-Tip Rejuvenation',
-            subheading: 'Experience the pure goodness of cold-pressed botanicals formulated to nourish hair strands and calm the scalp.',
+            highlightHeading: 'Root-to-Tip Care',
+            subheading: 'Experience cold-pressed botanicals formulated to condition hair strands and keep your scalp comfortable.',
             ctaText: 'SHOP THE COLLECTION',
             ctaLink: '/products',
             secondaryCtaText: 'VIEW RITUAL DUO',
@@ -924,7 +947,28 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
           },
         ]
 
-  // 1B. Hero Trust Pillars & Collection Section & Featured Products
+  // 1B. Hero Trust Pillars & Quick Summary & E-E-A-T & Featured Products
+  const quickSummary: StorefrontQuickSummaryData = {
+    enabled: globalDoc?.quickSummary?.enabled !== false,
+    eyebrow: globalDoc?.quickSummary?.eyebrow || 'IN SHORT',
+    heading: globalDoc?.quickSummary?.heading || 'What Does LOVIXA COSMETIC Offer?',
+    summaryText:
+      globalDoc?.quickSummary?.summaryText ||
+      'LOVIXA COSMETIC crafts botanical-rich hair care essentials in Surat, Gujarat for everyday untreated hair and scalp routines. Our core catalog includes the 200ml Rosemary & Methi Dana Shampoo, 100ml cold-pressed 14-herb Rosemary Hair Oil, and the 2-step Hair Care Duo — made without harsh sulfates, parabens, or silicones with pan-India delivery.',
+  }
+
+  const eeatSection: StorefrontEeatData = {
+    heading: globalDoc?.eeatSection?.heading || 'Origin, Formulation & Transparency',
+    founderName: globalDoc?.eeatSection?.founderName || undefined,
+    founderRole: globalDoc?.eeatSection?.founderRole || undefined,
+    founderNote: globalDoc?.eeatSection?.founderNote || undefined,
+    sourcingNote:
+      globalDoc?.eeatSection?.sourcingNote ||
+      'Small-batch botanical hair care prepared with Rosemary, Methi Dana (fenugreek), Bhringraj, and Amla extracts — free from SLS/SLES sulfates, parabens, and mineral oils.',
+    manufacturingNote:
+      globalDoc?.eeatSection?.manufacturingNote ||
+      'Dispatched from LOVIXA COSMETIC in Punagam, Varachha, Surat, Gujarat (395011) across serviceable Indian pin codes.',
+  }
   const heroTrustPillars: StorefrontHeroTrustPillar[] =
     Array.isArray(globalDoc?.heroTrustPillars) && globalDoc.heroTrustPillars.length > 0
       ? globalDoc.heroTrustPillars
@@ -1125,9 +1169,9 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
       globalDoc?.promoBanner?.features && Array.isArray(globalDoc.promoBanner.features) && globalDoc.promoBanner.features.length > 0
         ? globalDoc.promoBanner.features.map((f: any) => (typeof f === 'string' ? f : f.text))
         : [
-            'Gentle daily cleanse maintains natural scalp moisture barrier',
-            'Cold-pressed Bhringraj & Rosemary strengthen follicle grip',
-            '100% Ayurvedic • Zero Sulfates • Dermatologically Approved',
+            'Gentle daily cleanse keeps scalp moisture comfortable',
+            'Cold-pressed Bhringraj & Rosemary botanical-rich hair care',
+            'Botanical-Rich Formula • Zero Harsh Sulfates • Silicone Free',
           ],
     offerPrice: typeof globalDoc?.promoBanner?.offerPrice === 'number' ? globalDoc.promoBanner.offerPrice : 549,
     comparePrice: typeof globalDoc?.promoBanner?.comparePrice === 'number' ? globalDoc.promoBanner.comparePrice : 699,
@@ -1143,16 +1187,16 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
       globalDoc?.promoBanner?.freeShippingText ||
       globalDoc?.promoBanner?.shippingText ||
       'Pan-India Express Dispatch',
-    trustText: globalDoc?.promoBanner?.trustText || '100% Authentic Ayurvedic',
+    trustText: globalDoc?.promoBanner?.trustText || 'Botanical-Rich Hair Care',
   }
 
-  // 5. Real Experience Reels -> Real Rituals, Visible Transformations
+  // 5. Real Experience Reels -> Render only when verified, consented CMS reels exist
   const realExperience: StorefrontRealExperienceData = {
-    heading: cleanTitle(globalDoc?.realExperience?.heading, ['Real Experience'], 'Real Rituals, Visible Transformations'),
+    heading: cleanTitle(globalDoc?.realExperience?.heading, ['Real Experience'], 'Real Rituals & Community Moments'),
     subtitle: cleanTitle(
       globalDoc?.realExperience?.subtitle,
       ['Real customers sharing their unfiltered Ayurvedic hair transformations'],
-      'Authentic hair journeys, daily rituals, and unfiltered results shared by our loyal community'
+      'Consented routines and product rituals shared by our community'
     ),
     viewAllText: globalDoc?.realExperience?.viewAllText || 'VIEW ALL',
     viewAllLink: globalDoc?.realExperience?.viewAllLink || '/products',
@@ -1162,83 +1206,17 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
             id: r.id || `reel_${idx + 1}`,
             title: r.title,
             customerName: r.customerName,
-            views: r.views || '2.5k',
+            views: r.views || '',
             reelUrl: r.reelUrl || undefined,
             videoThumbnail: extractMediaUrl(r.thumbnail) || r.thumbnailUrl || '/images/reel-1.jpg',
             productTitle: r.productTitle,
             productImage: extractMediaUrl(r.productImage) || r.productImageUrl || '/images/lovixa-shampoo.jpg',
             productSlug: r.productSlug || 'lovixa-shampoo',
-            price: typeof r.price === 'number' ? r.price : 299,
-            compareAtPrice: typeof r.compareAtPrice === 'number' ? r.compareAtPrice : 399,
-            discount: r.discount || '25% OFF',
+            price: typeof r.price === 'number' ? r.price : 399,
+            compareAtPrice: typeof r.compareAtPrice === 'number' ? r.compareAtPrice : 699,
+            discount: r.discount || '',
           }))
-        : [
-            {
-              id: 'reel_1',
-              title: 'My 14-Day Shampoo Transformation',
-              customerName: 'Priya S., Mumbai',
-              views: '2.5k',
-              videoThumbnail: '/images/reel-1.jpg',
-              productTitle: 'LOVIXA Botanical Refreshing Shampoo',
-              productImage: '/images/lovixa-shampoo.jpg',
-              productSlug: 'lovixa-shampoo',
-              price: 299,
-              compareAtPrice: 399,
-              discount: '25% OFF',
-            },
-            {
-              id: 'reel_2',
-              title: 'How I Apply Hair Oil for Root Growth',
-              customerName: 'Ananya M., Delhi',
-              views: '3.8k',
-              videoThumbnail: '/images/reel-2.jpg',
-              productTitle: 'LOVIXA 14 Herbs Rosemary Hair Oil (100ml)',
-              productImage: '/images/lovixa-hairoil.jpg',
-              productSlug: 'lovixa-hair-oil',
-              price: 299,
-              compareAtPrice: 399,
-              discount: '25% OFF',
-            },
-            {
-              id: 'reel_3',
-              title: 'Say Goodbye to Frizz & Scalp Flakes',
-              customerName: 'Kavita R., Ahmedabad',
-              views: '1.9k',
-              videoThumbnail: '/images/lovixa-insta-1.jpg',
-              productTitle: 'LOVIXA Complete Hair Care Duo Set',
-              productImage: '/images/lovixa-duo.jpg',
-              productSlug: 'lovixa-hair-care-duo',
-              price: 549,
-              compareAtPrice: 699,
-              discount: '21% OFF',
-            },
-            {
-              id: 'reel_4',
-              title: 'The Best Ayurvedic Scalp Massage Ritual',
-              customerName: 'Sneha P., Bengaluru',
-              views: '4.2k',
-              videoThumbnail: '/images/lovixa-insta-2.jpg',
-              productTitle: 'LOVIXA 14 Herbs Rosemary Hair Oil (100ml)',
-              productImage: '/images/lovixa-hairoil.jpg',
-              productSlug: 'lovixa-hair-oil',
-              price: 299,
-              compareAtPrice: 399,
-              discount: '25% OFF',
-            },
-            {
-              id: 'reel_5',
-              title: 'Unboxing My Daily Essentials Kit',
-              customerName: 'Rhea D., Pune',
-              views: '2.1k',
-              videoThumbnail: '/images/lovixa-insta-3.jpg',
-              productTitle: 'LOVIXA Hair Care Duo (200ml Shampoo + 100ml Oil)',
-              productImage: '/images/lovixa-duo.jpg',
-              productSlug: 'lovixa-hair-care-duo',
-              price: 549,
-              compareAtPrice: 699,
-              discount: '21% OFF',
-            },
-          ],
+        : [],
   }
 
   // 6. Category Pedestals -> Thoughtfully Formulated For Every Strand
@@ -1295,7 +1273,7 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
     heading: cleanTitle(globalDoc?.brandStory?.heading, ['The LOVIXA Philosophy'], 'The LOVIXA Botanical Heritage'),
     storyText:
       globalDoc?.brandStory?.storyText ||
-      'At LOVIXA, we believe your hair care goes beyond what you see in the mirror — and deserves mindful self-care that goes deeper to the roots. We bring you thoughtful, time-honored Ayurvedic botanical solutions that nurture your scalp with trust, cold-pressed purity, and dermatologically tested clinical efficacy.',
+      'At LOVIXA, we believe hair care goes beyond surface shine and deserves steady, gentle daily care. We bring botanical-rich solutions crafted to keep your scalp comfortable and strands manageable without harsh sulfates or parabens.',
     seals:
       globalDoc?.brandStory?.seals && Array.isArray(globalDoc.brandStory.seals) && globalDoc.brandStory.seals.length > 0
         ? globalDoc.brandStory.seals.map((s: any) => ({
@@ -1307,25 +1285,25 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
         : [
             {
               iconType: 'leaf',
-              title: '100% Ayurvedic',
+              title: 'Botanical-Rich Formula',
               subtitle: 'Cold-Pressed Herbs',
-              desc: 'Pure extracts of Bhringraj, Amla & Rosemary brewed naturally.',
+              desc: 'Extracts of Bhringraj, Amla & Rosemary crafted for routine hair care.',
             },
             {
               iconType: 'award',
-              title: 'AYUSH Certified',
-              subtitle: 'Lab-Tested Purity',
-              desc: 'Adheres to stringent quality and botanical standardization protocols.',
+              title: 'Batch Quality Care',
+              subtitle: 'Thoughtful Standards',
+              desc: 'Prepared in small batches with careful botanical inspection.',
             },
             {
               iconType: 'shield',
-              title: 'Dermatologist Safe',
+              title: 'Gentle on Sensitive Scalp',
               subtitle: 'Zero Harsh Sulfates',
-              desc: 'Free of SLS/SLES, parabens & synthetic silicones for sensitive scalps.',
+              desc: 'Free of SLS/SLES, parabens & synthetic silicones for everyday comfort.',
             },
             {
               iconType: 'heart',
-              title: '100% Cruelty-Free',
+              title: 'Cruelty-Free',
               subtitle: 'Vegan & Ethical',
               desc: 'Crafted with respect for nature. Never tested on animals.',
             },
@@ -1419,8 +1397,11 @@ export const getStorefrontHomepage = cache(async function getStorefrontHomepage(
   }
 
     return {
+      updatedAt: globalDoc?.updatedAt || null,
       heroSlides,
       heroTrustPillars,
+      quickSummary,
+      eeatSection,
       collectionSection,
       featuredProducts,
       whyChooseUs,
@@ -1463,10 +1444,10 @@ export const getStorefrontSEOSettings = cache(async function getStorefrontSEOSet
       if (globalDoc) {
         const cleanTitle = (globalDoc.siteTitle && !globalDoc.siteTitle.includes('Coming Soon'))
           ? globalDoc.siteTitle
-          : 'LOVIXA Cosmetic | Pure Botanical Hair Wellness & Shampoo'
+          : 'LOVIXA COSMETIC | Botanical Shampoo & Hair Oil'
         const cleanDesc = (globalDoc.defaultMetaDescription && !globalDoc.defaultMetaDescription.includes('launching soon'))
           ? globalDoc.defaultMetaDescription
-          : 'Discover LOVIXA hair care essentials, including Rosemary & Methi Dana Shampoo and nourishing Hair Oil. Explore our hair care collection and shop online across India.'
+          : 'Shop LOVIXA botanical hair care essentials online in India — Rosemary & Methi Dana Shampoo (200ml), nourishing Hair Oil (100ml), and Hair Care Duo.'
 
         return {
           siteTitle: cleanTitle,
@@ -1488,9 +1469,9 @@ export const getStorefrontSEOSettings = cache(async function getStorefrontSEOSet
     }
 
     return {
-      siteTitle: 'LOVIXA Cosmetic | Pure Botanical Hair Wellness & Shampoo',
+      siteTitle: 'LOVIXA COSMETIC | Botanical Shampoo & Hair Oil',
       titleSeparator: '|',
-      defaultMetaDescription: 'Discover LOVIXA hair care essentials, including Rosemary & Methi Dana Shampoo and nourishing Hair Oil. Explore our hair care collection and shop online across India.',
+      defaultMetaDescription: 'Shop LOVIXA botanical hair care essentials online in India — Rosemary & Methi Dana Shampoo (200ml), nourishing Hair Oil (100ml), and Hair Care Duo.',
       keywords: 'LOVIXA, LOVIXA cosmetic, herbal shampoo, rosemary methi dana shampoo, rosemary hair oil, hair care duo, ayurvedic hair care India',
       canonicalBaseUrl: 'https://www.lovixacosmetic.com',
       ogImage: null,

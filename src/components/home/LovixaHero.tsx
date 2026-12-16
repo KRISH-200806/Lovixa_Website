@@ -30,17 +30,17 @@ interface BannerSlide {
 const HERO_SLIDES: BannerSlide[] = [
   {
     id: 'slide-model',
-    eyebrow: '100% BOTANICAL HAIR CARE ESSENTIALS',
-    title: 'BOTANICAL HAIR WELLNESS:',
-    highlight: 'HERBAL SHAMPOO & HAIR OIL',
+    eyebrow: 'BOTANICAL-RICH HAIR CARE ESSENTIALS',
+    title: 'Ayurvedic Hair Wellness',
+    highlight: 'Crafted for Daily Scalp Care',
     subtitle:
-      'Enriched with Rosemary, Methi Dana & Cold-Pressed Botanical Oils. Formulated to gently clarify your scalp and nourish roots for radiant, resilient hair.',
+      'Enriched with Rosemary, Methi Dana & Cold-Pressed Botanical Oils. Formulated to gently clarify your scalp and condition roots for soft, manageable hair.',
     primaryCtaText: 'SHOP COLLECTION',
     primaryCtaLink: '#collection',
     secondaryCtaText: 'EXPLORE RITUAL',
     secondaryCtaLink: '#concerns',
     image: '/images/lovixa-hero-banner-model.jpg',
-    badgeText: '100% AYURVEDIC • SULFATE & PARABEN FREE',
+    badgeText: 'BOTANICAL-RICH FORMULA • SULFATE & PARABEN FREE',
   },
   {
     id: 'slide-products',
@@ -48,7 +48,7 @@ const HERO_SLIDES: BannerSlide[] = [
     title: 'GENTLE CLEANSING & DEEP',
     highlight: 'ROOT NOURISHMENT.',
     subtitle:
-      'LOVIXA Botanical Refreshing Shampoo (200ml) & Nourishing Hair Oil (100ml). The perfect daily routine for clean scalp, glossy ends, and zero frizz.',
+      'LOVIXA Botanical Refreshing Shampoo (200ml) & Nourishing Hair Oil (100ml). The perfect daily routine for clean scalp, soft ends, and manageable hair.',
     primaryCtaText: 'EXPLORE THE DUO',
     primaryCtaLink: '#concerns',
     secondaryCtaText: 'VIEW PRODUCTS',
@@ -58,30 +58,30 @@ const HERO_SLIDES: BannerSlide[] = [
   },
   {
     id: 'slide-duo',
-    eyebrow: 'PURE AYURVEDIC WELLNESS',
+    eyebrow: 'BOTANICAL-RICH FORMULATION',
     title: 'COMPLETE BOTANICAL',
     highlight: 'HAIR CARE DUO SET.',
     subtitle:
-      'Nourish your scalp from root to tip with cold-pressed botanical hair care. Mindfully crafted with 100% Ayurvedic integrity and Pan-India delivery.',
+      'Nourish your scalp from root to tip with cold-pressed botanical hair care. Mindfully crafted with botanical-rich formulations and Pan-India delivery.',
     primaryCtaText: 'SHOP THE DUO',
     primaryCtaLink: '#collection',
     secondaryCtaText: 'WHY LOVIXA',
     secondaryCtaLink: '#why-choose',
     image: '/images/lovixa-duo.jpg',
-    badgeText: '100% AYURVEDIC FORMULATION',
+    badgeText: 'BOTANICAL-RICH HAIR CARE',
   },
 ]
 
 const TRUST_PILLARS = [
   {
     icon: Leaf,
-    title: '100% Botanical Extracts',
+    title: 'Botanical-Rich Formula',
     desc: 'Sulfate & Paraben Free',
   },
   {
     icon: ShieldCheck,
-    title: 'Dermatologist Tested',
-    desc: 'Gentle on Sensitive Scalp',
+    title: 'Gentle on Sensitive Scalp',
+    desc: 'Mild Everyday Cleanser',
   },
   {
     icon: Droplets,
@@ -126,17 +126,17 @@ export function LovixaHero({
     slides && slides.length > 0
       ? slides.map((s, idx) => ({
           id: `cms-slide-${idx}`,
-          eyebrow: s.badge || '100% BOTANICAL HAIR CARE ESSENTIALS',
-          title: s.heading || 'BEAUTIFUL HAIR BEGINS WITH',
-          highlight: s.highlightHeading || 'THOUGHTFUL CARE.',
-          subtitle: s.subheading || 'Enriched with Rosemary, Eucalyptus & Cold-Pressed Botanical Oils.',
+          eyebrow: s.badge || 'BOTANICAL-RICH HAIR CARE ESSENTIALS',
+          title: s.heading || 'Ayurvedic Hair Wellness',
+          highlight: s.highlightHeading || 'Crafted for Daily Scalp Care',
+          subtitle: s.subheading || 'Enriched with Rosemary, Methi Dana & Cold-Pressed Botanical Oils.',
           primaryCtaText: s.ctaText || 'SHOP COLLECTION',
           primaryCtaLink: s.ctaLink && isValidCmsHref(s.ctaLink) ? s.ctaLink : '/products',
           secondaryCtaText: s.secondaryCtaText || 'EXPLORE RITUAL',
           secondaryCtaLink:
             s.secondaryCtaLink && isValidCmsHref(s.secondaryCtaLink) ? s.secondaryCtaLink : '/about',
           image: s.image || s.imageUrl || '/images/lovixa-hero-banner-products.jpg',
-          badgeText: s.badge || '100% AYURVEDIC • SULFATE & PARABEN FREE',
+          badgeText: s.badge || 'BOTANICAL-RICH FORMULA • SULFATE & PARABEN FREE',
         }))
       : HERO_SLIDES
 

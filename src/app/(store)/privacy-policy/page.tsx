@@ -64,6 +64,7 @@ export default async function PrivacyPolicyPage() {
       page?.subtitle ||
       'Understand how LOVIXA COSMETIC handles, protects, and respects your personal customer data.',
     url: '/privacy-policy',
+    ...(page?.updatedAt ? { dateModified: page.updatedAt } : {}),
   })
 
   const breadcrumbsJsonLd = generateBreadcrumbJsonLd([
@@ -79,6 +80,8 @@ export default async function PrivacyPolicyPage() {
       isDraftPreview={isDraftPreview}
       previewRedirectPath="/privacy-policy"
       jsonLdScripts={[webPageJsonLd, breadcrumbsJsonLd]}
+      updatedAt={page?.updatedAt}
+      showLastUpdated={false}
       wrapperClassName="bg-[#FBF6F8] min-h-[75vh] py-6 sm:py-10 text-[#2B1822]"
     />
   )

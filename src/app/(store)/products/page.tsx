@@ -12,6 +12,8 @@ import { COSMETIC_PRODUCTS } from '@/lib/constants/cosmetics-catalog'
 import { ProductsCatalog } from './ProductsCatalog'
 import { ProductsCatalogSkeleton } from '@/components/skeletons/StoreSkeletons'
 import { PageHeaderBanner } from '@/components/common/PageHeaderBanner'
+import { LastUpdatedStamp } from '@/components/common/LastUpdatedStamp'
+import { JsonLd } from '@/lib/seo/jsonld'
 import { buildPageMetadata } from '@/lib/seo-meta'
 import {
   generateBreadcrumbJsonLd,
@@ -57,6 +59,7 @@ export default async function ProductsPage() {
     description:
       'Explore LOVIXA herbal hair care essentials including Rosemary & Methi Dana Shampoo, Rosemary Hair Oil, and Hair Care Duo.',
     url: `${baseUrl.replace(/\/+$/, '')}/products`,
+    ...(productsPage?.updatedAt ? { dateModified: productsPage.updatedAt } : {}),
     items: products.map((p) => ({
       name: p.title,
       url: `/products/${p.slug}`,
@@ -70,14 +73,7 @@ export default async function ProductsPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 bg-white">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }}
-      />
+      <JsonLd data={[collectionJsonLd, breadcrumbsJsonLd]} />
 
       <PageHeaderBanner
         breadcrumbs={resolved.banner.breadcrumbs}
@@ -114,6 +110,8 @@ export default async function ProductsPage() {
       <Suspense fallback={<ProductsCatalogSkeleton showBanner={false} />}>
         <ProductsCatalog initialProducts={products} categories={categories} />
       </Suspense>
+
+      {productsPage?.updatedAt && <LastUpdatedStamp date={productsPage.updatedAt} className="mt-6" />}
     </div>
   )
 }

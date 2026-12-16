@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { BlockRenderer } from '@/components/blocks/BlockRenderer'
 import { LivePreviewBlocks } from '@/components/blocks/LivePreviewBlocks'
+import { LastUpdatedStamp } from '@/components/common/LastUpdatedStamp'
+import { JsonLd, type JsonLdNode } from '@/lib/seo/jsonld'
 import type { PageBlockData } from '@/lib/cms/pages-utils'
 
 export interface CmsPageShellProps {
@@ -9,8 +11,10 @@ export interface CmsPageShellProps {
   pageStatus?: 'draft' | 'published'
   isDraftPreview: boolean
   previewRedirectPath: string
-  jsonLdScripts?: unknown[]
+  jsonLdScripts?: JsonLdNode[]
   wrapperClassName?: string
+  updatedAt?: string | null
+  showLastUpdated?: boolean
 }
 
 export function CmsPageShell({
@@ -21,16 +25,12 @@ export function CmsPageShell({
   previewRedirectPath,
   jsonLdScripts = [],
   wrapperClassName = 'bg-[#FBF6F8] min-h-screen text-[#2B1822]',
+  updatedAt,
+  showLastUpdated = true,
 }: CmsPageShellProps) {
   return (
     <div className={wrapperClassName}>
-      {jsonLdScripts.map((schema, idx) => (
-        <script
-          key={idx}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-      ))}
+      <JsonLd data={jsonLdScripts} />
       {isDraftPreview && (
         <div className="bg-[#6B2D5C] text-white text-xs py-2 px-4 flex items-center justify-center gap-4 font-sans">
           <span>
@@ -48,6 +48,11 @@ export function CmsPageShell({
         <LivePreviewBlocks initialBlocks={blocks} pageTitle={pageTitle} />
       ) : (
         <BlockRenderer blocks={blocks} pageTitle={pageTitle} />
+      )}
+      {showLastUpdated && updatedAt && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+          <LastUpdatedStamp date={updatedAt} />
+        </div>
       )}
     </div>
   )

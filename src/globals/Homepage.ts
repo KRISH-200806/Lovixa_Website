@@ -41,9 +41,23 @@ export const Homepage: GlobalConfig = {
         description: 'Manage slides for the main homepage hero banner',
       },
       fields: [
-        { name: 'badge', type: 'text', label: 'Top Pill Badge', defaultValue: 'AYURVEDIC BOTANICAL SCIENCE' },
-        { name: 'heading', type: 'text', required: true, label: 'Main Headline', defaultValue: 'Botanical Hair Wellness:' },
-        { name: 'highlightHeading', type: 'text', label: 'Highlight Headline Text', defaultValue: 'Herbal Shampoo & Hair Oil' },
+        { name: 'badge', type: 'text', label: 'Top Pill Badge', defaultValue: 'BOTANICAL-RICH HAIR CARE' },
+        {
+          name: 'heading',
+          type: 'text',
+          required: true,
+          label: 'Main Headline (Slide 1 renders as Page H1)',
+          defaultValue: 'Ayurvedic Hair Wellness',
+          admin: {
+            description: 'Slide 1 Main Headline + Highlight form the homepage <h1>. Edit separately from SEO Settings Site Title (<title>).',
+          },
+        },
+        {
+          name: 'highlightHeading',
+          type: 'text',
+          label: 'Highlight Headline Text',
+          defaultValue: 'Crafted for Daily Scalp Care',
+        },
         { name: 'subheading', type: 'textarea', label: 'Subtitle / Description', defaultValue: 'Thoughtfully crafted with time-tested botanical oils and clarifying plant extracts for soft, resilient, naturally radiant hair.' },
         { name: 'ctaText', type: 'text', label: 'Primary CTA Button Text', defaultValue: 'EXPLORE OUR RITUALS' },
         {
@@ -96,6 +110,52 @@ export const Homepage: GlobalConfig = {
         },
         { name: 'title', type: 'text', required: true, label: 'Pillar Title' },
         { name: 'desc', type: 'text', required: true, label: 'Pillar Subtext' },
+      ],
+    },
+
+    // 1C. QUICK SUMMARY ANSWER & E-E-A-T PROVENANCE (AEO / GEO)
+    {
+      name: 'quickSummary',
+      type: 'group',
+      label: 'Quick Summary Answer (Shown Below Hero — AEO/GEO)',
+      fields: [
+        { name: 'enabled', type: 'checkbox', label: 'Show Quick Summary Section', defaultValue: true },
+        { name: 'eyebrow', type: 'text', label: 'Eyebrow Label', defaultValue: 'IN SHORT' },
+        { name: 'heading', type: 'text', label: 'Question / Heading', defaultValue: 'What Does LOVIXA COSMETIC Offer?' },
+        {
+          name: 'summaryText',
+          type: 'textarea',
+          label: 'Direct Answer (40–60 words)',
+          defaultValue:
+            'LOVIXA COSMETIC crafts botanical-rich hair care essentials in Surat, Gujarat for everyday untreated hair and scalp routines. Our core catalog includes the 200ml Rosemary & Methi Dana Shampoo, 100ml cold-pressed 14-herb Rosemary Hair Oil, and the 2-step Hair Care Duo — made without harsh sulfates, parabens, or silicones with pan-India delivery.',
+        },
+      ],
+    },
+    {
+      name: 'eeatSection',
+      type: 'group',
+      label: 'E-E-A-T & Brand Provenance (Real Verified Details Only)',
+      admin: {
+        description: 'Fill ONLY verified founder notes, sourcing, manufacturing, or consented customer photos. Fields marked TODO stay hidden on storefront until populated.',
+      },
+      fields: [
+        { name: 'heading', type: 'text', label: 'Section Heading', defaultValue: 'Origin, Formulation & Transparency' },
+        { name: 'founderName', type: 'text', label: 'Founder / Formulator Name (Optional)' },
+        { name: 'founderRole', type: 'text', label: 'Role / Title (Optional)' },
+        { name: 'founderNote', type: 'textarea', label: 'First-Hand Founder / Formulator Note (TODO: Supply Real Note)' },
+        {
+          name: 'sourcingNote',
+          type: 'textarea',
+          label: 'Ingredient Sourcing Note',
+          defaultValue:
+            'Small-batch botanical hair care prepared with Rosemary, Methi Dana (fenugreek), Bhringraj, and Amla extracts — free from SLS/SLES sulfates, parabens, and mineral oils.',
+        },
+        {
+          name: 'manufacturingNote',
+          type: 'textarea',
+          label: 'Manufacturing & Dispatch Origin',
+          defaultValue: 'Dispatched from LOVIXA COSMETIC in Punagam, Varachha, Surat, Gujarat (395011) across serviceable Indian pin codes.',
+        },
       ],
     },
 
@@ -347,7 +407,7 @@ export const Homepage: GlobalConfig = {
       label: 'The LOVIXA Philosophy & Trust Seals',
       fields: [
         { name: 'heading', type: 'text', label: 'Section Heading', defaultValue: 'The LOVIXA Philosophy' },
-        { name: 'storyText', type: 'textarea', label: 'Editorial Story Text', defaultValue: 'At LOVIXA, we believe your hair care goes beyond what you see in the mirror — and deserves mindful self-care that goes deeper to the roots. We bring you thoughtful, time-honored Ayurvedic botanical solutions that nurture your scalp with trust, cold-pressed purity, and dermatologically tested clinical efficacy.' },
+        { name: 'storyText', type: 'textarea', label: 'Editorial Story Text', defaultValue: 'At LOVIXA, we believe hair care goes beyond surface shine and deserves steady, gentle daily care. We bring botanical-rich solutions crafted to keep your scalp comfortable and strands manageable without harsh sulfates or parabens.' },
         {
           name: 'seals',
           type: 'array',
@@ -357,10 +417,10 @@ export const Homepage: GlobalConfig = {
               name: 'iconType',
               type: 'select',
               options: [
-                { label: 'Leaf (100% Ayurvedic)', value: 'leaf' },
-                { label: 'Award (AYUSH Certified)', value: 'award' },
-                { label: 'Shield (Dermatologist Safe)', value: 'shield' },
-                { label: 'Heart (100% Cruelty-Free)', value: 'heart' },
+                { label: 'Leaf (Botanical-Rich)', value: 'leaf' },
+                { label: 'Award (Quality Care)', value: 'award' },
+                { label: 'Shield (Gentle Scalp)', value: 'shield' },
+                { label: 'Heart (Cruelty-Free)', value: 'heart' },
               ],
               defaultValue: 'leaf',
             },

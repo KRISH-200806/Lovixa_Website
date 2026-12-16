@@ -26,6 +26,7 @@ import {
   AlertTriangle,
 } from 'lucide-react'
 import type { StorefrontProductDetail } from '@/lib/cms/products'
+import { LastUpdatedStamp } from '@/components/common/LastUpdatedStamp'
 import { COSMETIC_PRODUCTS } from '@/lib/constants/cosmetics-catalog'
 import Link from 'next/link'
 
@@ -195,7 +196,7 @@ export function ProductDetailClient({
             </div>
 
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-sans font-bold text-[#2B1822] tracking-tight leading-tight">
-              {product.title}
+              {product.h1Title || product.title}
             </h1>
 
             {/* Rating summary — shown only when verified reviews exist */}
@@ -804,6 +805,7 @@ export function ProductDetailClient({
           averageRating={verifiedReviews.length > 0 ? product.rating : undefined}
           totalReviews={verifiedReviews.length}
         />
+        {product.updatedAt && <LastUpdatedStamp date={product.updatedAt} className="mt-6" />}
       </div>
     </div>
   )

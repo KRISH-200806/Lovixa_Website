@@ -5,6 +5,10 @@ import { stripSystemFieldsBeforeOperation } from '@/hooks/stripSystemFields'
 import { revalidatePageCache } from '@/lib/cms/revalidate-pages'
 import { ensureUniqueSlug, formatSlug, validatePageSlug } from '@/lib/cms/slug'
 import { syncSlugChangeRedirect } from '@/lib/cms/slug-redirects'
+import {
+  validateSeoDescriptionLength,
+  validateSeoTitleLength,
+} from '@/lib/seo/validation'
 
 const autoPopulatePageSlug: CollectionBeforeValidateHook = async ({
   data,
@@ -606,8 +610,20 @@ export const Pages: CollectionConfig = {
                   type: 'group',
                   label: 'Search Engine Optimization (Legacy)',
                   fields: [
-                    { name: 'metaTitle', type: 'text', label: 'Meta Title' },
-                    { name: 'metaDescription', type: 'textarea', label: 'Meta Description' },
+                    {
+                      name: 'metaTitle',
+                      type: 'text',
+                      label: 'Meta Title (<= 60 chars)',
+                      validate: (val: unknown) => validateSeoTitleLength(val),
+                      admin: { description: 'Recommended <= 60 characters and distinct from the hero H1.' },
+                    },
+                    {
+                      name: 'metaDescription',
+                      type: 'textarea',
+                      label: 'Meta Description (<= 155 chars)',
+                      validate: (val: unknown) => validateSeoDescriptionLength(val),
+                      admin: { description: 'Recommended <= 155 characters.' },
+                    },
                     { name: 'focusKeywords', type: 'text', label: 'Target Focus Keywords' },
                     { name: 'canonicalUrl', type: 'text', label: 'Canonical URL' },
                     {

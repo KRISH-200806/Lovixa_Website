@@ -5,6 +5,7 @@ import {
   buildCanonicalUrl,
   toAbsoluteMediaUrl,
 } from '@/lib/seo-constants'
+import { fitSeoDescription, fitSeoTitle } from '@/lib/seo/validation'
 
 export function resolveSeoTitle(metaTitle: unknown, fallbackTitle: string) {
   if (typeof metaTitle === 'string' && metaTitle.trim()) return metaTitle.trim()
@@ -151,12 +152,13 @@ export function buildProductPageMetadata(
   }
 
   const sizeSuffix = product.size ? ` (${product.size})` : ''
-  const fallbackTitle = `${product.title}${sizeSuffix} | LOVIXA COSMETIC`
+  const fallbackTitle = fitSeoTitle(`${product.title}${sizeSuffix}`)
   const title = product.seo?.metaTitle?.trim() || fallbackTitle
 
-  const fallbackDescription =
+  const fallbackDescription = fitSeoDescription(
     product.shortDescription?.trim() ||
-    `Shop ${product.title}${sizeSuffix} online from LOVIXA COSMETIC. Crafted with herbal and botanical ingredients for everyday hair care across India.`
+      `Shop ${product.title}${sizeSuffix} online from LOVIXA COSMETIC. Crafted with botanical ingredients for everyday hair care across India.`,
+  )
   const description = product.seo?.metaDescription?.trim() || fallbackDescription
 
   const primaryImage =
