@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { publicReadPublishedProducts } from '@/access/cms'
 import { docTag, listTag } from '@/lib/cms/cache-tags'
 import { stripSystemFieldsBeforeOperation } from '@/hooks/stripSystemFields'
 
@@ -10,7 +11,7 @@ export const Products: CollectionConfig = {
     group: 'Catalog',
   },
   access: {
-    read: () => true,
+    read: publicReadPublishedProducts,
     create: ({ req: { user } }) => Boolean(user && user.role !== 'customer'),
     update: ({ req: { user } }) => Boolean(user && user.role !== 'customer'),
     delete: ({ req: { user } }) => Boolean(user && user.role === 'admin'),

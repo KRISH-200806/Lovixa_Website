@@ -581,7 +581,7 @@ export const Pages: CollectionConfig = {
               defaultValue: true,
               admin: {
                 description:
-                  'Must be enabled (along with Status: Published) for the page to appear on the public storefront.',
+                  'Must be enabled (along with Status: Published) for the page to appear on the public storefront. Warning: unpublishing or saving a core page (About, Contact, FAQ, Policies) as Draft makes its live route return HTTP 404.',
               },
             },
             {

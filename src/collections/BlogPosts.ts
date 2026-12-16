@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { publicReadPublishedPosts } from '@/access/cms'
 import { validateCmsUrl } from '@/lib/cms/validate-link'
 
 export const BlogPosts: CollectionConfig = {
@@ -14,7 +15,7 @@ export const BlogPosts: CollectionConfig = {
     description: 'Manage hair wellness articles, scalp care guides, routine stories, and SEO metadata.',
   },
   access: {
-    read: () => true,
+    read: publicReadPublishedPosts,
     create: ({ req: { user } }) => Boolean(user && user.role !== 'customer'),
     update: ({ req: { user } }) => Boolean(user && user.role !== 'customer'),
     delete: ({ req: { user } }) => Boolean(user && user.role === 'admin'),

@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import { CmsPageShell } from '@/components/blocks/CmsPageShell'
 import { DEFAULT_FAQS } from '@/lib/cms/faq-defaults'
 import { buildFaqLayoutFromLegacy } from '@/lib/cms/pages-migration'
-import { getPageBySlug, type FAQItem } from '@/lib/cms/pages'
+import { getPublicPageResolution, type FAQItem } from '@/lib/cms/pages'
 import { isVerifiedAdminDraftPreview } from '@/lib/cms/preview'
 import { getStorefrontSEOSettings } from '@/lib/cms/products'
 import { buildPageMetadata } from '@/lib/seo-meta'
@@ -11,10 +12,16 @@ import { generateBreadcrumbJsonLd, generateFaqJsonLd } from '@/lib/seo/schema'
 export const revalidate = 300
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [page, seoSettings] = await Promise.all([
-    getPageBySlug('faq', { draft: false }),
+  const [{ page, isExplicitlyUnpublished }, seoSettings] = await Promise.all([
+    getPublicPageResolution('faq', { draft: false }),
     getStorefrontSEOSettings(),
   ])
+  if (isExplicitlyUnpublished) {
+    return {
+      title: 'Page Not Found',
+      robots: { index: false, follow: false },
+    }
+  }
 
   const headerImg =
     (typeof page?.seo?.ogImage === 'object' && page?.seo?.ogImage?.url) ||
@@ -40,7 +47,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function FAQPage() {
   const isDraftPreview = await isVerifiedAdminDraftPreview()
-  const page = await getPageBySlug('faq', { draft: isDraftPreview })
+  const { page, isExplicitlyUnpublished } = await getPublicPageResolution('faq', {
+    draft: isDraftPreview,
+  })
+  if (!isDraftPreview && isExplicitlyUnpublished) {
+    notFound()
+  }
 
   const blocks =
     Array.isArray(page?.layout) && page.layout.length > 0

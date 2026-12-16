@@ -115,3 +115,27 @@ export const publicReadPublishedPages: Access = ({ req: { user } }) => {
   }
   return filter
 }
+
+/**
+ * Public read for Products collection: staff (admin/editor/staff) see all,
+ * while anonymous/customer requests only ever see `isPublished: true` docs.
+ */
+export const publicReadPublishedProducts: Access = ({ req: { user } }) => {
+  if (isUserAdminOrEditor(user as UserWithRole)) return true
+  return { isPublished: { equals: true } }
+}
+
+/**
+ * Public read for BlogPosts collection: staff (admin/editor/staff) see all,
+ * while anonymous/customer requests strictly require BOTH `status === 'published'` AND `isPublished === true`.
+ */
+export const publicReadPublishedPosts: Access = ({ req: { user } }) => {
+  if (isUserAdminOrEditor(user as UserWithRole)) return true
+  const filter: Where = {
+    and: [
+      { status: { equals: 'published' } },
+      { isPublished: { equals: true } },
+    ],
+  }
+  return filter
+}

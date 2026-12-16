@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import { CmsPageShell } from '@/components/blocks/CmsPageShell'
 import { buildPolicyLayoutFromLegacy } from '@/lib/cms/pages-migration'
-import { getPageBySlug } from '@/lib/cms/pages'
+import { getPublicPageResolution } from '@/lib/cms/pages'
 import { isVerifiedAdminDraftPreview } from '@/lib/cms/preview'
 import { getStorefrontSEOSettings } from '@/lib/cms/products'
 import { buildPageMetadata } from '@/lib/seo-meta'
@@ -10,10 +11,16 @@ import { generateBreadcrumbJsonLd, generateWebPageJsonLd } from '@/lib/seo/schem
 export const revalidate = 300
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [page, seoSettings] = await Promise.all([
-    getPageBySlug('shipping-policy', { draft: false }),
+  const [{ page, isExplicitlyUnpublished }, seoSettings] = await Promise.all([
+    getPublicPageResolution('shipping-policy', { draft: false }),
     getStorefrontSEOSettings(),
   ])
+  if (isExplicitlyUnpublished) {
+    return {
+      title: 'Page Not Found',
+      robots: { index: false, follow: false },
+    }
+  }
   const headerImg =
     (typeof page?.seo?.ogImage === 'object' && page?.seo?.ogImage?.url) ||
     (typeof page?.headerImage === 'object' && page?.headerImage?.url) ||
@@ -38,7 +45,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ShippingPolicyPage() {
   const isDraftPreview = await isVerifiedAdminDraftPreview()
-  const page = await getPageBySlug('shipping-policy', { draft: isDraftPreview })
+  const { page, isExplicitlyUnpublished } = await getPublicPageResolution('shipping-policy', {
+    draft: isDraftPreview,
+  })
+  if (!isDraftPreview && isExplicitlyUnpublished) {
+    notFound()
+  }
 
   const blocks =
     Array.isArray(page?.layout) && page.layout.length > 0

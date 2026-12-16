@@ -78,12 +78,8 @@ export async function getBlogPosts(options: BlogFilterOptions = {}): Promise<Pag
       try {
         const payload = await getPayloadCached()
         const whereConditions: any[] = [
-          {
-            or: [
-              { status: { equals: 'published' } },
-              { isPublished: { equals: true } },
-            ],
-          },
+          { status: { equals: 'published' } },
+          { isPublished: { equals: true } },
         ]
 
         if (category && category !== 'all') {
@@ -154,12 +150,8 @@ export async function getBlogPostBySlug(slug: string): Promise<BlogPostDocument 
           where: {
             and: [
               { slug: { equals: slug } },
-              {
-                or: [
-                  { status: { equals: 'published' } },
-                  { isPublished: { equals: true } },
-                ],
-              },
+              { status: { equals: 'published' } },
+              { isPublished: { equals: true } },
             ],
           },
           depth: 1,
@@ -204,12 +196,8 @@ export async function getRelatedBlogPosts(
         const payload = await getPayloadCached()
         const whereConditions: any[] = [
           { slug: { not_equals: currentSlug } },
-          {
-            or: [
-              { status: { equals: 'published' } },
-              { isPublished: { equals: true } },
-            ],
-          },
+          { status: { equals: 'published' } },
+          { isPublished: { equals: true } },
         ]
 
         if (category) {

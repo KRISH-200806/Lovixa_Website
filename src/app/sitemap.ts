@@ -49,7 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .find({
           collection: 'blog-posts',
           where: {
-            or: [
+            and: [
               { status: { equals: 'published' } },
               { isPublished: { equals: true } },
             ],

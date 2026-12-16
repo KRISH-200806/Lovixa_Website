@@ -39,19 +39,25 @@ function resolveSlugAliases(slug: string): string[] {
   return targetSlugs
 }
 
+export interface PublicPageResolution {
+  page: PageDocument | null
+  isExplicitlyUnpublished: boolean
+}
+
 /**
- * Fetch a Page from Payload CMS by its slug.
- * Public calls (`draft: false`, default) strictly exclude `_status: 'draft'` and `isPublished: false`.
- * Draft preview (`draft: true`) MUST only be enabled after `isVerifiedAdminDraftPreview()` confirms an admin/editor user.
+ * Resolves a Page document alongside whether an unpublished/draft record exists for that slug.
+ * - `isExplicitlyUnpublished === true` when the doc exists in DB but is drafted or `isPublished: false`
+ *   (so core routes return HTTP 404 instead of falling back to hardcoded defaults).
+ * - `isExplicitlyUnpublished === false` when no document exists at all in DB (safe legacy fallback).
  */
-export const getPageBySlug = cache(async function getPageBySlug(
+export const getPublicPageResolution = cache(async function getPublicPageResolution(
   slug: string,
   options?: { draft?: boolean },
-): Promise<PageDocument | null> {
+): Promise<PublicPageResolution> {
   const targetSlugs = resolveSlugAliases(slug)
   const isDraftPreview = options?.draft === true
 
-  const fetchPage = async (): Promise<PageDocument | null> => {
+  const fetchResolution = async (): Promise<PublicPageResolution> => {
     try {
       const payload = await getPayloadCached()
       const result = await payload.find({
@@ -72,23 +78,38 @@ export const getPageBySlug = cache(async function getPageBySlug(
         overrideAccess: true,
       })
 
-      if (!result.docs || result.docs.length === 0) {
-        return null
+      if (result.docs && result.docs.length > 0) {
+        return { page: normalizePageDoc(result.docs[0]), isExplicitlyUnpublished: false }
       }
 
-      return normalizePageDoc(result.docs[0])
+      if (!isDraftPreview) {
+        const draftCheck = await payload.find({
+          collection: 'pages',
+          where: { slug: { in: targetSlugs } },
+          depth: 0,
+          limit: 1,
+          draft: true,
+          select: { slug: true },
+          overrideAccess: true,
+        })
+        if (draftCheck.docs && draftCheck.docs.length > 0) {
+          return { page: null, isExplicitlyUnpublished: true }
+        }
+      }
+
+      return { page: null, isExplicitlyUnpublished: false }
     } catch (error) {
       console.error(`[CMS] Error fetching page "${slug}":`, error)
-      return null
+      return { page: null, isExplicitlyUnpublished: false }
     }
   }
 
   if (isDraftPreview) {
-    return await fetchPage()
+    return await fetchResolution()
   }
 
   try {
-    const cachedFn = unstable_cache(fetchPage, ['cms-page', slug], {
+    const cachedFn = unstable_cache(fetchResolution, ['cms-page-res', slug], {
       revalidate: 300,
       tags: [
         'cms-storefront',
@@ -100,6 +121,19 @@ export const getPageBySlug = cache(async function getPageBySlug(
     })
     return await cachedFn()
   } catch {
-    return await fetchPage()
+    return await fetchResolution()
   }
+})
+
+/**
+ * Fetch a Page from Payload CMS by its slug.
+ * Public calls (`draft: false`, default) strictly exclude `_status: 'draft'` and `isPublished: false`.
+ * Draft preview (`draft: true`) MUST only be enabled after `isVerifiedAdminDraftPreview()` confirms an admin/editor user.
+ */
+export const getPageBySlug = cache(async function getPageBySlug(
+  slug: string,
+  options?: { draft?: boolean },
+): Promise<PageDocument | null> {
+  const res = await getPublicPageResolution(slug, options)
+  return res.page
 })
